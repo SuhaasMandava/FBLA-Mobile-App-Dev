@@ -4,6 +4,7 @@ import { ChecklistProvider } from '../context/ChecklistContext';
 import { CommunicationProvider } from '../context/CommunicationContext';
 import { ExpenseProvider } from '../context/ExpenseContext';
 import { ItineraryProvider } from '../context/ItineraryContext';
+import { TicketProvider } from '../context/TicketContext';
 import { TripProvider } from '../context/TripContext';
 import { useActivityReminders } from '../hooks/useActivityReminders';
 import { useAuth } from '../hooks/useAuth';
@@ -16,7 +17,7 @@ function ActivityReminders() {
 }
 
 /**
- * The itinerary, expenses, checklist and messages belong to the active trip. Each provider resets its own
+ * The itinerary, expenses, checklist, messages and tickets belong to the active trip. Each provider resets its own
  * data when the trip changes (see PerTripProvider); the screens inside stay mounted.
  */
 function ActiveTripData({ children }: { children: ReactNode }) {
@@ -27,8 +28,10 @@ function ActiveTripData({ children }: { children: ReactNode }) {
         <ChecklistProvider tripId={activeTripId}>
           <CommunicationProvider tripId={activeTripId}>
             <ChatProvider tripId={activeTripId}>
-              <ActivityReminders />
-              {children}
+              <TicketProvider tripId={activeTripId}>
+                <ActivityReminders />
+                {children}
+              </TicketProvider>
             </ChatProvider>
           </CommunicationProvider>
         </ChecklistProvider>

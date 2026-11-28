@@ -3,7 +3,7 @@ import { LiveChange } from '../models/LiveChange';
 import { supabase } from './supabase';
 
 /**
- * Tables the app listens to, all in the realtime publication (009, 010, 013, 014). Each has a
+ * Tables the app listens to, all in the realtime publication (009, 010, 013, 014, 015). Each has a
  * `trip_id` column, except `trips`, where the trip is the row's own `id`.
  */
 export type LiveTable =
@@ -15,7 +15,8 @@ export type LiveTable =
   | 'checklist_items'
   | 'trip_announcements'
   | 'activity_comments'
-  | 'trip_messages';
+  | 'trip_messages'
+  | 'tickets';
 
 /** `live` once the server is sending changes; `down` when the channel failed, timed out or closed. */
 export type LiveStatus = 'live' | 'down';

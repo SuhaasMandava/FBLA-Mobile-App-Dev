@@ -26,6 +26,14 @@
     "plugins": [
       "@react-native-community/datetimepicker",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "TripHub reads only the pictures you pick, to attach them to a ticket.",
+          "cameraPermission": "TripHub uses the camera to photograph a ticket you want to keep with the trip.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",

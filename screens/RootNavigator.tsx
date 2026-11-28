@@ -35,6 +35,9 @@ import EditNameScreen from './EditNameScreen';
 import JoinTripScreen from './JoinTripScreen';
 import OnboardingScreen from './OnboardingScreen';
 import SettingsScreen from './SettingsScreen';
+import TicketFormScreen from './TicketFormScreen';
+import TicketScreen from './TicketScreen';
+import TicketsScreen from './TicketsScreen';
 import TripSummaryScreen from './TripSummaryScreen';
 import TripSettingsScreen from './TripSettingsScreen';
 import TripSwitcherScreen from './TripSwitcherScreen';
@@ -100,6 +103,7 @@ const HomeStack = tabStack(HomeScreen, 'Home');
 const ItineraryStack = tabStack(ItineraryScreen, 'Itinerary');
 const BudgetStack = tabStack(BudgetScreen, 'Budget');
 const ChecklistStack = tabStack(ChecklistScreen, 'Checklist');
+const TicketsStack = tabStack(TicketsScreen, 'Tickets');
 const SettingsStack = tabStack(SettingsScreen, 'Settings');
 
 const tabIcons: Record<keyof TabParamList, [active: IconName, inactive: IconName]> = {
@@ -107,6 +111,7 @@ const tabIcons: Record<keyof TabParamList, [active: IconName, inactive: IconName
   Itinerary: ['map', 'map-outline'],
   Budget: ['wallet', 'wallet-outline'],
   Checklist: ['checkbox', 'checkbox-outline'],
+  Tickets: ['ticket', 'ticket-outline'],
   Settings: ['settings', 'settings-outline'],
 };
 
@@ -122,6 +127,7 @@ function Tabs() {
         <Tab.Screen name="Itinerary" component={ItineraryStack} />
         <Tab.Screen name="Budget" component={BudgetStack} />
         <Tab.Screen name="Checklist" component={ChecklistStack} />
+        <Tab.Screen name="Tickets" component={TicketsStack} />
         <Tab.Screen name="Settings" component={SettingsStack} />
       </Tab.Navigator>
     </TabBarSpace>
@@ -240,6 +246,15 @@ export default function RootNavigator() {
               options={({ route }) => ({
                 ...formSheet,
                 title: route.params?.itemId ? 'Edit Item' : 'New Item',
+              })}
+            />
+            <Stack.Screen name="Ticket" component={TicketScreen} options={{ ...doneSheet, title: 'Ticket' }} />
+            <Stack.Screen
+              name="TicketForm"
+              component={TicketFormScreen}
+              options={({ route }) => ({
+                ...formSheet,
+                title: route.params?.ticketId ? 'Edit Ticket' : 'New Ticket',
               })}
             />
             <Stack.Screen name="TripSettings" component={TripSettingsScreen} options={{ ...doneSheet, title: 'Trip Settings' }} />

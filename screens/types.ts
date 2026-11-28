@@ -8,6 +8,7 @@ export type TabParamList = {
   Itinerary: undefined;
   Budget: undefined;
   Checklist: undefined;
+  Tickets: undefined;
   Settings: undefined;
 };
 
@@ -30,6 +31,10 @@ export type RootStackParamList = {
   TripSummary: undefined;
   /** Add a checklist item (optionally starting in `category`), or edit the one with `itemId`. */
   ChecklistItem: { itemId?: string; category?: ChecklistCategory } | undefined;
+  /** One ticket (a saved one, or a sample), laid out to be shown. */
+  Ticket: { ticketId: string };
+  /** Add a ticket, or edit the one with `ticketId`. */
+  TicketForm: { ticketId?: string } | undefined;
   /** The active trip's details and members, with the organizer tools and Leave Trip. */
   TripSettings: undefined;
   /** Change the active trip's details (organizers only). */

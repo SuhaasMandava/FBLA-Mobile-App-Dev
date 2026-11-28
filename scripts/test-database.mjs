@@ -34,6 +34,16 @@ await db.exec(`
   alter default privileges in schema public grant all on functions to anon, authenticated;
   alter default privileges in schema public grant all on sequences to anon, authenticated;
   create publication supabase_realtime;
+  -- A stand-in for Supabase Storage: the two tables that policies are written against.
+  create schema storage;
+  create table storage.buckets (id text primary key, name text not null, public boolean default false,
+    file_size_limit bigint, allowed_mime_types text[]);
+  create table storage.objects (id uuid primary key default gen_random_uuid(),
+    bucket_id text references storage.buckets (id), name text not null,
+    owner_id text default auth.uid()::text, unique (bucket_id, name));
+  alter table storage.objects enable row level security;
+  grant usage on schema storage to anon, authenticated;
+  grant select, insert, update, delete on storage.objects to anon, authenticated;
 `);
 
 // --- Schema and migrations, in order, twice (each file promises to be safe to re-run).
@@ -258,16 +268,87 @@ const signedOut = await db.query(`select * from public.former_trip_members()`).t
 await db.exec('reset role;');
 check('signed-out visitors cannot call it', /permission denied/.test(signedOut), signedOut);
 
+console.log('\nTickets (015)');
+const RAY = '00000000-0000-0000-0000-000000000008'; // member who adds tickets
+const SKY = '00000000-0000-0000-0000-000000000009'; // second member
+for (const [id, name] of [[RAY, 'Ray'], [SKY, 'Sky']]) {
+  await db.query(`insert into auth.users (id, raw_user_meta_data) values ($1, jsonb_build_object('display_name', $2::text))`, [id, name]);
+}
+await as(RAY, `select * from public.join_trip_by_code('AUD234')`);
+await as(SKY, `select * from public.join_trip_by_code('AUD234')`);
+const add = `insert into public.tickets (trip_id, title, kind, day, holder_id) values ($1, $2, 'flight', $3, $4) returning *`;
+const [flight] = await rows('a member adds a ticket for someone on the trip', RAY, add, 1, [lake.id, 'Flight out', '2027-03-01', SKY]);
+check('the default fills in who added it', flight?.created_by === RAY);
+await rows('a ticket can be for the whole group, a few days before the trip', MIA, add, 1, [lake.id, 'Early train', '2027-02-24', null]);
+await refused('a date far from the trip is refused', RAY, add, /ticket_day_outside_trip/, [lake.id, 'Too early', '2027-02-21', null]);
+await refused('the holder must be on the trip', RAY, add, /ticket_holder_not_member/, [lake.id, 'Pass', '2027-03-02', QUIN]);
+await refused('an outsider cannot add one', QUIN, add, /row-level security|ticket_day_outside_trip/, [lake.id, 'Pass', '2027-03-02', null]);
+await refused('nobody can say someone else added it', RAY, `insert into public.tickets (trip_id, title, day, created_by) values ($1, 'x', '2027-03-02', $2)`, /row-level security/, [lake.id, SKY]);
+await refused('a blank title is refused', RAY, add, /check constraint/, [lake.id, '   ', '2027-03-02', null]);
+await refused('an unknown kind is refused', RAY, `insert into public.tickets (trip_id, title, kind, day) values ($1, 'x', 'boat', '2027-03-02')`, /check constraint/, [lake.id]);
+await rows('everyone on the trip reads them', SKY, `select * from public.tickets`, 2);
+await rows('an outsider reads none', QUIN, `select * from public.tickets`, 0);
+await rows('a member cannot edit a ticket someone else added', SKY, `update public.tickets set seat = '1A' where id = $1 returning id`, 0, [flight.id]);
+await rows('whoever added it can edit it', RAY, `update public.tickets set seat = '14C' where id = $1 returning id`, 1, [flight.id]);
+await rows('so can an organizer', MIA, `update public.tickets set confirmation_code = 'ABC123' where id = $1 returning id`, 1, [flight.id]);
+await refused('a ticket cannot move to another trip', RAY, `update public.tickets set trip_id = gen_random_uuid() where id = $1`, /permission denied/, [flight.id]);
+await rows("a member cannot delete someone else's ticket", SKY, `delete from public.tickets where id = $1 returning id`, 0, [flight.id]);
+await as(MIA, `update public.trips set start_date = '2027-04-01', end_date = '2027-04-03' where id = $1`, [lake.id]);
+await rows('after the trip moves, an old ticket can still be edited', RAY, `update public.tickets set notes = 'Kept' where id = $1 returning id`, 1, [flight.id]);
+const skyGone = await as(SKY, `select public.delete_my_account()`);
+check('the holder of a ticket can delete their account', !skyGone.error, skyGone.error ?? '');
+const rayGone = await as(RAY, `select public.delete_my_account()`);
+check('so can whoever added it', !rayGone.error, rayGone.error ?? '');
+const [orphan] = (await db.query(`select holder_id, created_by from public.tickets where id = $1`, [flight.id])).rows;
+check('the ticket stays, with the names cleared', orphan && orphan.holder_id === null && orphan.created_by === null, JSON.stringify(orphan));
+await rows('an organizer deletes it', MIA, `delete from public.tickets where id = $1 returning id`, 1, [flight.id]);
+
+console.log('\nTicket photos (016)');
+const TIA = '00000000-0000-0000-0000-00000000000a'; // adds the ticket
+const UMA = '00000000-0000-0000-0000-00000000000b'; // another member
+for (const [id, name] of [[TIA, 'Tia'], [UMA, 'Uma']]) {
+  await db.query(`insert into auth.users (id, raw_user_meta_data) values ($1, jsonb_build_object('display_name', $2::text))`, [id, name]);
+}
+await as(TIA, `select * from public.join_trip_by_code('AUD234')`);
+await as(UMA, `select * from public.join_trip_by_code('AUD234')`);
+const newTicket = `insert into public.tickets (trip_id, title, day) values ($1, $2, '2027-04-01') returning *`;
+const [pass] = (await as(TIA, newTicket, [lake.id, 'Park pass'])).rows;
+const [other] = (await as(UMA, newTicket, [lake.id, 'Show'])).rows;
+const photo = (ticket, file) => `${lake.id}/${ticket.id}/${file}`;
+const upload = `insert into storage.objects (bucket_id, name) values ('ticket-photos', $1) returning name`;
+
+const [bucket] = (await db.query(`select public, file_size_limit, allowed_mime_types from storage.buckets where id = 'ticket-photos'`)).rows;
+check('the photo bucket is private, limited to 5 MB of images', bucket?.public === false && Number(bucket.file_size_limit) === 5242880 && bucket.allowed_mime_types.every((t) => t.startsWith('image/')), JSON.stringify(bucket));
+await rows('whoever added a ticket uploads its photo', TIA, upload, 1, [photo(pass, 'a.jpg')]);
+await rows('so can an organizer', MIA, upload, 1, [photo(pass, 'b.jpg')]);
+await refused('another member cannot', UMA, upload, /row-level security/, [photo(pass, 'c.jpg')]);
+await refused('an outsider cannot', QUIN, upload, /row-level security/, [photo(pass, 'c.jpg')]);
+await refused('a photo needs a ticket that exists', TIA, upload, /row-level security/, [`${lake.id}/00000000-0000-0000-0000-0000000000ff/a.jpg`]);
+await refused('and the ticket must be on that trip', TIA, upload, /row-level security/, [`00000000-0000-0000-0000-0000000000ee/${pass.id}/a.jpg`]);
+await rows('everyone on the trip can view photos', UMA, `select name from storage.objects`, 2);
+await rows('an outsider sees none', QUIN, `select name from storage.objects`, 0);
+await db.exec('set role anon;');
+const anonSees = (await db.query(`select name from storage.objects`)).rows.length;
+await db.exec('reset role;');
+check('signed-out visitors see none', anonSees === 0, String(anonSees));
+await rows('the ticket records its photo', TIA, `update public.tickets set photo_path = $2 where id = $1 returning id`, 1, [pass.id, photo(pass, 'a.jpg')]);
+await refused("a ticket cannot point at another ticket's photo", TIA, `update public.tickets set photo_path = $2 where id = $1`, /check constraint/, [pass.id, photo(other, 'a.jpg')]);
+await rows("another member cannot change a ticket's photo", UMA, `update public.tickets set photo_path = null where id = $1 returning id`, 0, [pass.id]);
+await rows("another member cannot delete someone's photo", UMA, `delete from storage.objects where name = $1 returning name`, 0, [photo(pass, 'a.jpg')]);
+await rows('whoever added the ticket can', TIA, `delete from storage.objects where name = $1 returning name`, 1, [photo(pass, 'a.jpg')]);
+await as(TIA, `delete from public.tickets where id = $1`, [pass.id]);
+await rows('a photo left behind by a deleted ticket can be cleared away', TIA, `delete from storage.objects where name = $1 returning name`, 1, [photo(pass, 'b.jpg')]);
+
 console.log('\nLive updates (009)');
 const published = (await db.query(`select tablename from pg_publication_tables where pubname = 'supabase_realtime'`)).rows.map(
   (r) => r.tablename,
 );
-for (const table of ['itinerary_items', 'expenses', 'checklist_items', 'trip_announcements', 'activity_comments', 'settlements', 'trip_messages', 'trips', 'trip_members']) {
+for (const table of ['itinerary_items', 'expenses', 'checklist_items', 'trip_announcements', 'activity_comments', 'settlements', 'trip_messages', 'trips', 'trip_members', 'tickets']) {
   check(`${table} is in the realtime publication`, published.includes(table), published.join(', '));
 }
 
 console.log('\nSigned-out visitors');
-for (const table of ['trips', 'trip_members', 'itinerary_items', 'expenses', 'checklist_items', 'trip_announcements', 'activity_comments', 'settlements', 'trip_messages']) {
+for (const table of ['trips', 'trip_members', 'itinerary_items', 'expenses', 'checklist_items', 'trip_announcements', 'activity_comments', 'settlements', 'trip_messages', 'tickets']) {
   await db.exec('set role anon;');
   let error = null;
   try {

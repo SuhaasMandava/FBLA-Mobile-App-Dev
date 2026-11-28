@@ -24,7 +24,7 @@ const STEPS: Step[] = [
   {
     icon: 'map-outline',
     title: 'Plan the trip together',
-    body: "Create a trip and you're its organizer. Everyone on it shares the itinerary, the budget and a checklist, and sees changes as they happen.",
+    body: "Create a trip and you're its organizer. Everyone on it shares the itinerary, the budget, a checklist and tickets, and sees changes as they happen.",
   },
   {
     icon: 'key-outline',

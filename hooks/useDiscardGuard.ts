@@ -11,6 +11,8 @@ export function useDiscardGuard<T extends FieldValues, Data>(
   control: Control<T, unknown, Data>,
   done: boolean,
   leave: () => void,
+  /** Unsaved changes held outside the form, such as a chosen photo. */
+  otherChanges = false,
 ) {
   const navigation = useNavigation();
   const { isDirty } = useFormState({ control });
@@ -19,7 +21,7 @@ export function useDiscardGuard<T extends FieldValues, Data>(
     leaveRef.current = leave;
   });
 
-  usePreventRemove(isDirty && !done, ({ data }: { data: { action: NavigationAction } }) => {
+  usePreventRemove((isDirty || otherChanges) && !done, ({ data }: { data: { action: NavigationAction } }) => {
     confirmDestructive({
       title: 'Discard changes?',
       message: "What you've entered won't be saved.",

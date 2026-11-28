@@ -68,4 +68,6 @@ Checklist
 
 - Try Delete Account (Settings, bottom) with a throwaway account, including the "hand over the trip first" refusal as sole organizer of a trip with members. Try Settings → Your Name and check the new name shows on the other phone after a refresh.
 - [ ] Run `supabase/migrations/014_departures_and_crew_sync.sql` in the Supabase SQL editor (after 013), then on two phones: B joins while A's app is open (A sees B); delete an activity, expense and chat message on A (they vanish on B); remove a member who owes money and mark it paid; delete a throwaway account that ticked a checklist item
+- [ ] Restart `npx expo start` (new packages Nov 28)
+- [ ] Run `supabase/migrations/015_tickets.sql` then `016_ticket_photos.sql`, then on an iPhone: check the six-tab bar, add a ticket with a chosen photo and one with the camera on A, see them on B, scan a QR code from the full-screen view, open both in airplane mode
 - [ ] Run `supabase/migrations/013_trip_chat.sql` in the Supabase SQL editor, then test chat with two phones: send from one, see it live on the other, tag an activity, long-press your own message to delete.

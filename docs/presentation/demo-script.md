@@ -6,7 +6,7 @@ created: 2026-10-25
 
 Timed run for the live demo. The technical-reference → Demo steps is the source; this adds the new payment beat and cut rules. Related: [[qa-cheatsheet]], [[backup-plan]], [[human-todo]] (section E), [[current-work]].
 
-Setup (3 min allowed before): two phones, A = organizer, B = member, demo trip loaded (migrations through 014 run), notifications on, phones charged. No QR codes or links for judges to open.
+Setup (3 min allowed before): two phones, A = organizer, B = member, demo trip loaded (migrations through 016 run), one ticket with a photo added, notifications on, phones charged. No QR codes or links for judges to open.
 
 | Time | Beat | Show | Say |
 | --- | --- | --- | --- |
@@ -16,9 +16,10 @@ Setup (3 min allowed before): two phones, A = organizer, B = member, demo trip l
 | 3:00 | Money | B logs a split-by-shares expense; A gets alert | Integer cents, validation ($0 / blank name refused). |
 | 4:00 | Settle up | Budget → tap a payment → Mark as paid; balances shrink; open Trip Summary | New: balances reach zero; recap of spend, who paid what. |
 | 5:00 | Organize | Paste a packing list; tick on B, shows on A | "Done by <name>". |
+| 5:30 | Tickets | Tickets tab → open a flight, show the code and its photo full screen | Works with no signal. |
 | 5:45 | Manage | Trip Settings: Make Organizer, last organizer can't leave | Rules enforced in the database. |
 | 6:15 | Reliability | Airplane mode on A; dark mode; large text | Reads offline, edits refused politely. |
-| 6:45 | Under the hood | MVVM diagram slide | RLS, 281 unit tests, `npm run test:db`. |
+| 6:45 | Under the hood | MVVM diagram slide | RLS, 306 unit tests, `npm run test:db`. |
 
 ## If running long (cut in this order)
 1. Manage (0:30). 2. Reliability dark mode / large text. 3. Trim Join to one sentence.

@@ -63,6 +63,8 @@ export interface ColorTokens {
   shadow: string;
   /** Second stop of the hero gradient (deeper than `hero`). */
   heroDeep: string;
+  /** White behind ticket photos in both schemes, so codes scan. No text is drawn on it. */
+  photoBackdrop: string;
 }
 
 export const lightColors: ColorTokens = {
@@ -97,6 +99,7 @@ export const lightColors: ColorTokens = {
   glassBorder: 'rgba(255,255,255,0.85)',
   shadow: '#1B2A4A',
   heroDeep: '#0E1F47',
+  photoBackdrop: '#FFFFFF',
 };
 
 export const darkColors: ColorTokens = {
@@ -131,6 +134,7 @@ export const darkColors: ColorTokens = {
   glassBorder: 'rgba(255,255,255,0.14)',
   shadow: '#000000',
   heroDeep: '#101A36',
+  photoBackdrop: '#FFFFFF',
 };
 
 /** Applied on top of a scheme when the system asks for more contrast. */

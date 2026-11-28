@@ -19,7 +19,7 @@ Planning a trip with friends usually means a group chat nobody can scroll back t
 
 ## Our solution
 
-**TripHub puts the whole trip in one app.** One person creates the trip and shares a 6-character invite code. Friends join in seconds. From then on everyone sees the same itinerary, budget, checklist, announcements and group chat, and changes appear on everyone else's phone without pulling to refresh.
+**TripHub puts the whole trip in one app.** One person creates the trip and shares a 6-character invite code. Friends join in seconds. From then on everyone sees the same itinerary, budget, checklist, tickets, announcements and group chat, and changes appear on everyone else's phone without pulling to refresh.
 
 ### The Trip Hub (home screen)
 
@@ -76,6 +76,7 @@ Settings holds your profile and name, the current trip, reminder switches, and a
 | **Plan the days** | A shared day-by-day itinerary. Anyone can add, edit or reorder activities. Each activity has its own comment thread. |
 | **Never miss a plan** | Reminders arrive 30 minutes before every activity that has a start time. |
 | **Stay in touch** | A group chat for each trip, where a message can be tagged to an activity. Every activity has comments, and organizers post announcements shown on the home screen. |
+| **Keep tickets handy** | Flights, park passes and shows in one Tickets tab, soonest first, with the confirmation code large enough to show at the gate. Add a photo of a boarding pass or QR code and show it full screen. Saved tickets and their photos still open with no signal. |
 | **Handle the money** | Log expenses and split them evenly or by shares. See what is left of the budget and who owes whom, in the fewest possible payments. Mark payments as paid until everyone is square, even with someone who has since left the trip. |
 | **Stay organized** | One shared checklist for packing, to-dos and bookings, with assignees and progress. Paste a whole list to add it in one go. |
 | **Manage the group** | Organizers can edit the trip, promote members, remove members, or delete the trip. Anyone can leave. |
@@ -94,7 +95,7 @@ The 2026–2027 topic asks for an app that helps a group organize and manage a s
 | Communication | Group chat, announcements and comment threads on every activity |
 | Scheduling | Day-by-day itinerary, "Coming Up", activity reminders |
 | Budgeting | Budget, split expenses in exact cents, minimal settle-up |
-| Organization | Shared checklist with assignees and progress |
+| Organization | Shared checklist with assignees and progress; tickets and confirmation codes in one place |
 | Trip management | Trip Settings for organizers; switch between trips |
 | Planning through completion | Trip progress ("Day 2 of 4"), settle-up, then the Trip Summary |
 | Social media | Share invites to WhatsApp and Messages; post about the trip on X |
@@ -117,7 +118,7 @@ Details: [design system and UX audit](docs/design-system.md) · [user journey an
 | **Technology** | React Native with Expo (one TypeScript codebase for iOS and Android), Supabase (database, sign-in and live updates) |
 | **Structure** | MVVM: screens only draw, view models hold state, models hold the rules, services talk to the server |
 | **Money** | Stored as whole cents, so splits always add up exactly |
-| **Automated checks** | 281 unit tests (money, validation, dates, links, live updates), a database test that runs every migration and checks the access rules as several different users, and a color-contrast check |
+| **Automated checks** | 306 unit tests (money, validation, dates, links, live updates), a database test that runs every migration and checks the access rules as several different users, and a color-contrast check |
 | **Planning evidence** | [Timeline](docs/planning/timeline.md) · [wireframes](docs/planning/wireframes.md) · [rating-sheet self-assessment](docs/planning/self-assessment.md) · [usability test plan](docs/planning/usability-test-plan.md) |
 
 ## Try it

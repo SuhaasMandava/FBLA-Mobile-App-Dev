@@ -3,10 +3,11 @@
 Update at the end of every session. Last updated: 2026-11-28.
 
 ## Now
+- Nov 28: Tickets tab with photo uploads built (migrations 015 and 016, **not run**), committed on `fix-audit-high-bugs` (not merged into `main`, not pushed). 306 tests and `test:db` pass; tried on web against a local mock. Camera, offline copies and the iPhone not tried.
 - Nov 28: audit ([[bug-list-2026-11-28]]), then H1 to H7 fixed, committed on branch `fix-audit-high-bugs` (not merged into `main`, not pushed). Lint, tsc, 281 tests, `test:db` pass. 6 medium and 6 low still open.
 
 ## Next
-- Run migration 014 (and 013) in Supabase, delete `tester@example.com`, then merge `fix-audit-high-bugs` into `main` and push.
+- Run migrations 013 to 016 in Supabase, delete `tester@example.com`, then merge `fix-audit-high-bugs` into `main` and push.
 - Two-phone tests ([[human-todo]]), including delete-on-A-watch-B and join-while-A-is-open.
 - Presentation rehearsal (log in [[rehearsal-log]]), offline backup recording, usability sessions ([[human-todo-later]]).
 

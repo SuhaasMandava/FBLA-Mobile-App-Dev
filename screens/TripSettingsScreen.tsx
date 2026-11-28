@@ -49,7 +49,7 @@ function TripSettings({ trip }: { trip: Trip }) {
   const confirmRemove = (member: TripMember) =>
     confirmDestructive({
       title: `Remove ${nameOf(member)} from the trip?`,
-      message: "They'll lose access to its plans, budget, checklist and messages. Expenses they logged stay in the budget.",
+      message: "They'll lose access to its plans, budget, checklist, tickets and messages. Expenses they logged stay in the budget.",
       confirmLabel: 'Remove from Trip',
       onConfirm: () => void tools.removeMember(member.userId),
     });
@@ -82,7 +82,7 @@ function TripSettings({ trip }: { trip: Trip }) {
     }
     confirmDestructive({
       title: `Leave "${trip.name}"?`,
-      message: "You'll lose access to its plans, budget, checklist and messages. To come back, you'll need the invite code again.",
+      message: "You'll lose access to its plans, budget, checklist, tickets and messages. To come back, you'll need the invite code again.",
       confirmLabel: 'Leave Trip',
       // The trip is gone from this phone once this works, so close its settings.
       onConfirm: () => void tools.leave().then((left) => left && navigation.popToTop()),
@@ -92,7 +92,7 @@ function TripSettings({ trip }: { trip: Trip }) {
   const confirmDelete = () =>
     confirmDestructive({
       title: `Delete "${trip.name}" for everyone?`,
-      message: 'This removes the trip, its itinerary, expenses, checklist and messages for every member. It cannot be undone.',
+      message: 'This removes the trip, its itinerary, expenses, checklist, tickets and messages for every member. It cannot be undone.',
       confirmLabel: 'Delete Trip',
       onConfirm: () => void tools.deleteTrip().then((deleted) => deleted && navigation.popToTop()),
     });

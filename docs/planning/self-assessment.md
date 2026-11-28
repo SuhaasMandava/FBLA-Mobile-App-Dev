@@ -14,7 +14,7 @@ Our own scoring of TripHub against the 2026–2027 Mobile Application Developmen
 | `npx expo-doctor` | 21/21 checks passed |
 | `npx expo export` (web; Android and iOS) | Both succeed; release bundles contain no dev-only test account |
 
-Nov 28: 281 unit tests and the database checks pass. The scores below date from Oct 22; the latest estimate is in [bug-list-2026-11-28.md](bug-list-2026-11-28.md).
+Nov 28: 306 unit tests and the database checks pass. The scores below date from Oct 22; the latest estimate is in [bug-list-2026-11-28.md](bug-list-2026-11-28.md).
 
 ## Scores
 

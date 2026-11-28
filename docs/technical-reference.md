@@ -20,7 +20,7 @@ TripHub is our entry for the **FBLA Mobile Application Development** event, 2026
 | **Communication** | A group chat for each trip, organizer announcements (latest one on Home) and a comment thread on every activity. |
 | **Scheduling** | Day-by-day itinerary within the trip's dates, reorderable, with "Coming Up" on Home and reminders 30 minutes before each timed activity. |
 | **Budgeting** | Trip budget, expenses split evenly or by shares in exact integer cents, what's left, and a settle-up in the fewest payments. Alerts when someone else logs an expense. |
-| **Organization** | Shared checklist in Packing / To-Do / Bookings, with assignees, "done by", progress, and quick add for whole lists. |
+| **Organization** | Shared checklist in Packing / To-Do / Bookings, with assignees, "done by", progress, and quick add for whole lists. A Tickets tab keeps flights, passes and confirmation codes together. |
 | **Trip management** | Trip Settings: edit details, make organizers, remove members, leave, delete. Switch between trips. |
 | **Planning through completion** | Trip progress on Home ("Day 2 of 4"), and settle-up to close out the money afterwards: mark each payment as paid until balances reach zero, then open the end-of-trip Trip Summary (spending vs. budget, who paid what, plan and checklist). |
 | **Social media** (rating sheet) | Invites go straight to WhatsApp or Messages, and **Post on X** starts a public post; each opens the app directly, with a web fallback. |
@@ -112,7 +112,7 @@ The first build asks for an Android package name and iOS bundle identifier (for 
 
 `supabase/seed/demo_trip.sql` preloads a trip to present: **Smoky Mountains Weekend** (invite code `DEMO26`), starting today, with 7 activities (one later today, so a reminder can fire during the demo), 4 expenses ($838.95 of a $1,500 budget, split evenly), 8 checklist items with some done, an announcement, and comment threads.
 
-1. Run `schema.sql` and migrations 001–014 on a **demo or test** Supabase project (not one with real users' data).
+1. Run `schema.sql` and migrations 001–016 on a **demo or test** Supabase project (not one with real users' data).
 2. In the app, create `demo.organizer@example.com` with Create Account. Optionally also create `demo.member@example.com` and `demo.friend@example.com` (for the second and third phones). Any passwords work.
 3. Paste `supabase/seed/demo_trip.sql` into the SQL editor and run it. It says how many members it added.
 4. Sign in as the organizer (and the member on a second phone) and pull down to refresh, or relaunch.
@@ -216,6 +216,18 @@ The Checklist tab is one shared list per trip, in three groups: **Packing**, **T
 - **Quick add.** The box under the progress card adds items fast: pick Packing, To-Do or Bookings once, then type an item and press return, again and again (the keyboard stays up). Pasting a list adds one item per line, with bullets, numbers and checkboxes stripped and repeats skipped, up to 25 at a time. If one can't be saved, what wasn't added stays in the box.
 - **Validation.** Syntactic: a name is required and at most 100 characters, and the group is one of the three. Semantic: the assignee must be a member of the trip (an item assigned to someone who later leaves shows as assigned to "a former member" and can still be ticked or reassigned). The database checks the same rules with constraints and a trigger.
 
+## Tickets
+
+The Tickets tab holds the active trip's tickets and bookings (flights, trains and buses, attractions, shows), coming ones first.
+
+- **One ticket** shows its confirmation code in large type, then who it is for, where, the seat or gate, and notes. Saved tickets open offline.
+- **Who can see and change them.** Everyone on the trip sees every ticket, including its code. Any member adds one; whoever added it, or an organizer, can edit or delete it.
+- **Validation.** Syntactic: a name under 80 characters, a real date and time, a code made of letters, numbers, spaces and `- . _ / #`. Semantic: the date is within a week of the trip, and the holder is on the trip. A trigger checks both again (`015_tickets.sql`).
+- **Samples.** While a trip has no tickets, four made-up ones (codes starting `DEMO`) show how the tab looks. They are never saved (`models/SampleTickets.ts`).
+- **Photo.** One picture per ticket (JPEG, PNG, WebP or HEIC, up to 5 MB), chosen from the phone or taken with the camera. Tapping it fills the screen on white for scanning. Pictures live in a private Supabase Storage bucket (`016_ticket_photos.sql`): people on the trip can view them; whoever added the ticket, or an organizer, can add or remove them.
+- **Offline photos.** While there's a connection, the app saves a copy of each ticket photo on the phone (`services/TicketPhotoFiles.ts`, not on the web). Copies are removed on sign-out and when leaving a trip.
+- PDF files and wallet passes aren't supported.
+
 ## First run
 
 A three-step intro (`screens/WelcomeScreen.tsx`) opens the first time the app is launched on a phone, before signing in: plan the trip together, invite with a code, and how friends join (typing the code or opening the link). **Skip** or **Get Started** goes to sign-in, and it isn't shown again on that phone. **Settings → How TripHub Works** replays it.
@@ -279,12 +291,12 @@ Accessibility commitments, checked before each release:
 
 ## Live updates
 
-The trip and its crew, itinerary, expenses, payments, checklist, announcements, comments and chat of the open trip update by themselves when someone else changes them, using Supabase Realtime (`hooks/useLiveSync.ts`, `services/RealtimeService.ts`). Nobody has to pull to refresh.
+The trip and its crew, itinerary, expenses, payments, checklist, tickets, announcements, comments and chat of the open trip update by themselves when someone else changes them, using Supabase Realtime (`hooks/useLiveSync.ts`, `services/RealtimeService.ts`). Nobody has to pull to refresh.
 
 - **Only your trips.** Each list listens to its own trip only, and Supabase checks the same read policies before sending a row, so no one receives another trip's data. Supabase can't filter deletions by trip (a deleted row carries only its key), so the app listens for them separately; they arrive as just ids, and the app acts only on ids it is showing.
 - **Your own changes** are shown as soon as the server confirms them; when their echo arrives it just replaces the same row. A checklist tick still being saved isn't overwritten by an older echo.
 - **Falling back.** Offline, the app stops listening and shows what's saved (see below). When the connection comes back, every list reloads and live updates resume. A reload also runs when live updates recover after an outage and when the app comes back to the foreground, since a phone pauses connections in the background. If Realtime can't be used at all (switched off for the project, or `009_live_sync.sql` not run), the app behaves exactly as before: pull to refresh, and reload on reconnect.
-- **Setup.** Migrations 009, 010, 013 and 014 add the tables to the `supabase_realtime` publication. Nothing else is needed.
+- **Setup.** Migrations 009, 010, 013, 014 and 015 add the tables to the `supabase_realtime` publication. Nothing else is needed.
 
 ## Reminders
 
@@ -402,6 +414,19 @@ A comment on an itinerary activity. Added in `007_communication.sql`.
 | `created_by` | Defaults to the signed-in user (the app can't set it); references `auth.users` |
 | `created_at` | Set by the database |
 
+### `tickets`
+One ticket or booking. Added in `015_tickets.sql`.
+
+| Column | Notes |
+| --- | --- |
+| `trip_id` | References `trips`; rows are deleted with the trip |
+| `title`, `kind` | 1–80 characters; `flight`, `transit`, `attraction`, `event` or `other` |
+| `day`, `time` | Date within 7 days of the trip (trigger); optional time |
+| `location`, `confirmation_code`, `seat`, `notes` | Optional, with length limits |
+| `holder_id` | Whose ticket it is (must be on the trip); null means everyone |
+| `photo_path` | The picture in the `ticket-photos` bucket, named `<trip>/<ticket>/<file>` (016) |
+| `created_by`, `created_at` | Set by the database |
+
 ### Functions
 
 | Function | What it does |
@@ -498,6 +523,23 @@ Policies are defined, with comments, in `supabase/migrations/004_access_control.
 | Update | Nobody | — |
 | Delete | Whoever wrote it, or an organizer | Authors and organizers can delete comments |
 
+### `tickets`
+
+| Operation | Who | Policy |
+| --- | --- | --- |
+| Read | Members | Members can read their trip's tickets |
+| Insert | Members, as themselves | Members can add tickets as themselves |
+| Update | Whoever added it, or an organizer; never `trip_id` or `created_by` | Authors and organizers can edit tickets |
+| Delete | Whoever added it, or an organizer | Authors and organizers can delete tickets |
+
+### Ticket photos (`storage.objects`, bucket `ticket-photos`)
+
+| Operation | Who | Policy |
+| --- | --- | --- |
+| View | Members of the trip in the file's name | Members can view their trip's ticket photos |
+| Add | Whoever added the ticket, or an organizer | Ticket authors and organizers can add its photo |
+| Remove | The same; once a ticket is gone, any member | Ticket authors and organizers can remove its photo |
+
 ### Why invites go through a function
 
 A person who isn't on a trip yet can't read it, so the app can't look up a trip by invite code with a normal query. `join_trip_by_code()` does the lookup with elevated rights and adds the member itself. The same reasoning applies to `create_trip()`: with no direct insert on `trips` or `trip_members`, the trip and its organizer row have to be written together.
@@ -516,7 +558,7 @@ TripHub's own code and artwork are by the TripHub team. Everything else it uses 
 
 | Package | Version | License |
 | --- | --- | --- |
-| [Expo](https://expo.dev) (`expo`, `expo-blur`, `expo-crypto`, `expo-font`, `expo-glass-effect`, `expo-haptics`, `expo-linear-gradient`, `expo-notifications`, `expo-splash-screen`, `expo-status-bar`, `@expo/metro-runtime`) | SDK 58 | MIT |
+| [Expo](https://expo.dev) (`expo`, `expo-blur`, `expo-crypto`, `expo-file-system`, `expo-font`, `expo-glass-effect`, `expo-haptics`, `expo-image-picker`, `expo-linear-gradient`, `expo-notifications`, `expo-splash-screen`, `expo-status-bar`, `@expo/metro-runtime`) | SDK 58 | MIT |
 | [React](https://react.dev) and React DOM | 19.3 | MIT |
 | [React Native](https://reactnative.dev) | 0.88 | MIT |
 | [React Native Web](https://github.com/necolas/react-native-web) | 0.21 | MIT |

@@ -55,4 +55,6 @@ Bugs, quirks and failed approaches. One or two lines each, newest at the bottom.
 - **A BEFORE UPDATE trigger that restores a column breaks `on delete set null`** → the FK error blocked account deletion (`006`, fixed in `014`). When testing a delete, give the user rows in every table first.
 - **`__DEV__` is true in Expo Go** → dev-only UI (the skip-login button) shows during an Expo Go demo.
 - **Reading the FBLA PDF with the Read tool fails (no `pdftoppm`)** → `pdftotext -layout <pdf> <out.txt>` works in Git Bash; the rating sheet is on pages 8 and 9.
+- **Trying signed-in screens without an account** → run Expo with `EXPO_PUBLIC_SUPABASE_URL` pointed at a small local mock and set `sb-localhost-auth-token` in localStorage (worked Nov 28); stub `window.confirm` before testing deletes; for the web photo picker stub `HTMLInputElement.prototype.dispatchEvent`.
+- **The picker's `mimeType` can disagree with its base64 data** → read the type from the first bytes (`models/TicketPhoto.ts`).
 - **Running `expo install --fix` while `expo start` is up crashes the dev server (exit 7, "Cannot find module './utils/env'")** → stop the server first, restart after; Metro's first load may show Chrome's error page until it finishes.

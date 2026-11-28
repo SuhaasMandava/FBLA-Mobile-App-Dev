@@ -20,7 +20,9 @@ export type TripServiceErrorCode =
   | 'invalid_assignee'
   | 'last_organizer'
   | 'member_not_found'
-  | 'activities_outside_dates';
+  | 'activities_outside_dates'
+  | 'ticket_not_found'
+  | 'not_set_up';
 
 export class TripServiceError extends UserFacingError {
   constructor(

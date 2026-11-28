@@ -122,7 +122,8 @@ function monthFromWord(word: string): number | null {
   return full.startsWith(word) || word === 'sept' ? i + 1 : null;
 }
 
-function addDays(iso: string, days: number): string {
+/** The day `days` after (or before, if negative) a YYYY-MM-DD. */
+export function addDays(iso: string, days: number): string {
   const d = parseISODate(iso);
   d.setDate(d.getDate() + days);
   return toISODate(d);

@@ -29,6 +29,10 @@ if (backendConfigError) {
  * handles: saved data stays on screen with a message, and sign-in says the server couldn't be reached.
  */
 const REQUEST_TIMEOUT_MS = 15_000;
+/** Sending a photo over a weak signal takes longer than reading a list. */
+const FILE_TIMEOUT_MS = 60_000;
+const timeoutFor = (input: RequestInfo | URL) =>
+  String(input).includes('/storage/v1/object') ? FILE_TIMEOUT_MS : REQUEST_TIMEOUT_MS;
 
 /** Single shared Supabase client. Configure via .env (EXPO_PUBLIC_SUPABASE_URL / _ANON_KEY). */
 export const supabase = createClient(
@@ -42,7 +46,7 @@ export const supabase = createClient(
       persistSession: true,
       detectSessionInUrl: false,
     },
-    global: { fetch: withTimeout(fetch, REQUEST_TIMEOUT_MS) },
+    global: { fetch: withTimeout(fetch, timeoutFor) },
   },
 );
 

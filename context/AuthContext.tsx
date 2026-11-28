@@ -2,6 +2,8 @@ import { createContext, ReactNode, useCallback, useEffect, useMemo, useRef, useS
 import { AuthService, AuthUser } from '../services/AuthService';
 import { CacheService } from '../services/CacheService';
 import { NotificationService } from '../services/NotificationService';
+import { TicketPhotoFiles } from '../services/TicketPhotoFiles';
+import { TicketPhotoService } from '../services/TicketPhotoService';
 
 export type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
 
@@ -55,12 +57,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     await AuthService.signOut();
     if (userId) await CacheService.clearUser(userId); // don't leave their saved trips on the device
+    TicketPhotoFiles.clear(); // nor their ticket photos
     await NotificationService.cancelAllActivityReminders(); // nor reminders about them
   }, [userId]);
 
   const deleteAccount = useCallback(async () => {
+    if (userId) await TicketPhotoService.removeBeforeAccountDeletion(userId);
     await AuthService.deleteAccount();
     if (userId) await CacheService.clearUser(userId);
+    TicketPhotoFiles.clear();
     await NotificationService.cancelAllActivityReminders();
   }, [userId]);
 

@@ -29,6 +29,18 @@ describe('withTimeout', () => {
     expect(isNetworkError(error)).toBe(true);
   });
 
+  it('can give some requests longer than others', async () => {
+    const timeout = withTimeout(hangingFetch(), (input) => (String(input).includes('/storage/') ? 5000 : 1000));
+    let settled = false;
+    const upload = timeout('https://example.test/storage/v1/object/a').catch(() => (settled = true));
+    jest.advanceTimersByTime(4999);
+    await Promise.resolve();
+    expect(settled).toBe(false);
+    jest.advanceTimersByTime(1);
+    await upload;
+    expect(settled).toBe(true);
+  });
+
   it('keeps a cancellation by the caller a cancellation', async () => {
     const caller = new AbortController();
     const request = withTimeout(hangingFetch(), 1000)('https://example.test', { signal: caller.signal });
