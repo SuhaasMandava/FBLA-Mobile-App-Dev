@@ -5,6 +5,7 @@ import {
   emptyExpenseForm,
   ExpenseFormValues,
   expenseToFormValues,
+  keepsOriginalSplit,
   previewSplits,
   validateExpenseForm,
 } from '../models/ExpenseForm';
@@ -12,6 +13,7 @@ import { Expense, NewExpense } from '../models/ExpenseModel';
 import { TripModel } from '../models/TripModel';
 import { normalizeDollarInput, parseDollarsToCents } from '../utils/money';
 import { createResolver } from '../utils/formResolver';
+import { personName } from '../utils/names';
 import { useAuth } from './useAuth';
 import { useExpenses } from './useExpenses';
 import { useTrip } from './useTrip';
@@ -30,7 +32,8 @@ export function useExpenseForm({ expense, onDone }: Options) {
   const { expenses, addExpense, updateExpense, deleteExpense } = useExpenses();
   const members = activeTrip?.members ?? [];
   const memberIds = members.map((m) => m.userId);
-  const context = { memberIds };
+  const [openedWith] = useState(expense); // what "unchanged" means, even if another phone edits it meanwhile
+  const context = { memberIds, original: openedWith };
 
   const form = useForm<ExpenseFormValues, unknown, NewExpense>({
     defaultValues: expense ? expenseToFormValues(expense, memberIds) : emptyExpenseForm(userId ?? '', memberIds),
@@ -46,6 +49,14 @@ export function useExpenseForm({ expense, onDone }: Options) {
   const enteredCents = parseDollarsToCents(normalizeDollarInput(values.amount ?? '')) ?? 0;
   const otherSpending = expenses.filter((e) => e.id !== expense?.id).reduce((sum, e) => sum + e.amountCents, 0);
   const overBudgetByCents = budgetCents > 0 ? Math.max(0, otherSpending + enteredCents - budgetCents) : 0;
+
+  // People in the saved expense who have left the trip since.
+  const departed =
+    openedWith && activeTrip
+      ? [...new Set([openedWith.paidBy, ...Object.keys(openedWith.splits)])]
+          .filter((id) => !memberIds.includes(id))
+          .map((id) => ({ id, name: personName(activeTrip, id, userId), owesCents: openedWith.splits[id] ?? 0 }))
+      : [];
 
   const fail = (message: string) => {
     setSubmitError(message);
@@ -81,6 +92,8 @@ export function useExpenseForm({ expense, onDone }: Options) {
     setValue: form.setValue,
     values,
     preview: previewSplits(values, context),
+    departed,
+    keepsSplit: openedWith ? keepsOriginalSplit(values, openedWith, memberIds) : false,
     members,
     userId,
     /** Organizers may log an expense for anyone; everyone else logs what they paid. */

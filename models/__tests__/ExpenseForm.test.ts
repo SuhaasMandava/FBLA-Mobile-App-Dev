@@ -2,6 +2,7 @@ import {
   emptyExpenseForm,
   ExpenseFormValues,
   expenseToFormValues,
+  keepsOriginalSplit,
   previewSplits,
   validateExpenseForm,
 } from '../ExpenseForm';
@@ -169,5 +170,86 @@ describe('expenseToFormValues', () => {
   it('drops people who have left the trip', () => {
     const values = expenseToFormValues({ ...base, shares: null, splits: { sam: 15_000, gone: 15_000 } }, members);
     expect(values.included).toEqual(['sam']);
+  });
+});
+
+describe('editing an expense after someone in it has left', () => {
+  const present = ['ann', 'bo'];
+  const cabin: Expense = {
+    id: 'e1',
+    tripId: 't1',
+    paidBy: 'ann',
+    description: 'Cabin',
+    amountCents: 9000,
+    category: 'lodging',
+    splits: { ann: 3000, bo: 3000, cy: 3000 },
+    shares: null,
+    createdAt: '2026-07-01T10:00:00Z',
+  };
+  const editing = { memberIds: present, original: cabin };
+  const open = (expense: Expense = cabin) => expenseToFormValues(expense, present);
+  const save = (values: ExpenseFormValues, expense: Expense = cabin) =>
+    validateExpenseForm(values, { memberIds: present, original: expense });
+
+  it('keeps the split when only the description and category change', () => {
+    const result = save({ ...open(), description: 'Cabin, 3 nights', category: 'other' });
+    expect(result).toEqual({
+      ok: true,
+      data: {
+        description: 'Cabin, 3 nights',
+        category: 'other',
+        amountCents: 9000,
+        paidBy: 'ann',
+        splits: cabin.splits,
+        shares: null,
+      },
+    });
+  });
+
+  it('lets an expense be renamed when the payer has left', () => {
+    const paidByCy = { ...cabin, paidBy: 'cy' };
+    const result = save({ ...open(paidByCy), description: 'Lake cabin' }, paidByCy);
+    expect(result.ok && result.data.paidBy).toBe('cy');
+  });
+
+  it('keeps a split by shares, even when only the person who left had a share', () => {
+    const forCy: Expense = { ...cabin, splits: { cy: 9000 }, shares: { cy: 2 } };
+    const result = save({ ...open(forCy), description: 'Cy’s room' }, forCy);
+    expect(result.ok && result.data).toMatchObject({ splits: { cy: 9000 }, shares: { cy: 2 } });
+  });
+
+  it('previews the split as it will stay', () => {
+    expect(previewSplits(open(), editing)).toEqual(cabin.splits);
+    expect(keepsOriginalSplit(open(), cabin, present)).toBe(true);
+    expect(keepsOriginalSplit({ ...open(), amount: '90' }, cabin, present)).toBe(true);
+  });
+
+  it('splits among the people picked once the money changes', () => {
+    const values = { ...open(), amount: '100' };
+    expect(keepsOriginalSplit(values, cabin, present)).toBe(false);
+    const result = save(values);
+    expect(result.ok && result.data.splits).toEqual({ ann: 5000, bo: 5000 });
+  });
+
+  it('treats a different payer or a different group as a money change', () => {
+    expect(keepsOriginalSplit({ ...open(), paidBy: 'bo' }, cabin, present)).toBe(false);
+    expect(keepsOriginalSplit({ ...open(), included: ['ann'] }, cabin, present)).toBe(false);
+    expect(keepsOriginalSplit({ ...open(), splitMode: 'shares' }, cabin, present)).toBe(false);
+  });
+
+  it('asks for a current payer if the money changes and the payer has left', () => {
+    const paidByCy = { ...cabin, paidBy: 'cy' };
+    const result = save({ ...open(paidByCy), amount: '100' }, paidByCy);
+    expect(!result.ok && result.errors.paidBy).toBe('That person is no longer on this trip.');
+  });
+
+  it('ignores someone who leaves while the form is open', () => {
+    const everyone = expenseToFormValues(cabin, ['ann', 'bo', 'cy']);
+    expect(keepsOriginalSplit(everyone, cabin, present)).toBe(true);
+  });
+
+  it('still checks the description', () => {
+    const result = save({ ...open(), description: '  ' });
+    expect(!result.ok && result.errors.description).toBe('Description is required.');
   });
 });

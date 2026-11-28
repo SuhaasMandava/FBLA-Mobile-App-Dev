@@ -9,14 +9,18 @@ export function initialsOf(name: string | null | undefined): string {
   return (first + last).toUpperCase();
 }
 
-/** The stored name, for avatars. */
+const former = (trip: Trip, userId: string) => trip.formerMembers?.find((m) => m.userId === userId);
+
+/** The stored name, for avatars. Covers people who left but are still part of the trip's money. */
 export function displayNameOf(trip: Trip, userId: string): string | null {
-  return trip.members.find((m) => m.userId === userId)?.displayName ?? null;
+  return (trip.members.find((m) => m.userId === userId) ?? former(trip, userId))?.displayName ?? null;
 }
 
-/** "You", the member's name, or "Former member" for someone who has left the trip. */
+/** "You", the member's name, "Noa (left)" for someone who has left, or "Former member" if their name is gone too. */
 export function personName(trip: Trip, id: string, me: string | null): string {
   if (id === me) return 'You';
   const member = trip.members.find((m) => m.userId === id);
-  return member ? TripModel.memberName(member) : 'Former member';
+  if (member) return TripModel.memberName(member);
+  const name = former(trip, id)?.displayName;
+  return name ? `${name} (left)` : 'Former member';
 }

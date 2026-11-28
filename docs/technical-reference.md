@@ -17,7 +17,7 @@ TripHub is our entry for the **FBLA Mobile Application Development** event, 2026
 | --- | --- |
 | **Multiple users** | Accounts; create a trip (you're its organizer) or join one with a 6-character invite code or a `triphub://join/CODE` link. Everyone on a trip sees the same data. |
 | **Collaboration** | Any member can plan the itinerary and share the checklist; changes from other phones appear live (Supabase Realtime). |
-| **Communication** | Organizer announcements (latest one on Home) and a comment thread on every activity. |
+| **Communication** | A group chat for each trip, organizer announcements (latest one on Home) and a comment thread on every activity. |
 | **Scheduling** | Day-by-day itinerary within the trip's dates, reorderable, with "Coming Up" on Home and reminders 30 minutes before each timed activity. |
 | **Budgeting** | Trip budget, expenses split evenly or by shares in exact integer cents, what's left, and a settle-up in the fewest payments. Alerts when someone else logs an expense. |
 | **Organization** | Shared checklist in Packing / To-Do / Bookings, with assignees, "done by", progress, and quick add for whole lists. |
@@ -32,13 +32,13 @@ The full map from prompt and rating sheet to screens and code is in [docs/planni
 About 7 minutes with two phones (A = organizer, B = member). Before presenting, load the demo trip ([Demo mode](#demo-mode)), sign in on both phones, and turn on notifications on both.
 
 1. **Why** (30 s). Group trips fall apart across group chats, spreadsheets and payment apps; TripHub keeps them in one place.
-2. **Join** (1 min). On A, Home → Invite Friends → **WhatsApp** or **Text** shows the invite with the link and code. On B, Join with Code (or open the link) to show the code filled in.
-3. **Plan together** (1.5 min). On A, add an activity with a start time; it appears on B without refreshing. On B, open its comment bubble and ask a question; A sees it. Mention the reminder 30 minutes before.
+2. **Join** (1 min). On A, Home → Invite Friends → **WhatsApp** or **Text** shows the invite with the code. On B, Join with Code and type it; B appears in A's crew list. (`triphub://` links only open an installed build, not Expo Go.)
+3. **Plan together** (1.5 min). On A, add an activity with a start time; it appears on B without refreshing. On B, open its comment bubble and ask a question; A sees it, and answers in Trip Chat. Mention the reminder 30 minutes before.
 4. **Money** (1.5 min). On B, log an expense split by shares; A gets an alert and the budget and settle-up change. Point out integer cents and validation (try $0 or a blank name). Then tap a settle-up payment, **Mark as paid**, and open **Trip Summary**.
 5. **Organize** (1 min). On A, paste a packing list into Checklist quick add; tick one on B and watch it tick on A ("Done by …").
 6. **Manage** (30 s). Trip Settings: Make Organizer, Remove from Trip, the confirmation, and why the last organizer can't leave.
 7. **Reliability and access** (30 s). Airplane mode on A: saved data, offline banner, edits refused politely; back online, it catches up. Dark mode and large text.
-8. **Under the hood** (30 s). MVVM layers below, Row Level Security, 230+ unit tests and `npm run test:db`.
+8. **Under the hood** (30 s). MVVM layers below, Row Level Security, 280+ unit tests and `npm run test:db`.
 
 Judges may not scan QR codes or click links, so show invites on the phones themselves.
 
@@ -112,7 +112,7 @@ The first build asks for an Android package name and iOS bundle identifier (for 
 
 `supabase/seed/demo_trip.sql` preloads a trip to present: **Smoky Mountains Weekend** (invite code `DEMO26`), starting today, with 7 activities (one later today, so a reminder can fire during the demo), 4 expenses ($838.95 of a $1,500 budget, split evenly), 8 checklist items with some done, an announcement, and comment threads.
 
-1. Run `schema.sql` and migrations 001–011 on a **demo or test** Supabase project (not one with real users' data).
+1. Run `schema.sql` and migrations 001–014 on a **demo or test** Supabase project (not one with real users' data).
 2. In the app, create `demo.organizer@example.com` with Create Account. Optionally also create `demo.member@example.com` and `demo.friend@example.com` (for the second and third phones). Any passwords work.
 3. Paste `supabase/seed/demo_trip.sql` into the SQL editor and run it. It says how many members it added.
 4. Sign in as the organizer (and the member on a second phone) and pull down to refresh, or relaunch.
@@ -228,7 +228,7 @@ A three-step intro (`screens/WelcomeScreen.tsx`) opens the first time the app is
 - **Manage members** (organizers). Tap someone to **Make Organizer** or **Remove from Trip**. Screen-reader users get both as actions on the row.
 - **Leave the trip** (anyone). Every trip keeps at least one organizer, so the last organizer is told to make someone else organizer first, or delete the trip.
 - **Delete the trip** (organizers). Removes it for everyone, along with its itinerary, expenses, checklist and messages.
-- **Confirmation and safety.** Every one of these asks first and says what will happen. They need a connection (and say so offline). Leaving or deleting also clears that trip's saved data from the phone. Expenses logged by someone who leaves stay in the budget, shown as "Former member".
+- **Confirmation and safety.** Every one of these asks first and says what will happen. They need a connection (and say so offline). Leaving or deleting also clears that trip's saved data from the phone. Expenses involving someone who leaves stay in the budget under their name, marked "(left)", and can still be renamed or marked as paid (`014_departures_and_crew_sync.sql`). A deleted account shows as "Former member".
 
 ## Announcements and comments
 
@@ -239,6 +239,10 @@ Two lightweight ways for the group to talk, both stored per trip in the database
 - **Who can delete.** An announcement: any organizer. A comment: whoever wrote it, or an organizer. Nothing is ever edited: post a correction instead. The app only shows Delete to people allowed to use it, and the database enforces the same rules (see `trip_announcements` and `activity_comments` below).
 - **Validation.** Syntactic: some text, at most 500 characters (line endings tidied and runs of blank lines collapsed first). Semantic: only an organizer can post an announcement, and a comment's activity must still exist. The database checks the length again and works out a comment's trip from its activity, so a comment can't be attached to a trip you aren't on.
 - **Offline.** Messages are saved on the phone with everything else and readable offline; posting needs a connection and says so up front.
+
+## Group chat
+
+One conversation per trip, opened from the **Trip chat** tile on Home, which counts unread messages. Any member sends; a message can be tagged to an itinerary activity. Whoever wrote a message, or an organizer, can delete it; nothing is edited. The latest 200 messages are loaded and saved for offline reading (`013_trip_chat.sql`, `context/ChatContext.tsx`).
 
 ## Sharing and invite links
 
@@ -275,12 +279,12 @@ Accessibility commitments, checked before each release:
 
 ## Live updates
 
-The itinerary, expenses, checklist, announcements and comments of the open trip update by themselves when someone else changes them, using Supabase Realtime (`hooks/useLiveSync.ts`, `services/RealtimeService.ts`). Nobody has to pull to refresh.
+The trip and its crew, itinerary, expenses, payments, checklist, announcements, comments and chat of the open trip update by themselves when someone else changes them, using Supabase Realtime (`hooks/useLiveSync.ts`, `services/RealtimeService.ts`). Nobody has to pull to refresh.
 
-- **Only your trips.** Each list listens to its own trip only, and Supabase checks the same read policies before sending a row, so no one receives another trip's data. Deleted rows arrive as just an id, and the app removes an id only if it's showing it.
+- **Only your trips.** Each list listens to its own trip only, and Supabase checks the same read policies before sending a row, so no one receives another trip's data. Supabase can't filter deletions by trip (a deleted row carries only its key), so the app listens for them separately; they arrive as just ids, and the app acts only on ids it is showing.
 - **Your own changes** are shown as soon as the server confirms them; when their echo arrives it just replaces the same row. A checklist tick still being saved isn't overwritten by an older echo.
 - **Falling back.** Offline, the app stops listening and shows what's saved (see below). When the connection comes back, every list reloads and live updates resume. A reload also runs when live updates recover after an outage and when the app comes back to the foreground, since a phone pauses connections in the background. If Realtime can't be used at all (switched off for the project, or `009_live_sync.sql` not run), the app behaves exactly as before: pull to refresh, and reload on reconnect.
-- **Setup.** Running `009_live_sync.sql` adds the five tables (and `010_settlements.sql` adds a sixth, `settlements`) to the `supabase_realtime` publication. Nothing else is needed.
+- **Setup.** Migrations 009, 010, 013 and 014 add the tables to the `supabase_realtime` publication. Nothing else is needed.
 
 ## Reminders
 
@@ -405,6 +409,9 @@ A comment on an itinerary activity. Added in `007_communication.sql`.
 | `create_trip(...)` | Creates a trip and records the caller as its organizer in one transaction. Raises `unique_violation` if the invite code is taken (the app retries with a new code). |
 | `join_trip_by_code(code)` | Finds the trip by invite code and adds the caller as a `member`. Raises `invite_not_found` or `already_member`. |
 | `reorder_itinerary_items(trip, day, ids[])` | Saves one day's order atomically. Runs as the caller, so the itinerary policies still apply. |
+| `former_trip_members()` | People who left one of your trips but still appear in its expenses or payments: trip, id and display name only. |
+| `check_settlement_members()` | Trigger on `settlements`: both people are on the trip or already part of its money (`settlement_member_not_on_trip`). |
+| `delete_my_account()` | Deletes the caller's account. Refused while they are the only organizer of a trip with other members (`hand_over_trip`). |
 | `check_expense_splits()` | Trigger on `expenses`: the payer and everyone in the split are on the trip, and the split adds up to the amount. Raises `payer_not_member`, `split_member_not_on_trip`, `splits_total_mismatch` or `invalid_splits`. |
 | `check_checklist_item()` | Trigger on `checklist_items`: an assignee must be on the trip (checked when set or changed), and `completed_by` / `completed_at` follow `done` and the caller. Raises `assignee_not_member`. |
 | `make_trip_organizer(trip, user)` | Organizers only: makes another member an organizer. Raises `not_permitted` or `member_not_found`. |

@@ -50,3 +50,9 @@ Bugs, quirks and failed approaches. One or two lines each, newest at the bottom.
 - **Testing the tab bar drag on web** → the preview's one-shot drag sends no move events, so nothing happens; dispatch `mousedown`, several `mousemove`, then `mouseup` from the page instead.
 - **Switching trips did nothing on iOS (sheet stayed open)** → providers were keyed on the trip id, which remounted the navigator under the open sheet. Fixed with `context/PerTripProvider.tsx`; don't key providers that wrap the navigator.
 - **Chat shows "Something went wrong"** → migration `013_trip_chat.sql` not run on the Supabase project (same symptom as the other late migrations).
+- **`npx expo install -- check` installs a package literally named `check`** → the flag is `npx expo install --check`. npm 12 also warns about blocked install scripts: review with `npm install-scripts ls`, allow with `npm install-scripts approve <name>` (type the real name, not `<pkg>`; PowerShell rejects `<`).
+- **Realtime DELETE events never arrive on a `trip_id`-filtered subscription** → the delete's old row holds only `id`, so the server filter fails; `services/RealtimeService.ts` adds an unfiltered DELETE binding (fixed Nov 28).
+- **A BEFORE UPDATE trigger that restores a column breaks `on delete set null`** → the FK error blocked account deletion (`006`, fixed in `014`). When testing a delete, give the user rows in every table first.
+- **`__DEV__` is true in Expo Go** → dev-only UI (the skip-login button) shows during an Expo Go demo.
+- **Reading the FBLA PDF with the Read tool fails (no `pdftoppm`)** → `pdftotext -layout <pdf> <out.txt>` works in Git Bash; the rating sheet is on pages 8 and 9.
+- **Running `expo install --fix` while `expo start` is up crashes the dev server (exit 7, "Cannot find module './utils/env'")** → stop the server first, restart after; Metro's first load may show Chrome's error page until it finishes.

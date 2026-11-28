@@ -132,30 +132,6 @@ function InviteNotice() {
   );
 }
 
-// DEV BYPASS: signs in as a fixed test account (see services/DevBypass.ts). Remove with that file.
-function DevBypassButton() {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const run = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-require-imports -- DEV BYPASS: lazy so release bundles drop the module
-      const { devBypassSignIn } = require('../services/DevBypass') as typeof import('../services/DevBypass');
-      await devBypassSignIn();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Dev sign-in failed.');
-      setBusy(false);
-    }
-  };
-  return (
-    <>
-      {error ? <InlineBanner tone="error" message={`DEV BYPASS: ${error}`} /> : null}
-      <Button label="DEV: Skip login (test user)" onPress={run} loading={busy} />
-    </>
-  );
-}
-
 export default function OnboardingScreen() {
   const { colors, spacing, layout } = useTheme();
   const insets = useSafeAreaInsets();
@@ -197,9 +173,6 @@ export default function OnboardingScreen() {
             />
 
             <Card variant="form">{mode === 'signIn' ? <SignInForm /> : <SignUpForm />}</Card>
-
-            {/* DEV BYPASS: development builds only; `__DEV__` is false in release so this and the require are stripped. */}
-            {__DEV__ ? <DevBypassButton /> : null}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>

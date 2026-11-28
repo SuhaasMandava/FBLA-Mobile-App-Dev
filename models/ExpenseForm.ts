@@ -28,6 +28,8 @@ export interface ExpenseFormValues {
 /** The current trip members, in roster order. The order decides who gets a leftover cent, so results are repeatable. */
 export interface ExpenseFormContext {
   memberIds: string[];
+  /** The expense as it was when the form opened; left out for a new one. */
+  original?: Expense;
 }
 
 /** A fresh form: you paid, split evenly with everyone, one share each. */
@@ -73,10 +75,29 @@ function sharesToWeights(values: ExpenseFormValues, memberIds: string[]): Record
 }
 
 /**
+ * Is the money still as it was when the expense was opened: amount, payer and split? Renaming or
+ * recategorizing doesn't count. While this holds, saving keeps the saved split exactly, including
+ * the parts of people who have since left the trip (the form can't show or recompute those).
+ */
+export function keepsOriginalSplit(values: ExpenseFormValues, original: Expense, memberIds: string[]): boolean {
+  const before = expenseToFormValues(original, memberIds);
+  const entered = parseDollarsToCents(normalizeDollarInput(values.amount));
+  if (entered !== original.amountCents || values.paidBy !== original.paidBy || values.splitMode !== before.splitMode) {
+    return false;
+  }
+  if (values.splitMode === 'even') {
+    const included = memberIds.filter((id) => values.included.includes(id));
+    return included.length === before.included.length && included.every((id) => before.included.includes(id));
+  }
+  return memberIds.every((id) => shareValue(values.shares[id]) === shareValue(before.shares[id]));
+}
+
+/**
  * What each person would owe with the form as it stands, for the live preview
  * next to each name. Null until the amount and split are valid enough to compute.
  */
-export function previewSplits(values: ExpenseFormValues, { memberIds }: ExpenseFormContext): Splits | null {
+export function previewSplits(values: ExpenseFormValues, { memberIds, original }: ExpenseFormContext): Splits | null {
+  if (original && keepsOriginalSplit(values, original, memberIds)) return original.splits;
   const cents = parseDollarsToCents(normalizeDollarInput(values.amount));
   if (cents === null || cents <= 0) return null;
   if (values.splitMode === 'even') {
@@ -87,6 +108,16 @@ export function previewSplits(values: ExpenseFormValues, { memberIds }: ExpenseF
   return weights && Object.keys(weights).length > 0 ? BudgetCalculator.splitByShare(cents, weights) : null;
 }
 
+/** The fields that name an expense without touching the money. */
+const labelFields = {
+  description: z
+    .string()
+    .trim()
+    .min(1, 'Description is required.')
+    .max(EXPENSE_DESCRIPTION_MAX, `Keep the description under ${EXPENSE_DESCRIPTION_MAX} characters.`),
+  category: z.enum(EXPENSE_CATEGORIES, 'Pick a category.'),
+};
+
 /**
  * Syntactic rules live on the fields (required, length, amount format, whole-number
  * shares); semantic rules relate them to each other and to the trip (the payer and
@@ -96,11 +127,7 @@ function expenseSchema({ memberIds }: ExpenseFormContext) {
   const onTrip = (id: string) => memberIds.includes(id);
   return z
     .object({
-      description: z
-        .string()
-        .trim()
-        .min(1, 'Description is required.')
-        .max(EXPENSE_DESCRIPTION_MAX, `Keep the description under ${EXPENSE_DESCRIPTION_MAX} characters.`),
+      ...labelFields,
       amount: z
         .string()
         .min(1, 'Amount is required.')
@@ -113,7 +140,6 @@ function expenseSchema({ memberIds }: ExpenseFormContext) {
           },
           `An expense can't be more than $${MAX_EXPENSE_DOLLARS.toLocaleString('en-US')}.`,
         ),
-      category: z.enum(EXPENSE_CATEGORIES, 'Pick a category.'),
       paidBy: z.string().min(1, 'Choose who paid.').refine(onTrip, 'That person is no longer on this trip.'),
       splitMode: z.enum(['even', 'shares']),
       included: z.array(z.string()),
@@ -142,6 +168,15 @@ export function validateExpenseForm(
   values: ExpenseFormValues,
   context: ExpenseFormContext,
 ): Validation<ExpenseFormValues, NewExpense> {
+  const { original, memberIds } = context;
+  if (original && keepsOriginalSplit(values, original, memberIds)) {
+    // The money was agreed when it was saved: only the name and category are new.
+    const labels = z.object(labelFields).safeParse(values);
+    if (!labels.success) return { ok: false, errors: firstIssuePerField(labels.error) };
+    const { amountCents, paidBy, splits, shares } = original;
+    return { ok: true, data: { ...labels.data, amountCents, paidBy, splits, shares } };
+  }
+
   const input = { ...values, amount: normalizeDollarInput(values.amount) };
   const result = expenseSchema(context).safeParse(input);
   if (!result.success) return { ok: false, errors: firstIssuePerField(result.error) };

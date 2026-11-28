@@ -210,11 +210,59 @@ const [after] = (await db.query(`select
   (select count(*) from public.trips where id = $3)::int as shared_trips`, [SAM, solo2.id, team.id])).rows;
 check('the user and their solo trips go; the shared trip stays', after.users === 0 && after.solo_trips === 0 && after.shared_trips === 1, JSON.stringify(after));
 
+console.log('\nPeople who leave or delete their account (014)');
+const MIA = '00000000-0000-0000-0000-000000000004'; // organizer
+const NOA = '00000000-0000-0000-0000-000000000005'; // owes money, then is removed
+const PIA = '00000000-0000-0000-0000-000000000006'; // ticks things off, then deletes the account
+const QUIN = '00000000-0000-0000-0000-000000000007'; // never on the trip
+for (const [id, name] of [[MIA, 'Mia'], [NOA, 'Noa'], [PIA, 'Pia'], [QUIN, 'Quin']]) {
+  await db.query(`insert into auth.users (id, raw_user_meta_data) values ($1, jsonb_build_object('display_name', $2::text))`, [id, name]);
+}
+const [lake] = await rows('Mia starts a trip', MIA, `select * from public.create_trip('Lake week', 'Tahoe', '2027-03-01', '2027-03-05', 90000, 'AUD234')`, 1);
+await as(NOA, `select * from public.join_trip_by_code('AUD234')`);
+await as(PIA, `select * from public.join_trip_by_code('AUD234')`);
+
+// A checklist item can point at one person three ways: they added it, it's theirs, and they ticked it.
+const [own] = await rows('a member adds an item for themselves', PIA,
+  `insert into public.checklist_items (trip_id, title, assigned_to) values ($1, 'Tent', $2) returning *`, 1, [lake.id, PIA]);
+const [shared] = await rows('and the organizer adds one for them', MIA,
+  `insert into public.checklist_items (trip_id, title, assigned_to) values ($1, 'Stove', $2) returning *`, 1, [lake.id, PIA]);
+await as(PIA, `update public.checklist_items set done = true where id in ($1, $2)`, [own.id, shared.id]);
+await refused('nobody can clear "done by" directly', MIA, `update public.checklist_items set completed_by = null where id = $1`, /permission denied/, [own.id]);
+await as(MIA, `update public.checklist_items set title = 'Camp stove' where id = $1`, [shared.id]);
+const [{ completed_by: stillBy }] = (await db.query(`select completed_by from public.checklist_items where id = $1`, [shared.id])).rows;
+check('editing an item keeps who finished it', stillBy === PIA, String(stillBy));
+const removed = await as(PIA, `select public.delete_my_account()`);
+check('someone who ticked items off can delete their account', !removed.error, removed.error ?? '');
+const ticked = (await db.query(`select done, assigned_to, completed_by, completed_at from public.checklist_items where trip_id = $1`, [lake.id])).rows;
+check(
+  'their items stay done, with the name cleared',
+  ticked.length === 2 && ticked.every((r) => r.done && r.completed_at && r.assigned_to === null && r.completed_by === null),
+  JSON.stringify(ticked),
+);
+
+await as(MIA, `insert into public.expenses (trip_id, paid_by, description, amount_cents, splits) values ($1, $2::uuid, 'Cabin', 6000, jsonb_build_object($2::text, 3000, $3::text, 3000))`, [lake.id, MIA, NOA]);
+await rows('current members are not listed as former', MIA, `select * from public.former_trip_members()`, 0);
+await as(MIA, `delete from public.trip_members where trip_id = $1 and user_id = $2`, [lake.id, NOA]);
+const former = await rows('the trip can still name someone who left with a share', MIA, `select * from public.former_trip_members()`, 1);
+check('with their display name', former[0]?.user_id === NOA && former[0]?.display_name === 'Noa' && former[0]?.trip_id === lake.id, JSON.stringify(former));
+await rows('the person who left learns nothing', NOA, `select * from public.former_trip_members()`, 0);
+await rows('an outsider learns nothing', QUIN, `select * from public.former_trip_members()`, 0);
+await refused('someone never on the trip cannot be in a payment', MIA, `${pay}100)`, /settlement_member_not_on_trip/, [lake.id, QUIN, MIA]);
+await refused('someone who left cannot record a payment', NOA, `${pay}3000)`, /row-level security|settlement_member_not_on_trip/, [lake.id, NOA, MIA]);
+await rows('a debt with someone who left can be marked paid', MIA, `${pay}3000) returning *`, 1, [lake.id, NOA, MIA]);
+await as(MIA, `delete from public.expenses where trip_id = $1`, [lake.id]);
+await rows('and paid back if the expense is later removed', MIA, `${pay}3000) returning *`, 1, [lake.id, MIA, NOA]);
+await db.exec('set role anon;');
+const signedOut = await db.query(`select * from public.former_trip_members()`).then(() => 'allowed', (e) => e.message);
+await db.exec('reset role;');
+check('signed-out visitors cannot call it', /permission denied/.test(signedOut), signedOut);
+
 console.log('\nLive updates (009)');
 const published = (await db.query(`select tablename from pg_publication_tables where pubname = 'supabase_realtime'`)).rows.map(
   (r) => r.tablename,
 );
-for (const table of ['itinerary_items', 'expenses', 'checklist_items', 'trip_announcements', 'activity_comments', 'settlements', 'trip_messages']) {
+for (const table of ['itinerary_items', 'expenses', 'checklist_items', 'trip_announcements', 'activity_comments', 'settlements', 'trip_messages', 'trips', 'trip_members']) {
   check(`${table} is in the realtime publication`, published.includes(table), published.join(', '));
 }
 

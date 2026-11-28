@@ -7,7 +7,9 @@ created: 2026-10-25
 Taken from the weakness list in [[self-assessment]]. Answer plainly; each has a reason.
 
 - **Reminders and alerts are local.** They fire while TripHub is installed/running on that phone; real push needs a server function.
-- **No in-app account deletion or display-name change.** Planned next; data is removed with the account at the database level (cascades).
+- **Deleting an account removes the expenses it paid.** Any share that person owed on others' expenses stays in the balances and can't be marked paid, because the account is gone. (Leaving a trip is fine: that debt can still be paid off.)
+- **A removed member can rejoin with the same invite code.** Rotating codes is the next fix.
+- **Invite links need an installed build.** In Expo Go, friends type the code.
 - **Offline cache is not encrypted.** It holds trip data, never passwords; cleared on sign-out.
 - **Offline writes are refused**, by design ([[decisions]]).
 - **Settle-up payments are recorded, not processed.** TripHub tracks who paid whom; it never moves money.

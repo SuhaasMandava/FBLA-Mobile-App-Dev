@@ -67,4 +67,5 @@ Checklist
 - [x] Take a screenshot of Checklist (Home, Itinerary and Budget done) and save as `checklist.png` in `docs/screenshots/`; hide the Expo dev-menu gear first (as in the Home shots).
 
 - Try Delete Account (Settings, bottom) with a throwaway account, including the "hand over the trip first" refusal as sole organizer of a trip with members. Try Settings → Your Name and check the new name shows on the other phone after a refresh.
+- [ ] Run `supabase/migrations/014_departures_and_crew_sync.sql` in the Supabase SQL editor (after 013), then on two phones: B joins while A's app is open (A sees B); delete an activity, expense and chat message on A (they vanish on B); remove a member who owes money and mark it paid; delete a throwaway account that ticked a checklist item
 - [ ] Run `supabase/migrations/013_trip_chat.sql` in the Supabase SQL editor, then test chat with two phones: send from one, see it live on the other, tag an activity, long-press your own message to delete.

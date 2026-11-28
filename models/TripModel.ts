@@ -23,6 +23,17 @@ export interface Trip {
   /** Shared so others can join. Null only for trips created before invite codes existed. */
   inviteCode: string | null;
   members: TripMember[];
+  /** People who left but still appear in the trip's expenses or payments, so the money can name them. */
+  formerMembers?: FormerMember[];
+}
+
+export type FormerMember = Pick<TripMember, 'userId' | 'displayName'>;
+
+/** A row from the `former_trip_members` database function (014). */
+export interface FormerMemberRow {
+  trip_id: string;
+  user_id: string;
+  display_name: string | null;
 }
 
 /** Row as stored in Supabase (snake_case), with members joined in from `trip_members` and `profiles`. */
@@ -42,7 +53,7 @@ export interface TripRow {
 }
 
 /** What a caller supplies to create a trip; the id, invite code and members are assigned on creation. */
-export type NewTrip = Omit<Trip, 'id' | 'inviteCode' | 'members'>;
+export type NewTrip = Omit<Trip, 'id' | 'inviteCode' | 'members' | 'formerMembers'>;
 
 export const TripModel = {
   fromRow(row: TripRow): Trip {
@@ -60,6 +71,16 @@ export const TripModel = {
         displayName: m.profiles?.display_name ?? null,
       })),
     };
+  },
+
+  /** Each trip with the people who left it attached (an empty list when nobody did). */
+  withFormerMembers(trips: Trip[], rows: FormerMemberRow[]): Trip[] {
+    return trips.map((trip) => ({
+      ...trip,
+      formerMembers: rows
+        .filter((row) => row.trip_id === trip.id)
+        .map((row) => ({ userId: row.user_id, displayName: row.display_name })),
+    }));
   },
 
   /** Arguments for the create_trip database function. */

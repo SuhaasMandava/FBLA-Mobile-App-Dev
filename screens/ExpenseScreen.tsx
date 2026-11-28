@@ -87,6 +87,17 @@ function ExpenseForm({ expense }: { expense?: Expense }) {
     return cents === undefined ? undefined : formatCents(cents);
   };
   const payer = form.members.find((m) => m.userId === form.values.paidBy);
+  const departedPayer = form.departed.find((p) => p.id === form.values.paidBy);
+  const departedNote = () => {
+    const intro = `No longer on the trip: ${form.departed.map((p) => p.name).join(', ')}.`;
+    if (!form.keepsSplit) return `${intro} Saving changes the split, so only the people picked here will share it.`;
+    const owed = form.departed
+      .filter((p) => p.owesCents > 0)
+      .map((p) => `${p.name} ${formatCents(p.owesCents)}`)
+      .join(', ');
+    const kept = owed ? `, including these shares: ${owed}` : '';
+    return `${intro} Renaming or changing the category keeps the split as it is${kept}.`;
+  };
 
   const toggleIncluded = (id: string) => {
     const current: string[] = included.field.value;
@@ -131,6 +142,8 @@ function ExpenseForm({ expense }: { expense?: Expense }) {
         </>
       }
     >
+      {form.departed.length > 0 ? <InlineBanner tone="warning" message={departedNote()} /> : null}
+
       <ControlledTextField
         control={form.control}
         name="description"
@@ -157,6 +170,7 @@ function ExpenseForm({ expense }: { expense?: Expense }) {
 
       {form.canChoosePayer ? (
         <ListSection header="Paid By" footer="As organizer, you can log an expense for anyone on the trip.">
+          {departedPayer ? <ListRow title={departedPayer.name} trailing="check" selected /> : null}
           {form.members.map((member) => (
             <ListRow
               key={member.userId}

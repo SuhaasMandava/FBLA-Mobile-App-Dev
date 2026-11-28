@@ -9,7 +9,7 @@ const NOT_INVOLVED = 'Only the person who was paid, or the trip organizer, can r
 /** Settlement writes fail with a trigger message or a Row Level Security code (see 010_settlements.sql); turn those into plain language. */
 function toSettlementError(error: PostgrestError): unknown {
   if (error.message.includes('settlement_member_not_on_trip')) {
-    return new TripServiceError('invalid_split', 'Both people have to be on the trip. Refresh and try again.');
+    return new TripServiceError('invalid_split', 'Both people have to be part of this trip or its expenses. Refresh and try again.');
   }
   if (error.code === INSUFFICIENT_PRIVILEGE) return new TripServiceError('not_permitted', NOT_INVOLVED);
   return error;

@@ -7,6 +7,7 @@ created: 2026-10-26
 Parked until the app is built and tested. Not needed now. The current list is [[human-todo]]. Context: [[current-work]].
 
 ## Demo safety net
+- [ ] Check with your adviser that an Expo Go demo counts as "runs standalone" (it needs the laptop's dev server)
 - [ ] Demo runs in Expo Go on two iPhones (an installed iOS build needs a paid Apple Developer account, $99/year). Reminders and join links don't work there: say so, and show them in the backup video. The Android apk built on Oct 26 is unused
 - [ ] Reset the seed trip on presentation day (re-run `supabase/seed/demo_trip.sql`)
 - [ ] Record a backup demo video (see [[backup-plan]]); keep it on the laptop and a phone
@@ -27,7 +28,8 @@ Parked until the app is built and tested. Not needed now. The current list is [[
 - [ ] Gaps from `planning/self-assessment.md`: evidence of pre-build planning, short usability sessions with real users
 
 ## Before submitting
-- [ ] Delete the `tester@example.com` user in Supabase (Authentication → Users) and remove the DEV BYPASS code (`services/DevBypass.ts` and the spots in `screens/OnboardingScreen.tsx`)
+- [ ] Delete the `tester@example.com` user in Supabase (Authentication → Users) soon: its password is in the public repo's history (the bypass code was removed Nov 28)
+- [ ] Retake the README screenshots (they show the pre-glass look)
 - [ ] Delete the leftover test trips on the tester account
 - [ ] Keep the sourcing table in `references/index.md` in the submission; judges require credits for the font and icons
 - [ ] Commit the vault edits in `docs/` when you are happy (still uncommitted in your working tree)

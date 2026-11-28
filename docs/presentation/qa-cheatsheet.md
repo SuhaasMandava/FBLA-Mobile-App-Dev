@@ -14,7 +14,9 @@ Short, honest answers. Details live in the linked notes. Related: [[demo-script]
 - **What happens offline?** Saved data is readable and the budget math runs on the phone; edits are refused with a clear message, not queued (avoids conflicts).
 - **Validation?** Twice: zod in the app (syntax and meaning) and constraints/triggers in Postgres, so rules hold if the app is bypassed.
 - **Accessibility?** Screen-reader labels, 44 pt targets, large-text layouts, contrast checked in light and dark, color never the only signal.
-- **What's innovative?** Live sync across phones, fewest-payments settle-up, paste-a-list quick add, join links that survive sign-up.
+- **What's innovative?** Live sync across phones, fewest-payments settle-up, paste-a-list quick add, group chat tagged to activities, join links that survive sign-up (installed build).
+- **Can I delete my account?** Yes, in Settings. The only organizer of a shared trip hands it over first.
+- **What if someone leaves owing money?** Their share stays under their name and can be marked paid.
 - **Push notifications?** Alerts and reminders are local today; real push needs a server function ([[known-limits]]).
 - **Social media?** WhatsApp, X, Messages and the share sheet open with the message filled in; posts never include the invite code.
-- **What would you do next?** Account deletion in-app, push notifications, encrypted offline cache.
+- **What would you do next?** New invite code after removing someone, push notifications, encrypted offline cache.

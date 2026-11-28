@@ -17,6 +17,7 @@ Start here. Read only the notes you need for the task.
 - Presentation: [[demo-script]] (timed run), [[qa-cheatsheet]], [[known-limits]], [[backup-plan]]
 - [[usability-test-plan]]: three-session test that closes the UX evidence gap
 
+- [[bug-list-2026-11-28]]: latest full audit, open bugs and rubric estimate (nothing fixed yet)
 - [[bug-list-2026-10-25]]: bugs found in the web pass, fixed and open
 
 - [[readme-guide]]: how the judge-facing README is structured and which claims to re-check before submitting

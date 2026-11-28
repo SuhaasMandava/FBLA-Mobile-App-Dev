@@ -14,6 +14,8 @@ Our own scoring of TripHub against the 2026–2027 Mobile Application Developmen
 | `npx expo-doctor` | 21/21 checks passed |
 | `npx expo export` (web; Android and iOS) | Both succeed; release bundles contain no dev-only test account |
 
+Nov 28: 281 unit tests and the database checks pass. The scores below date from Oct 22; the latest estimate is in [bug-list-2026-11-28.md](bug-list-2026-11-28.md).
+
 ## Scores
 
 | Rating sheet item | Max | Our score | Why, and what would raise it |
@@ -26,9 +28,9 @@ Our own scoring of TripHub against the 2026–2027 Mobile Application Developmen
 | Intuitive, or clear instructions | 5 | 4 | First-run intro (replayable), helpful empty states, field hints. The intro covers invites only; a short "how splits work" tip on the expense form would help. |
 | Icons and graphics | 5 | 5 | Team's own icon, integrated into the splash, empty states and the Route throughout the app. |
 | Input validated (syntactic and semantic) | 5 | 5 | Every form has both, in tested zod models, repeated by database constraints and triggers. |
-| Addresses all parts of the prompt | 10 | 8–9 | Every topic area has a complete feature, and the correlation is explained in the README. Weakest area: **completion**. Settle-up shows who pays whom, but payments can't be marked as made, so balances never reach zero, and there's no end-of-trip recap. |
+| Addresses all parts of the prompt | 10 | 8–9 | Every topic area has a complete feature, and the correlation is explained in the README. Completion is covered by Mark as paid and the Trip Summary; still to be proven on two phones. |
 | Integrated with social media | 5 | 5* | WhatsApp and X open directly with the message or post filled in; Messages and the share sheet too. *Not yet tried on a real phone. |
-| Data handling and storage | 5 | 5 | RLS on every table with tests, column grants, server-stamped authors, integer cents, per-user cache cleared on sign-out and when leaving a trip, timeouts. Gaps judges might ask about: no in-app account deletion, and the offline cache isn't encrypted (it holds trip data, never passwords). |
+| Data handling and storage | 5 | 5 | RLS on every table with tests, column grants, server-stamped authors, integer cents, per-user cache cleared on sign-out and when leaving a trip, timeouts. Gap judges might ask about: the offline cache isn't encrypted (it holds trip data, never passwords). |
 | Documentation and copyright compliance | 5 | 4 | README, credits and licenses for every dependency, trademark notice, sources. Becomes a 5 once `LICENSE` names the team instead of the Expo template and the vendored `.claude/skills` content is removed from the submitted copy. |
 | Presentation delivery: organization | 10 | — | Depends on rehearsal. The demo script in the README fits 7 minutes only if practiced; cut step 6 if running long. |
 | Confidence, body language, eye contact, voice | 10 | — | Rehearse with a timer and someone playing judge. |

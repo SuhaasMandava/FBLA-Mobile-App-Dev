@@ -100,7 +100,7 @@ export default function TripSummaryScreen() {
           title={
             expenses.length === 0
               ? 'No expenses were logged'
-              : travelers < 2
+              : travelers < 2 && settled
                 ? 'Nothing to settle'
                 : settled
                   ? "Everyone's settled up"

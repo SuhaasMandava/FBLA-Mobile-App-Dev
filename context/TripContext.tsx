@@ -1,6 +1,8 @@
 import { createContext, ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useAuth } from '../hooks/useAuth';
+import { useLiveSync } from '../hooks/useLiveSync';
 import { useNetwork } from '../hooks/useNetwork';
+import { LiveChange } from '../models/LiveChange';
 import { Trip } from '../models/TripModel';
 import { CacheService } from '../services/CacheService';
 import { getErrorMessage } from '../services/errors';
@@ -57,6 +59,7 @@ export function TripProvider({ children }: { children: ReactNode }) {
   const [fetchError, setFetchError] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false); // has the saved copy been read yet?
   const gotFreshData = useRef(false); // a server answer always beats the saved copy
+  const latestRequest = useRef(0);
 
   // Keep activeTripId valid: default to the first trip, clear if it disappears.
   const setTrips = useCallback((next: Trip[]) => {
@@ -67,7 +70,11 @@ export function TripProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const upsertTrip = useCallback((trip: Trip) => {
-    setTripsState((current) => [...current.filter((t) => t.id !== trip.id), trip].sort(bySoonestStart));
+    setTripsState((current) => {
+      // A single saved trip comes back without the people who left, so keep the ones already known.
+      const formerMembers = trip.formerMembers ?? current.find((t) => t.id === trip.id)?.formerMembers;
+      return [...current.filter((t) => t.id !== trip.id), { ...trip, formerMembers }].sort(bySoonestStart);
+    });
     setActiveTripId(trip.id);
   }, []);
 
@@ -95,12 +102,21 @@ export function TripProvider({ children }: { children: ReactNode }) {
     [setTrips],
   );
 
+  /** Fetch the trips and apply the answer. Reloads can overlap (live changes come in bursts): only the newest counts. */
+  const load = useCallback(async () => {
+    if (!userId) return;
+    latestRequest.current += 1;
+    const request = latestRequest.current;
+    const result = await fetchTrips(userId);
+    if (request === latestRequest.current) applyLoadResult(result);
+  }, [userId, applyLoadResult]);
+
   // Show the saved copy straight away while the real one loads.
   useEffect(() => {
     if (!userId) return;
     void CacheService.read<TripCache>(userId, CACHE_NAME).then(applyCache);
-    void fetchTrips(userId).then(applyLoadResult);
-  }, [userId, applyCache, applyLoadResult]);
+    void load();
+  }, [userId, applyCache, load]);
 
   // Keep the saved copy current (and remember which trip was open). Waits until the old copy has been read so it isn't overwritten empty.
   useEffect(() => {
@@ -111,11 +127,27 @@ export function TripProvider({ children }: { children: ReactNode }) {
     if (!userId) return;
     setFetching(true);
     setFetchError(null);
-    applyLoadResult(await fetchTrips(userId));
-  }, [userId, applyLoadResult]);
+    await load();
+  }, [userId, load]);
 
   // Catch up automatically when the connection comes back.
   useEffect(() => onReconnect(() => void refresh()), [onReconnect, refresh]);
+
+  // Someone joining, leaving or being removed, and edits to the trip, show up on their own; returning
+  // to the app reloads too. A channel of its own, so a database without 014 only loses the live part.
+  const reloadOnChange = (change: LiveChange<unknown>) => {
+    // Deletes arrive for every trip on the server: only react to the ones this person is on.
+    if (change.type === 'delete' && !trips.some((t) => t.id === change.id)) return;
+    void load();
+  };
+  useLiveSync({
+    tripId: activeTripId,
+    tables: [
+      { table: 'trips', onChange: reloadOnChange },
+      { table: 'trip_members', onChange: reloadOnChange },
+    ],
+    onResync: () => void load(),
+  });
 
   const value = useMemo<TripContextValue>(
     () => ({

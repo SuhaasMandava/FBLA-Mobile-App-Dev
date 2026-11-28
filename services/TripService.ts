@@ -1,7 +1,7 @@
 import { PostgrestError } from '@supabase/supabase-js';
 import { getRandomBytes } from 'expo-crypto';
 import { ItineraryItem, ItineraryItemRow, ItineraryModel, NewItineraryItem } from '../models/ItineraryModel';
-import { NewTrip, Trip, TripModel, TripRow } from '../models/TripModel';
+import { FormerMemberRow, NewTrip, Trip, TripModel, TripRow } from '../models/TripModel';
 import { generateInviteCode } from '../utils/inviteCode';
 import { TripServiceError } from './errors';
 import { supabase } from './supabase';
@@ -59,6 +59,19 @@ function toTripError(error: PostgrestError): unknown {
   return error;
 }
 
+/**
+ * People who left a trip but still appear in its expenses or payments. Only their names are
+ * missing without this, so a failure (say 014 isn't run yet) is logged and the trips still load.
+ */
+async function getFormerMembers(): Promise<FormerMemberRow[]> {
+  const { data, error } = await supabase.rpc('former_trip_members');
+  if (error) {
+    console.warn('Loading former members failed', error.message);
+    return [];
+  }
+  return (data ?? []) as FormerMemberRow[];
+}
+
 export const TripService = {
   /**
    * Trips the user belongs to, soonest first, each with its full member list.
@@ -76,13 +89,12 @@ export const TripService = {
     const tripIds = (memberships ?? []).map((m) => m.trip_id as string);
     if (tripIds.length === 0) return [];
 
-    const { data, error } = await supabase
-      .from('trips')
-      .select(TRIP_SELECT)
-      .in('id', tripIds)
-      .order('start_date', { ascending: true });
+    const [{ data, error }, formerMembers] = await Promise.all([
+      supabase.from('trips').select(TRIP_SELECT).in('id', tripIds).order('start_date', { ascending: true }),
+      getFormerMembers(),
+    ]);
     if (error) throw error;
-    return (data as TripRow[]).map(TripModel.fromRow);
+    return TripModel.withFormerMembers((data as TripRow[]).map(TripModel.fromRow), formerMembers);
   },
 
   async getTrip(id: string): Promise<Trip> {

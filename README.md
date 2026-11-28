@@ -19,7 +19,7 @@ Planning a trip with friends usually means a group chat nobody can scroll back t
 
 ## Our solution
 
-**TripHub puts the whole trip in one app.** One person creates the trip and shares a 6-character invite code. Friends join in seconds. From then on everyone sees the same itinerary, budget, checklist and announcements, and when one person makes a change, it appears on everyone else's phone right away.
+**TripHub puts the whole trip in one app.** One person creates the trip and shares a 6-character invite code. Friends join in seconds. From then on everyone sees the same itinerary, budget, checklist, announcements and group chat, and changes appear on everyone else's phone without pulling to refresh.
 
 ### The Trip Hub (home screen)
 
@@ -75,8 +75,8 @@ Settings holds your profile and name, the current trip, reminder switches, and a
 | **Get everyone on the trip** | Create a trip and share the invite code (or a link) straight to WhatsApp or Messages. Friends join with one tap. |
 | **Plan the days** | A shared day-by-day itinerary. Anyone can add, edit or reorder activities. Each activity has its own comment thread. |
 | **Never miss a plan** | Reminders arrive 30 minutes before every activity that has a start time. |
-| **Stay in touch** | Organizers post announcements; the latest one is shown on the home screen. |
-| **Handle the money** | Log expenses and split them evenly or by shares. See what is left of the budget and who owes whom, in the fewest possible payments. Mark payments as paid until everyone is square. |
+| **Stay in touch** | A group chat for each trip, where a message can be tagged to an activity. Every activity has comments, and organizers post announcements shown on the home screen. |
+| **Handle the money** | Log expenses and split them evenly or by shares. See what is left of the budget and who owes whom, in the fewest possible payments. Mark payments as paid until everyone is square, even with someone who has since left the trip. |
 | **Stay organized** | One shared checklist for packing, to-dos and bookings, with assignees and progress. Paste a whole list to add it in one go. |
 | **Manage the group** | Organizers can edit the trip, promote members, remove members, or delete the trip. Anyone can leave. |
 | **Look back** | A Trip Summary shows spending versus budget, who paid what, and what got done. |
@@ -89,9 +89,9 @@ The 2026–2027 topic asks for an app that helps a group organize and manage a s
 
 | The topic asks for | TripHub |
 | --- | --- |
-| Multiple users | Accounts, invite codes and links, organizer and member roles |
+| Multiple users | Accounts, invite codes (and links in an installed build), organizer and member roles |
 | Collaboration | Shared itinerary and checklist with live updates |
-| Communication | Announcements and comment threads on every activity |
+| Communication | Group chat, announcements and comment threads on every activity |
 | Scheduling | Day-by-day itinerary, "Coming Up", activity reminders |
 | Budgeting | Budget, split expenses in exact cents, minimal settle-up |
 | Organization | Shared checklist with assignees and progress |
@@ -117,7 +117,7 @@ Details: [design system and UX audit](docs/design-system.md) · [user journey an
 | **Technology** | React Native with Expo (one TypeScript codebase for iOS and Android), Supabase (database, sign-in and live updates) |
 | **Structure** | MVVM: screens only draw, view models hold state, models hold the rules, services talk to the server |
 | **Money** | Stored as whole cents, so splits always add up exactly |
-| **Automated checks** | 249 unit tests (money, validation, dates, links), a database test that runs every migration and checks the access rules as several different users, and a color-contrast check |
+| **Automated checks** | 281 unit tests (money, validation, dates, links, live updates), a database test that runs every migration and checks the access rules as several different users, and a color-contrast check |
 | **Planning evidence** | [Timeline](docs/planning/timeline.md) · [wireframes](docs/planning/wireframes.md) · [rating-sheet self-assessment](docs/planning/self-assessment.md) · [usability test plan](docs/planning/usability-test-plan.md) |
 
 ## Try it

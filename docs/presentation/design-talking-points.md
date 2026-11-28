@@ -11,7 +11,7 @@ created: 2026-10-25
 2. **0:30 The idea (45 s).** Trip Hub as a boarding pass: destination, Route progress, countdown. Midnight navy + sunset orange from our own icon, so the app and icon match.
 3. **1:15 Live walkthrough (2 min).** Ticket → Invite code tiles → share to WhatsApp → glance tiles → open Budget from the tile. Show a second phone updating live.
 4. **3:15 Accessibility (1 min 30 s).** Contrast script, 44 pt targets, large text restack, screen-reader sentence on the ticket, Reduce Motion, color never the only signal.
-5. **4:45 Code quality (1 min).** Tokens and shared components (`TripTicket`, `GlanceTile`, `Reveal`), MVVM, 247 tests, validation in app and database.
+5. **4:45 Code quality (1 min).** Tokens and shared components (`TripTicket`, `GlanceTile`, `Reveal`), MVVM, 281 tests, validation in app and database.
 6. **5:45 Social sharing (45 s).** Share sheet, WhatsApp, Messages, X; X posts never carry the invite code.
 7. **6:30 Close (30 s).** What we'd test next with real users ([[usability-test-plan]]).
 
