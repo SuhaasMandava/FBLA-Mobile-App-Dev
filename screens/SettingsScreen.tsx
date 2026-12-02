@@ -13,10 +13,12 @@ import { Screen } from '../components/Screen';
 import { SwitchRow } from '../components/SwitchRow';
 import { ThemePreference } from '../context/ThemeContext';
 import { useAuth } from '../hooks/useAuth';
+import { useDisplayName } from '../hooks/useDisplayName';
 import { useNotificationSettings } from '../hooks/useNotificationSettings';
 import { useTheme } from '../hooks/useTheme';
 import { useTrip } from '../hooks/useTrip';
 import { REMINDER_LEAD_MINUTES } from '../models/ReminderModel';
+import { DemoService } from '../services/DemoService';
 import { getErrorMessage } from '../services/errors';
 import { confirmDestructive } from '../utils/confirm';
 import { TabScreenNavigation } from './types';
@@ -87,16 +89,30 @@ const appearanceOptions: { value: ThemePreference; label: string; icon: IconName
 
 export default function SettingsScreen() {
   const { colors, spacing, radii, preference, setPreference } = useTheme();
-  const { email, userId, signOut, deleteAccount } = useAuth();
+  const { email, signOut, deleteAccount } = useAuth();
   const navigation = useNavigation<TabScreenNavigation>();
-  const { trips, activeTrip } = useTrip();
+  const { activeTrip, upsertTrip } = useTrip();
+  const [loadingDemo, setLoadingDemo] = useState(false);
+  const [demoError, setDemoError] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
 
-  // The name other members see, as stored on any trip you're on.
-  const name = trips.flatMap((t) => t.members).find((m) => m.userId === userId)?.displayName ?? null;
+  const name = useDisplayName(); // as other members see it
+
+  const loadDemo = async () => {
+    setLoadingDemo(true);
+    setDemoError(null);
+    try {
+      upsertTrip(await DemoService.loadDemoTrip());
+    } catch (e) {
+      console.error('Loading the demo trip failed', e);
+      setDemoError(getErrorMessage(e));
+    } finally {
+      setLoadingDemo(false);
+    }
+  };
 
   const doSignOut = async () => {
     setSigningOut(true);
@@ -112,7 +128,7 @@ export default function SettingsScreen() {
   const confirmSignOut = () =>
     confirmDestructive({
       title: 'Sign out of TripHub?',
-      message: 'Trips saved on this phone will be removed. You can sign back in any time.',
+      message: 'Your trips stay saved on this phone. Sign back in any time to see them.',
       confirmLabel: 'Sign Out',
       onConfirm: doSignOut,
     });
@@ -202,6 +218,27 @@ export default function SettingsScreen() {
             onPress={() => setPreference(o.value)}
           />
         ))}
+      </ListSection>
+
+      {demoError ? <InlineBanner tone="error" message={`Couldn't load the demo trip. ${demoError}`} /> : null}
+
+      <ListSection
+        header="Demo"
+        footer="Adds a sample trip (Smoky Mountains Weekend, invite code DEMO26) with two crew members, so you can see every tab filled in. Loading it again replaces it."
+      >
+        <ListRow
+          leading={
+            loadingDemo ? (
+              <ActivityIndicator color={colors.accent} accessibilityLabel="Loading demo trip" />
+            ) : (
+              <Icon name="sparkles-outline" size={24} color="accent" />
+            )
+          }
+          title="Load Demo Trip"
+          trailing="chevron"
+          accessibilityHint="Adds a sample trip to this phone"
+          onPress={loadingDemo ? undefined : () => void loadDemo()}
+        />
       </ListSection>
 
       <ListSection header="About" footer="Made for the FBLA Mobile Application Development event.">

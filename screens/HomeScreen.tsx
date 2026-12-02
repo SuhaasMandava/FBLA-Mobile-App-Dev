@@ -26,6 +26,7 @@ import { useChecklist } from '../hooks/useChecklist';
 import { useCommunication } from '../hooks/useCommunication';
 import { useExpenses } from '../hooks/useExpenses';
 import { useItinerary } from '../hooks/useItinerary';
+import { useNow } from '../hooks/useNow';
 import { useTheme } from '../hooks/useTheme';
 import { useTrip } from '../hooks/useTrip';
 import { ChecklistModel } from '../models/ChecklistModel';
@@ -35,7 +36,7 @@ import { ItineraryModel } from '../models/ItineraryModel';
 import { Trip, TripModel } from '../models/TripModel';
 import { getErrorMessage } from '../services/errors';
 import { ShareService } from '../services/ShareService';
-import { formatClockTime, formatDayHeading, formatRelativeTime, todayISO } from '../utils/dates';
+import { formatClockTime, formatDayHeading, formatRelativeTime } from '../utils/dates';
 import { formatCents } from '../utils/money';
 import { ShareTarget } from '../utils/shareTargets';
 import { TabScreenNavigation } from './types';
@@ -173,6 +174,7 @@ export default function HomeScreen() {
   const navigation = useNavigation<TabScreenNavigation>();
   const { activeTrip, trips, loading, error, refresh } = useTrip();
   const { items } = useItinerary();
+  const now = useNow();
   const { expenses } = useExpenses();
   const { items: checklistItems } = useChecklist();
   const spentCents = expenses.reduce((sum, e) => sum + e.amountCents, 0);
@@ -223,7 +225,7 @@ export default function HomeScreen() {
 
   if (!activeTrip) return null; // setTrips always selects one when trips exist
 
-  const upcoming = ItineraryModel.upcoming(items, todayISO(), UPCOMING_COUNT + 1);
+  const upcoming = ItineraryModel.upcoming(items, now, UPCOMING_COUNT + 1);
   const [nextStop, ...later] = upcoming;
   const checklist = ChecklistModel.progress(checklistItems);
   const hasBudget = activeTrip.budgetCents > 0;
@@ -269,7 +271,7 @@ export default function HomeScreen() {
           <GlanceTile
             icon="map-outline"
             label="Next stop"
-            value={nextStop ? nextStop.title : 'Nothing planned yet'}
+            value={nextStop ? nextStop.title : items.length > 0 ? 'Nothing coming up' : 'Nothing planned yet'}
             caption={
               nextStop
                 ? [
@@ -278,7 +280,9 @@ export default function HomeScreen() {
                   ]
                     .filter(Boolean)
                     .join(' · ')
-                : 'Add the first stop and everyone will see it.'
+                : items.length > 0
+                  ? 'Every activity on the itinerary has passed.'
+                  : 'Add the first stop and everyone will see it.'
             }
             hint="Opens the itinerary"
             onPress={() => navigation.navigate('Itinerary')}

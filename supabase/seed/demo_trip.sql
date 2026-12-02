@@ -12,8 +12,9 @@
 --      Use any password you like; nothing here touches passwords.
 --   3. Paste this file into the Supabase SQL editor and run it.
 --
--- Safe to re-run: it first deletes the previous demo trip (invite code DEMO26)
--- along with everything on it, then builds it again around today's date, so
+-- Safe to re-run: it first deletes the previous demo trip (invite code DEMO26,
+-- or this name under the demo organizer, since removing a member changes the
+-- code) along with everything on it, then builds it again around today's date, so
 -- the trip is always under way when you present. Change the emails below if
 -- you used different ones.
 
@@ -47,7 +48,12 @@ begin
   v_people := array_remove(array[v_organizer, v_member, v_friend], null);
 
   -- Start over.
-  delete from public.trips where invite_code = 'DEMO26';
+  delete from public.trips t
+  where t.invite_code = 'DEMO26'
+     or (t.name = 'Smoky Mountains Weekend' and exists (
+       select 1 from public.trip_members m
+       where m.trip_id = t.id and m.user_id = v_organizer and m.role = 'organizer'
+     ));
 
   -- Act as the organizer, so authors and "done by" are filled in exactly as the app would fill them.
   perform set_config('request.jwt.claims', json_build_object('sub', v_organizer, 'role', 'authenticated')::text, true);

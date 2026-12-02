@@ -49,7 +49,8 @@ function TripSettings({ trip }: { trip: Trip }) {
   const confirmRemove = (member: TripMember) =>
     confirmDestructive({
       title: `Remove ${nameOf(member)} from the trip?`,
-      message: "They'll lose access to its plans, budget, checklist, tickets and messages. Expenses they logged stay in the budget.",
+      message:
+        "They'll lose access to its plans, budget, checklist, tickets and messages, and the trip gets a new invite code so the old one stops working. Expenses they logged stay in the budget.",
       confirmLabel: 'Remove from Trip',
       onConfirm: () => void tools.removeMember(member.userId),
     });

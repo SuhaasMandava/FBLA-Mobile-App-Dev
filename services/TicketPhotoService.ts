@@ -1,80 +1,62 @@
 import { randomUUID } from 'expo-crypto';
-import { decodeBase64, photoPath, PickedPhoto } from '../models/TicketPhoto';
+import { photoPath, PickedPhoto } from '../models/TicketPhoto';
+import { getDatabase } from './db/Database';
 import { TripServiceError } from './errors';
-import { supabase } from './supabase';
+import { TicketPhotoFiles } from './TicketPhotoFiles';
 
-const BUCKET = 'ticket-photos';
-/** How long a viewing link works. The app saves its own copy, so it only needs to last the download. */
-const LINK_SECONDS = 60 * 60;
-
-/** Storage failures come back as messages (see 016_ticket_photos.sql); turn those into plain language. */
-function toPhotoError(error: { message: string }): unknown {
-  if (/bucket not found/i.test(error.message)) {
-    return new TripServiceError('not_set_up', "Ticket photos aren't switched on for this server yet.");
-  }
-  if (/row-level security|unauthorized/i.test(error.message)) {
-    return new TripServiceError('not_permitted', 'Only whoever added this ticket, or the trip organizer, can change its photo.');
-  }
-  return error;
-}
-
+/** Ticket photos are files on this phone; the ticket row only stores their path. */
 export const TicketPhotoService = {
-  /** Put a photo in the ticket's folder and return where it went. */
+  /** Save a photo in the ticket's folder and return its path. */
   async upload(tripId: string, ticketId: string, photo: PickedPhoto): Promise<string> {
+    if (!TicketPhotoFiles.supported) {
+      throw new TripServiceError('not_set_up', 'Ticket photos need the phone app. They can\'t be saved in a browser.');
+    }
     const path = photoPath(tripId, ticketId, randomUUID(), photo.extension);
-    const { error } = await supabase.storage
-      .from(BUCKET)
-      .upload(path, decodeBase64(photo.base64).buffer, { contentType: photo.mimeType });
-    if (error) throw toPhotoError(error);
+    try {
+      TicketPhotoFiles.write(path, photo.base64);
+    } catch (e) {
+      console.warn('Saving a ticket photo failed', e);
+      throw new TripServiceError('not_set_up', "Couldn't save that photo on this phone. Check its free space and try again.");
+    }
     return path;
   },
 
-  /** A temporary link for viewing a photo. Only people on the trip can get one. */
+  /** Where to show a photo from. */
   async link(path: string): Promise<string> {
-    const { data, error } = await supabase.storage.from(BUCKET).createSignedUrl(path, LINK_SECONDS);
-    if (error) throw toPhotoError(error);
-    return data.signedUrl;
+    const uri = TicketPhotoFiles.find(path);
+    if (!uri) throw new TripServiceError('not_set_up', "This photo isn't on this phone anymore.");
+    return uri;
   },
 
-  /** Tidy up files no ticket uses any more. Never throws: a leftover file mustn't fail the change that orphaned it. */
+  /** Tidy up files no ticket uses any more. Never throws. */
   async remove(paths: string[]): Promise<void> {
-    if (paths.length === 0) return;
-    try {
-      const { error } = await supabase.storage.from(BUCKET).remove(paths);
-      if (error) console.warn('Removing ticket photos failed', error.message);
-    } catch (e) {
-      console.warn('Removing ticket photos failed', e);
-    }
+    for (const path of paths) TicketPhotoFiles.remove(path);
   },
 
-  /** Remove every photo on a trip. Call before deleting the trip: afterwards nobody is allowed to. */
+  /** Remove every photo on a trip. Call before deleting the trip, while its tickets can still be read. */
   async removeForTrip(tripId: string): Promise<void> {
-    try {
-      const { data, error } = await supabase.from('tickets').select('photo_path').eq('trip_id', tripId);
-      if (error) return; // no tickets table or photo column yet: nothing to remove
-      await TicketPhotoService.remove(data.map((row) => row.photo_path as string | null).filter((p) => p !== null));
-    } catch (e) {
-      console.warn('Removing a trip’s photos failed', e);
-    }
+    TicketPhotoFiles.removeTrip(tripId);
   },
 
   /**
    * Before deleting an account: remove photos on trips only this person is on, which are deleted
-   * with it. Does nothing if the deletion is going to be refused (012: they are the only
-   * organizer of a trip with other members).
+   * with it. Does nothing if the deletion is going to be refused (they are the only organizer
+   * of a trip that has other members).
    */
   async removeBeforeAccountDeletion(userId: string): Promise<void> {
     try {
-      const { data, error } = await supabase.from('trip_members').select('trip_id, user_id, role');
-      if (error) return;
-      const mine = data.filter((row) => row.user_id === userId);
-      const others = (tripId: string) => data.filter((row) => row.trip_id === tripId && row.user_id !== userId);
+      const db = await getDatabase();
+      const rows = await db.all<{ trip_id: string; user_id: string; role: string }>(
+        'SELECT trip_id, user_id, role FROM trip_members',
+      );
+      const mine = rows.filter((row) => row.user_id === userId);
+      const others = (tripId: string) => rows.filter((row) => row.trip_id === tripId && row.user_id !== userId);
       const refused = mine.some((m) => {
         const rest = others(m.trip_id);
         return m.role === 'organizer' && rest.length > 0 && !rest.some((row) => row.role === 'organizer');
       });
       if (refused) return;
-      for (const m of mine) if (others(m.trip_id).length === 0) await TicketPhotoService.removeForTrip(m.trip_id);
+      for (const m of mine) if (others(m.trip_id).length === 0) TicketPhotoFiles.removeTrip(m.trip_id);
     } catch (e) {
       console.warn('Removing photos before account deletion failed', e);
     }

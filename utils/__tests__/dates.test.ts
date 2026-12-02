@@ -112,3 +112,31 @@ describe('formatRelativeTime', () => {
     expect(formatRelativeTime('not a date', NOW)).toBe('');
   });
 });
+
+describe('parseDateInput with a field that only accepts some days', () => {
+  const during = new Date(2026, 10, 29, 12, 0); // Nov 29, in the middle of a Nov 25 to Dec 2 trip
+  const trip = { min: '2026-11-25', max: '2026-12-02' };
+
+  it.each(['Nov 27', '11/27', '27 november', '1127'])('reads %s as the day inside the trip, even though it has passed', (input) => {
+    expect(parseDateInput(input, during, trip)).toBe('2026-11-27');
+  });
+
+  it('offers the nearest year when the day is outside the trip, so the message makes sense', () => {
+    expect(parseDateInput('Nov 20', during, trip)).toBe('2026-11-20');
+    expect(parseDateInput('Dec 10', during, trip)).toBe('2026-12-10');
+  });
+
+  it('finds a trip in a later year or one that crosses New Year', () => {
+    expect(parseDateInput('Mar 3', during, { min: '2028-03-01', max: '2028-03-08' })).toBe('2028-03-03');
+    expect(parseDateInput('Dec 31', new Date(2027, 0, 2), { min: '2026-12-28', max: '2027-01-04' })).toBe('2026-12-31');
+  });
+
+  it('still takes the next occurrence when only past days are ruled out', () => {
+    expect(parseDateInput('Nov 27', during, { min: '2026-11-29' })).toBe('2027-11-27');
+    expect(parseDateInput('Dec 24', during, { min: '2026-11-29' })).toBe('2026-12-24');
+  });
+
+  it('leaves a typed year alone', () => {
+    expect(parseDateInput('Nov 27 2027', during, trip)).toBe('2027-11-27');
+  });
+});

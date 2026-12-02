@@ -87,7 +87,7 @@ export function DateTimeField({
       const time = parseTimeInput(raw);
       return time ? { value: time } : { problem: "Couldn't read that time. Try 9:30 AM or 14:30." };
     }
-    const date = parseDateInput(raw);
+    const date = parseDateInput(raw, new Date(), { min: minDate, max: maxDate });
     if (!date) return { problem: "Couldn't read that date. Try 09/21/2026, Sep 21, or tomorrow." };
     if (minDate && date < minDate) return { problem: `Choose ${formatDate(minDate)} or later.` };
     if (maxDate && date > maxDate) return { problem: `Choose ${formatDate(maxDate)} or earlier.` };

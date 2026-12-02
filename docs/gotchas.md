@@ -12,19 +12,17 @@ Bugs, quirks and failed approaches. One or two lines each, newest at the bottom.
 - **Saved data has the wrong shape after a model change** → bump `PREFIX` in `services/CacheService.ts`.
 - **Demo seed fails or shows nothing** → create `demo.organizer@example.com` in the app first, then run `supabase/seed/demo_trip.sql` on a test project only (README → Demo mode).
 - Obsidian MCP (`.mcp.json`) must use the plugin's HTTP port 27123, not HTTPS 27124: Claude Code rejects the plugin's self-signed cert ("unsupported name constraint type"). Needs `OBSIDIAN_API_KEY` set as a user env var, and the plugin's "Enable HTTP server" on. Vault root is `docs/`, so MCP paths are `index.md`, not `docs/index.md`.
-- **Bash heredocs with SQL/TS containing quotes failed in this shell ("unexpected EOF")** → write files with the Write tool, and use Python for scripted multi-edits; `scripts/test-database.mjs` edits must match the real `'\n'` escape in the source.
+- **Bash heredocs holding quotes or apostrophes fail in this shell ("unexpected EOF"), and `\\n` collapses to `\n`** → write files and edit specs with the Write or Edit tool, not inline scripts.
 - **`npx expo lint .` floods with thousands of errors** → a generated bundle (web export output) is in the tree; lint the source folders instead (`npx expo lint screens context models services utils scripts`) or delete the export folder.
 - **db test: an outsider's insert fails with the trigger message, not an RLS message** → BEFORE triggers run first and the outsider can't read `trip_members`; accept either pattern (`scripts/test-database.mjs`, Settlements block).
 - **On web, Delete Trip / Leave / Mark as paid do nothing (no confirm shows)** → `utils/confirm.ts` uses `Alert.alert`, which is a no-op in react-native-web. Native is fine; add a `Platform.OS === 'web'` branch with `window.confirm` if web testing matters. Don't expect to delete test trips from the browser.
 - **One realtime channel per `useLiveSync` call** → a table missing from the publication (e.g. migration not run) fails the whole channel. Keep optional tables (`settlements`) on their own call, as in `ExpenseContext.tsx`.
 - **Browser testing: `tester@example.com` dev bypass writes to the real Supabase project** → test trips persist. The connected project was missing migrations 006, 007 and 010 on Oct 25 (checklist and announcements show "Couldn't load", payments are ignored).
 - **`expo lint` reports a parse error you already fixed** → its cache (`.expo/cache/eslint`) is stale; run `npx eslint <folders> --no-cache`.
-- **Python edit scripts: `'\\n'` inside a triple-quoted string wrote a real newline into a TS string literal** (broke `utils/confirm.ts`) → build such strings with `chr(92)` or use the Edit tool.
 - **Postgres tests: `$2` used twice needs a cast** (`$2::uuid`) or PGlite says "inconsistent types deduced for parameter".
 
 - **Custom font plus `fontWeight` looks wrong or falls back on Android** → each weight is its own family (`BricolageGrotesque_700Bold`); display type roles set `fontFamily` only (`theme/theme.ts`).
 - **Hot reload shows `ReferenceError: TripHero is not defined` after a big edit** → stale bundle mid-edit; reload the page. Not a real error once `tsc` passes.
-- **A bash heredoc holding a Python script with quotes and apostrophes failed** → in this shell use the Write tool for files and `python3 - <<'PYEOF'` for edits.
 - **Web console shows 404 `PGRST205` for settlements, checklist, announcements, comments** → the connected Supabase project lacks migrations 006 to 011 ([[human-todo]] A). Expected until they are run.
 - **Prettier without a config rewrites whole files (double quotes, 80 columns)** -> `.prettierrc` now holds the project style; run `npx prettier --write <file>` only with it present.
 - **Supabase "Allow anonymous sign-ins" was ON (Oct 26)** → the app doesn't use it; anonymous users get the `authenticated` role, so keep it off to reduce abuse (Authentication → Sign In / Providers).
@@ -35,7 +33,7 @@ Bugs, quirks and failed approaches. One or two lines each, newest at the bottom.
 - `npx expo lint .` also lints `docs/.obsidian/plugins/*` (thousands of errors); lint the app folders instead: `npx eslint screens services models hooks context components scripts`.
 
 - Root README embeds `docs/screenshots/{home,itinerary,budget,checklist}.png`; until those files exist the images show as broken. Add them (names in `docs/screenshots/README.md`) before submitting. Links into the manual use `docs/technical-reference.md#anchor`.
-- Files here use CRLF line endings. Scripted edits with multi-line string matches silently fail to match; use the Edit tool or normalize first. Writing `\n` inside a JS string via Python must be `\n`, or the string breaks across lines.
+- Files here use CRLF line endings. Scripted edits with multi-line string matches silently fail to match; use the Edit tool or normalize first.
 - "Success. No rows returned" in the Supabase SQL editor is the normal result for migrations (they create objects, they don't select rows).
 - Screenshots taken in Expo Go show a blue floating gear button (Expo's dev menu). Hide it in Expo Go's own settings before taking README or slide shots (done for the Home shots).
 - **Itinerary stop cards about 1100 px tall on iPhone (Expo Go, RN 0.88), fine on web** → `DottedLine` rendered 80 dots (about 560 px) as flow content, and RN 0.88 on iOS counted that toward the row height. It is now absolutely positioned and only fills the space it is given (`components/Route.tsx`). Any "decorative filler" made of many children needs `position: absolute` or an overflow-hidden fixed-size parent.
@@ -57,4 +55,10 @@ Bugs, quirks and failed approaches. One or two lines each, newest at the bottom.
 - **Reading the FBLA PDF with the Read tool fails (no `pdftoppm`)** → `pdftotext -layout <pdf> <out.txt>` works in Git Bash; the rating sheet is on pages 8 and 9.
 - **Trying signed-in screens without an account** → run Expo with `EXPO_PUBLIC_SUPABASE_URL` pointed at a small local mock and set `sb-localhost-auth-token` in localStorage (worked Nov 28); stub `window.confirm` before testing deletes; for the web photo picker stub `HTMLInputElement.prototype.dispatchEvent`.
 - **The picker's `mimeType` can disagree with its base64 data** → read the type from the first bytes (`models/TicketPhoto.ts`).
+- **Offline sign-out with an expired login did nothing** → `supabase.auth.signOut()` retries ~25 s, returns a network error and keeps the session; `services/AuthService.ts` removes the stored key itself.
+- **db tests joining a trip fail after a removal** → 017 changes the code; read the current one (`joinLake` in `scripts/test-database.mjs`).
 - **Running `expo install --fix` while `expo start` is up crashes the dev server (exit 7, "Cannot find module './utils/env'")** → stop the server first, restart after; Metro's first load may show Chrome's error page until it finishes.
+- **Dec 2: SQLite rules live in TS, not triggers** → who may edit, split totals, organizer-last and invite-code rotation are checked in `services/*Service.ts` (old RLS/trigger rules). Every write goes through `db.transaction`, which queues one at a time; reads may overlap.
+- **Services read the signed-in user from `Session` (`services/db/support.ts`)**, set by `AuthService` → a service called before `getCurrentUser()` runs throws "Please sign in again."
+- **Tests use Node's `node:sqlite`** (`services/db/testing/testDb.ts`), needs Node 22.13+ and `@types/node`; `expo-crypto` is mocked in the test.
+- **Passwords are salted SHA-256 in local `accounts`**; fine for a single-phone app, not a security boundary. Web is unsupported (photos can't be saved, expo-sqlite web needs extra setup).

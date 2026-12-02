@@ -3,24 +3,14 @@ import { Platform } from 'react-native';
 import { decodeBase64 } from '../models/TicketPhoto';
 
 /**
- * This phone's own copies of ticket photos, so a ticket opens at a gate with no signal.
- * expo-file-system has no web version, so on the web nothing is saved and photos load from
- * the server. Every method is safe to call anywhere and never throws: a copy that can't be
- * saved only means the photo needs a connection.
+ * Where ticket photos live: files in this app's folder on the phone, named by the path stored on
+ * the ticket (`<trip>/<ticket>/<file>`). expo-file-system has no web version, so on the web
+ * photos can't be kept (`supported` is false).
  */
 const supported = Platform.OS !== 'web';
 const FOLDER = 'ticket-photos';
 
 const fileFor = (path: string) => new File(Paths.document, FOLDER, ...path.split('/'));
-
-/** Downloads under way, so the background save and an opened ticket never write one file at once. */
-const downloading = new Map<string, Promise<string | null>>();
-
-function prepare(path: string): File {
-  const file = fileFor(path);
-  file.parentDirectory.create({ intermediates: true, idempotent: true });
-  return file;
-}
 
 function removeFolder(...parts: string[]): void {
   if (!supported) return;
@@ -33,12 +23,12 @@ function removeFolder(...parts: string[]): void {
 }
 
 export const TicketPhotoFiles = {
-  /** False on the web, where no copies are kept. */
+  /** False on the web, where photos can't be kept. */
   supported,
 
-  /** Where this photo is saved on the phone, or null if it isn't (or is still arriving). */
+  /** The photo's address on the phone, or null if the file is missing. */
   find(path: string): string | null {
-    if (!supported || downloading.has(path)) return null;
+    if (!supported) return null;
     try {
       const file = fileFor(path);
       return file.exists ? file.uri : null;
@@ -48,35 +38,11 @@ export const TicketPhotoFiles = {
     }
   },
 
-  /** Keep a copy of a photo just picked on this phone, without downloading it again. */
-  async keep(path: string, base64: string): Promise<void> {
-    if (!supported) return;
-    try {
-      await prepare(path).write(decodeBase64(base64));
-    } catch (e) {
-      console.warn('Saving a ticket photo failed', e);
-    }
-  },
-
-  /** Download a photo from its link and return the saved copy's address, or null if that didn't work. */
-  download(path: string, url: string): Promise<string | null> {
-    if (!supported) return Promise.resolve(null);
-    const running = downloading.get(path);
-    if (running) return running;
-    const started = (async () => {
-      try {
-        const file = await File.downloadFileAsync(url, prepare(path), { idempotent: true });
-        return file.uri;
-      } catch (e) {
-        console.warn('Downloading a ticket photo failed', e);
-        TicketPhotoFiles.remove(path); // never leave half a picture behind
-        return null;
-      } finally {
-        downloading.delete(path);
-      }
-    })();
-    downloading.set(path, started);
-    return started;
+  /** Save a photo. Throws if it can't be written, so a ticket never points at a missing file. */
+  write(path: string, base64: string): void {
+    const file = fileFor(path);
+    file.parentDirectory.create({ intermediates: true, idempotent: true });
+    file.write(decodeBase64(base64));
   },
 
   remove(path: string): void {
@@ -92,10 +58,5 @@ export const TicketPhotoFiles = {
   /** After leaving or deleting a trip. */
   removeTrip(tripId: string): void {
     removeFolder(tripId);
-  },
-
-  /** On sign-out: nothing of this account stays on the phone. */
-  clear(): void {
-    removeFolder();
   },
 };

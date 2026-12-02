@@ -127,26 +127,6 @@ function useTicketStore(tripId: string | null): TicketContextValue {
     onResync: () => void resync(),
   });
 
-  // Save a copy of every ticket photo while there's a connection, ready for a gate without one.
-  useEffect(() => {
-    if (!online || !TicketPhotoFiles.supported) return;
-    let active = true;
-    const missing = tickets.flatMap((t) => (t.photoPath && !TicketPhotoFiles.find(t.photoPath) ? [t.photoPath] : []));
-    void (async () => {
-      for (const path of missing) {
-        if (!active) return;
-        try {
-          await TicketPhotoFiles.download(path, await TicketPhotoService.link(path));
-        } catch (e) {
-          console.warn('Saving a ticket photo for offline use failed', e);
-        }
-      }
-    })();
-    return () => {
-      active = false;
-    };
-  }, [tickets, online]);
-
   const addTicket = useCallback(
     async (input: NewTicket): Promise<AddResult> => {
       if (!tripId) return NO_TRIP;
@@ -205,9 +185,7 @@ function useTicketStore(tripId: string | null): TicketContextValue {
       try {
         let path: string | null = null;
         if (change.kind === 'replace') {
-          path = await TicketPhotoService.upload(tripId, id, change.photo);
-          // Saved before the ticket points at it, so showing it never needs a download.
-          await TicketPhotoFiles.keep(path, change.photo.base64);
+          path = await TicketPhotoService.upload(tripId, id, change.photo); // saved before the ticket points at it
         }
         let updated: Ticket;
         try {

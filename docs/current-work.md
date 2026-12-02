@@ -1,19 +1,21 @@
 # Current work
 
-Update at the end of every session. Last updated: 2026-11-28.
+Update at the end of every session. Last updated: 2026-11-29.
 
 ## Now
+- Dec 2: **Supabase replaced by local SQLite** (`expo-sqlite`), uncommitted on `fix-audit-high-bugs`. App is now single-phone: accounts, trips, invite codes work between accounts on the same phone only; no sync, realtime or cloud photos. tsc, eslint, 323 jest tests pass (`services/__tests__/localDatabase.test.ts`). **Not yet tried in Expo Go.** `supabase/` folder is legacy (unused); `test:db`, supabase-js, netinfo, pglite removed. Demo trip is now Settings → Load Demo Trip (`services/DemoService.ts`, tested). README and `docs/technical-reference.md` rewritten for SQLite; Presentation notes, `human-todo`, `human-todo-later` and `self-assessment` updated for single-phone SQLite (Dec 2). Old audit and bug-list notes still describe Supabase on purpose (history).
+- Nov 29: medium bugs M1 to M6 fixed (migration 017, **not run**), uncommitted on `fix-audit-high-bugs`. 323 tests and `test:db` pass. 6 low still open.
 - Nov 28: Tickets tab with photo uploads built (migrations 015 and 016, **not run**), committed on `fix-audit-high-bugs` (not merged into `main`, not pushed). 306 tests and `test:db` pass; tried on web against a local mock. Camera, offline copies and the iPhone not tried.
-- Nov 28: audit ([[bug-list-2026-11-28]]), then H1 to H7 fixed, committed on branch `fix-audit-high-bugs` (not merged into `main`, not pushed). Lint, tsc, 281 tests, `test:db` pass. 6 medium and 6 low still open.
+- Nov 28: audit ([[bug-list-2026-11-28]]), then H1 to H7 fixed, committed on branch `fix-audit-high-bugs` (not merged into `main`, not pushed). Lint, tsc, 281 tests, `test:db` pass.
 
 ## Next
-- Run migrations 013 to 016 in Supabase, delete `tester@example.com`, then merge `fix-audit-high-bugs` into `main` and push.
+- Try the SQLite app in Expo Go (sign up, trip, join with a second account, ticket photo), then merge `fix-audit-high-bugs` into `main` and push.
 - Two-phone tests ([[human-todo]]), including delete-on-A-watch-B and join-while-A-is-open.
 - Presentation rehearsal (log in [[rehearsal-log]]), offline backup recording, usability sessions ([[human-todo-later]]).
 
 ## State of the build
 - Expo SDK 58, React Native 0.88. Demo phones are two iPhones in Expo Go (no `triphub://` links; reminders work since Nov 10). The Oct 26 Android apk is unused and predates chat and the glass redesign. EAS linked, `preview` env vars set.
-- Supabase migrations 006 to 012 run (Oct 26). **014 not run.** **013 (trip chat) not recorded as run**; until then chat shows "Something went wrong".
+- Supabase migrations 006 to 012 run (Oct 26). **014 to 017 not run.** **013 (trip chat) not recorded as run**; until then chat shows "Something went wrong".
 - The Nov 18 bumps (expo 58.0.26, jest-expo 58.0.15, `allowScripts`) are their own commit on the same branch. `main` matches `origin/main`.
 - Local-only branches: merged ones plus `backup-before-rebase` (old; merging it would undo current work).
 - `docs/Untitled.base` and `Untitled.canvas` are empty scratch files.

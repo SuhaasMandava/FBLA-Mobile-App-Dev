@@ -24,7 +24,7 @@ const OFFLINE = "You're offline. Connect to the internet to change the trip or i
 export function useTripManagement(trip: Trip) {
   const { userId } = useAuth();
   const { online } = useNetwork();
-  const { trips, setTrips, upsertTrip } = useTrip();
+  const { trips, setTrips, upsertTrip, refresh } = useTrip();
   const [task, setTask] = useState<TripTask>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -86,6 +86,7 @@ export function useTripManagement(trip: Trip) {
       run({ kind: 'remove', memberId }, async () => {
         await TripService.removeMember(trip.id, memberId);
         upsertTrip(TripModel.withoutMember(trip, memberId));
+        void refresh(); // the trip has a new invite code now
       }),
 
     makeOrganizer: (memberId: string) =>

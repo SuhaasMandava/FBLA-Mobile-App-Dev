@@ -2,11 +2,10 @@
 
 ## Commands
 ```bash
-npx expo start          # dev server (restart after changing .env)
+npm start               # dev server, runs `expo start --offline` (skips Expo network checks; fast on school wifi). Use `npx expo start` only when you need EAS login or online checks
 npx expo lint .         # lint. Bare `npx expo lint` only checks components/ (technical-reference)
 npx tsc --noEmit        # typecheck
 npm test                # unit tests (jest-expo): models/ and utils/
-npm run test:db         # database rules in in-memory Postgres (PGlite), scripts/test-database.mjs
 npm run check:contrast  # WCAG contrast of color tokens, light and dark
 npx expo install <pkg>  # always use this to add packages
 ```
@@ -16,7 +15,7 @@ Run lint, typecheck and tests before calling a task done.
 - Expo SDK 58 (React Native 0.88, React 19.3). Expo APIs change every SDK: check `https://docs.expo.dev/versions/v58.0.0/` before touching Expo, EAS or RN APIs.
 - Money is integer cents, never floats (`utils/money.ts` parses dollar strings by digits).
 - Validate twice: zod in `models/*Form.ts` (syntax + semantics) and again in Postgres (constraints/triggers in a migration).
-- Every database change is a new numbered migration in `supabase/migrations/`, safe to re-run, with Row Level Security, covered by `npm run test:db`. Don't edit old migrations.
+- Every database change is a new step appended to `MIGRATIONS` in `services/db/schema.ts` (never edit an old step), with its rule checked in `services/__tests__/localDatabase.test.ts`.
 - Only the Supabase anon key is in the app (public by design; RLS protects data). `.env` is git-ignored. Read env vars as static `process.env.EXPO_PUBLIC_*` (`services/supabase.ts`).
 - Reads work offline; offline writes are refused with a clear message, not queued.
 - Accessibility: screen-reader labels, 44 pt touch targets, large-text layouts (`hooks/useLargeText.ts`), color is never the only signal.
@@ -33,6 +32,6 @@ Migration + RLS + db test → zod model + unit tests → service → hook/contex
 - Titles and numerals use the display font through type roles (`AppText variant`), never a raw `fontFamily`. New animated entrances go through `Reveal` so Reduce Motion is honored. Any new third-party asset gets a row in `docs/references/index.md` (name, URL, license) in the same change.
 
 - Lint the app folders, not the repo root: `npx eslint screens services models hooks context components scripts` (root lint also scans `docs/.obsidian`).
-- After adding a migration: add its checks to `scripts/test-database.mjs`, run `npm run test:db`, then run the file in the Supabase SQL editor and log it in [[current-work]].
+- After adding a migration: add a test, run `npx jest services`, and log it in [[current-work]].
 - Glass is for navigation and pinned actions only, always through `components/Glass.tsx`; never import `GlassView` or `BlurView` in a screen. Shadows come from `shadowStyle(colors, scheme, level)`, never hand-written. Haptics go through `utils/haptics.ts`.
 - New color tokens used under text get a row in `scripts/check-contrast.js` in the same change.

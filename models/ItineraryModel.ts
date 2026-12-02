@@ -1,3 +1,5 @@
+import { toClockTime, todayISO } from '../utils/dates';
+
 /**
  * Domain shape of an itinerary activity, its mapping to/from the Supabase
  * `itinerary_items` row, and the pure list logic (grouping, ordering, moving).
@@ -98,9 +100,15 @@ export const ItineraryModel = {
     return items.reduce((max, i) => (i.day === day ? Math.max(max, i.sortOrder) : max), 0) + 1;
   },
 
-  /** The next few activities from `today` on, soonest first. */
-  upcoming(items: ItineraryItem[], today: string, limit: number): ItineraryItem[] {
-    return ItineraryModel.sort(items.filter((i) => i.day >= today)).slice(0, limit);
+  /**
+   * The next few activities that haven't happened yet, soonest first: later days, plus today's
+   * that start at `now` or after. Today's activities with no time stay for the whole day.
+   */
+  upcoming(items: ItineraryItem[], now: Date, limit: number): ItineraryItem[] {
+    const today = todayISO(now);
+    const time = toClockTime(now);
+    const ahead = items.filter((i) => i.day > today || (i.day === today && (i.time === null || i.time >= time)));
+    return ItineraryModel.sort(ahead).slice(0, limit);
   },
 
   /**
@@ -118,7 +126,35 @@ export const ItineraryModel = {
 
     const reordered = [...dayItems];
     [reordered[from], reordered[to]] = [reordered[to], reordered[from]];
-    const renumbered = new Map(reordered.map((item, index) => [item.id, index + 1]));
-    return items.map((i) => (renumbered.has(i.id) ? { ...i, sortOrder: renumbered.get(i.id) as number } : i));
+    return ItineraryModel.renumber(items, reordered.map((i) => i.id));
+  },
+
+  /** The whole list with these items' positions set to 1..n in the order given. */
+  renumber(items: ItineraryItem[], orderedIds: string[]): ItineraryItem[] {
+    const positions = new Map(orderedIds.map((id, index) => [id, index + 1]));
+    return items.map((i) => (positions.has(i.id) ? { ...i, sortOrder: positions.get(i.id) as number } : i));
+  },
+
+  /**
+   * Where a newly added or retimed activity belongs: its day's ids in the new order, or null to
+   * leave things alone (it has no time, or its place already agrees with the times around it). It
+   * goes before the first activity that starts later; the others keep the order people gave them.
+   */
+  placeByTime(items: ItineraryItem[], itemId: string): string[] | null {
+    const target = items.find((i) => i.id === itemId);
+    if (!target?.time) return null;
+    const time = target.time;
+
+    const dayItems = ItineraryModel.forDay(items, target.day);
+    const at = dayItems.findIndex((i) => i.id === itemId);
+    const fits = dayItems.every(
+      (other, i) => other.time === null || i === at || (i < at ? other.time <= time : other.time >= time),
+    );
+    if (fits) return null;
+
+    const ordered = dayItems.filter((i) => i.id !== itemId);
+    const later = ordered.findIndex((i) => i.time !== null && i.time > time);
+    ordered.splice(later === -1 ? ordered.length : later, 0, target);
+    return ordered.map((i) => i.id);
   },
 };

@@ -1,5 +1,7 @@
 # Decisions
 
+- **Dec 2: replace Supabase with local SQLite (`expo-sqlite`).** Why: user wants faster `expo start` on slow wifi. Caveat told to user: Supabase never slowed Metro, and the change drops sync, shared invites across phones and photo storage; user still chose full migration. Kept service APIs and model row shapes so screens, contexts and models are unchanged; `RealtimeService` is a no-op and `NetworkService` always online.
+
 One entry per decision: what, why. Newest at the bottom. Dates come from `docs/planning/timeline.md`.
 
 - **Expo + React Native + Supabase** (Sep 21): one TypeScript codebase for iOS and Android, hosted Postgres with auth, realtime and Row Level Security.
@@ -40,6 +42,9 @@ One entry per decision: what, why. Newest at the bottom. Dates come from `docs/p
 - **Tab bar pill slides and is draggable** (Nov 10, user request): press the bar and slide sideways, the pill follows and swells, release opens the tab under it. Built with `PanResponder` and `Animated` (no new dependency); taps and screen-reader tabs are unchanged, and Reduce Motion makes the pill jump instead of spring.
 - **Reminders run in Expo Go** (Nov 10): they are local notifications, which Expo Go still supports; only web is excluded. This removes the need for an installed build for the demo, except for `triphub://` links.
 - **Chat is one thread per trip, separate from announcements and activity comments** (Nov 10): the three kinds of message have different rules (organizer-only broadcasts, per-activity threads, open chat), so chat got its own table (`trip_messages`) instead of overloading them. A chat message can be tagged with an activity, which opens that activity's comments. Latest 200 messages load; no editing, delete by author or organizer. Unread counts are kept per trip on the phone.
+- **Removing someone changes the invite code, in a database trigger** (Nov 29, migration 017), rather than keeping a ban list: no extra screen, and it works for any app version. Leaving or deleting an account keeps the code.
+- **Activities are placed by time only when their spot disagrees with it** (Nov 29): hand ordering stays; re-sorting the whole day would undo it.
+- **Offline sign-out removes the saved login itself** (Nov 29): Supabase leaves an expired one in place when it can't reach the server.
 - **One photo per ticket, in a private bucket, copied to the phone** (Nov 28, user request; `expo-image-picker` and `expo-file-system` approved): a gate may have no signal. No PDFs.
 - **Tickets get their own tab and table** (Nov 28, user request): typed details plus a photo; shared with the whole trip. Six tabs is one over Apple's guideline of five; labels still fit at 320 pt.
 - **Sample tickets live in the app, not the database** (Nov 28, "fake ones for now"): shown only while a trip has none. Delete `models/SampleTickets.ts` and its two imports to remove.

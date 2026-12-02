@@ -3,17 +3,14 @@ import { useState } from 'react';
 import { Button } from '../components/Button';
 import { ControlledTextField } from '../components/ControlledTextField';
 import { Sheet } from '../components/Sheet';
-import { useAuth } from '../hooks/useAuth';
 import { useDiscardGuard } from '../hooks/useDiscardGuard';
+import { useDisplayName } from '../hooks/useDisplayName';
 import { useDisplayNameForm } from '../hooks/useDisplayNameForm';
-import { useTrip } from '../hooks/useTrip';
 import { RootNavigation } from './types';
 
 export default function EditNameScreen() {
   const navigation = useNavigation<RootNavigation>();
-  const { userId } = useAuth();
-  const { trips } = useTrip();
-  const current = trips.flatMap((t) => t.members).find((m) => m.userId === userId)?.displayName ?? '';
+  const current = useDisplayName() ?? '';
   const [done, setDone] = useState(false);
   const form = useDisplayNameForm(current, () => setDone(true));
   useDiscardGuard(form.control, done, () => navigation.goBack());

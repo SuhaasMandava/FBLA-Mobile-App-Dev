@@ -1,52 +1,55 @@
-import { PostgrestError } from '@supabase/supabase-js';
 import { CHAT_PAGE_SIZE, ChatMessage, ChatMessageRow, ChatModel } from '../models/ChatModel';
+import { getDatabase } from './db/Database';
+import { isAuthorOrOrganizer, isMember, newId, nowIso, requireMember, Session } from './db/support';
 import { TripServiceError } from './errors';
-import { supabase } from './supabase';
-
-const INSUFFICIENT_PRIVILEGE = '42501';
-
-/** Writes fail with a trigger message or a Row Level Security code (see 013_trip_chat.sql); turn those into plain language. */
-function toChatError(error: PostgrestError, notAllowed: string): unknown {
-  if (error.message.includes('activity_not_found')) {
-    return new TripServiceError('item_not_found', 'That activity was removed. Send the message without it.');
-  }
-  if (error.code === INSUFFICIENT_PRIVILEGE) return new TripServiceError('not_permitted', notAllowed);
-  return error;
-}
 
 export const ChatService = {
   /** The trip's most recent messages, oldest first. Any member may read them. */
   async list(tripId: string): Promise<ChatMessage[]> {
-    const { data, error } = await supabase
-      .from('trip_messages')
-      .select('*')
-      .eq('trip_id', tripId)
-      .order('created_at', { ascending: false })
-      .limit(CHAT_PAGE_SIZE);
-    if (error) throw error;
-    return ChatModel.sort((data as ChatMessageRow[]).map(ChatModel.fromRow));
+    const db = await getDatabase();
+    if (!(await isMember(db, tripId, Session.get()))) return [];
+    const rows = await db.all<ChatMessageRow>(
+      'SELECT * FROM trip_messages WHERE trip_id = ? ORDER BY created_at DESC LIMIT ?',
+      [tripId, CHAT_PAGE_SIZE],
+    );
+    return ChatModel.sort(rows.map(ChatModel.fromRow));
   },
 
-  /** Send to the group, optionally about one activity. The database fills in the author and the time. */
+  /** Send to the group, optionally about one activity. */
   async send(tripId: string, body: string, itemId: string | null): Promise<ChatMessage> {
-    const { data, error } = await supabase
-      .from('trip_messages')
-      .insert({ trip_id: tripId, body, item_id: itemId })
-      .select('*')
-      .single();
-    if (error) throw toChatError(error, "You're not part of this trip, so you can't send messages to it.");
-    return ChatModel.fromRow(data as ChatMessageRow);
+    const db = await getDatabase();
+    const uid = await requireMember(db, tripId, "You're not part of this trip, so you can't send messages to it.");
+    if (itemId && !(await db.first('SELECT 1 AS ok FROM itinerary_items WHERE id = ? AND trip_id = ?', [itemId, tripId]))) {
+      throw new TripServiceError('item_not_found', 'That activity was removed. Send the message without it.');
+    }
+    const id = newId();
+    await db.transaction(() =>
+      db.run('INSERT INTO trip_messages (id, trip_id, body, item_id, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?)', [
+        id,
+        tripId,
+        body,
+        itemId,
+        uid,
+        nowIso(),
+      ]),
+    );
+    return ChatModel.fromRow((await db.first<ChatMessageRow>('SELECT * FROM trip_messages WHERE id = ?', [id]))!);
   },
 
   /** Whoever wrote it, or an organizer. */
   async remove(id: string): Promise<void> {
-    const { data, error } = await supabase.from('trip_messages').delete().eq('id', id).select('id');
-    if (error) throw toChatError(error, 'Only whoever wrote this message, or the trip organizer, can delete it.');
-    if (!data || data.length === 0) {
+    const db = await getDatabase();
+    const row = await db.first<{ trip_id: string; created_by: string | null }>(
+      'SELECT trip_id, created_by FROM trip_messages WHERE id = ?',
+      [id],
+    );
+    const uid = Session.get();
+    if (!row || !uid || !(await isAuthorOrOrganizer(db, row.trip_id, row.created_by, uid))) {
       throw new TripServiceError(
         'not_permitted',
         'That message is already gone, or only whoever wrote it or the trip organizer can delete it.',
       );
     }
+    await db.transaction(() => db.run('DELETE FROM trip_messages WHERE id = ?', [id]));
   },
 };

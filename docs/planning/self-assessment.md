@@ -9,12 +9,12 @@ Our own scoring of TripHub against the 2026–2027 Mobile Application Developmen
 | `npx tsc --noEmit` | No type errors |
 | `npx expo lint .` | No problems |
 | `npm test` | 16 suites, 234 tests passed |
-| `npm run test:db` | Every migration applies and re-runs; all RLS, trigger, realtime and demo-seed checks pass (in-memory Postgres) |
+| `npx jest services` | The SQLite schema applies and the access rules, split checks, account deletion and demo trip pass (real SQLite in Node, several accounts) |
 | `npm run check:contrast` | All color pairs pass WCAG |
 | `npx expo-doctor` | 21/21 checks passed |
 | `npx expo export` (web; Android and iOS) | Both succeed; release bundles contain no dev-only test account |
 
-Nov 28: 306 unit tests and the database checks pass. The scores below date from Oct 22; the latest estimate is in [bug-list-2026-11-28.md](bug-list-2026-11-28.md).
+Nov 29: 323 unit tests and the database checks pass. The scores below date from Oct 22; the latest estimate is in [bug-list-2026-11-28.md](bug-list-2026-11-28.md).
 
 ## Scores
 
@@ -22,8 +22,8 @@ Nov 28: 306 unit tests and the database checks pass. The scores below date from 
 | --- | --- | --- | --- |
 | Planning process | 10 | 9 | Timeline, wireframes, user journey, requirements map, design audit, definition of done. Missing: anything from before the build (early sketches, meeting notes); add photos or notes if they exist. |
 | Classes, modules, components | 5 | 5 | Typed models, one service per area, a shared component library on design tokens. |
-| Mobile architectural patterns | 5 | 5 | MVVM with a diagram; services isolate Supabase and device APIs. Be ready to explain why providers are the view models. |
-| Innovation and creativity | 5 | 4–5 | Live sync across phones, fewest-payments settle-up, paste-a-list quick add, join links that survive sign-up, the Route motif. Subjective; show it in motion. |
+| Mobile architectural patterns | 5 | 5 | MVVM with a diagram; services isolate the SQLite database and device APIs. Be ready to explain why providers are the view models. |
+| Innovation and creativity | 5 | 4–5 | Fewest-payments settle-up, paste-a-list quick add, join links that survive sign-up, the Route motif. Subjective; show it in motion. |
 | UX design: journey, rationale, accessibility | 5 | 4 | Journey and rationale are documented, accessibility is built in. No usability test with real users yet; three short sessions with notes would make it a 5. Screen readers not yet tried on devices. |
 | Intuitive, or clear instructions | 5 | 4 | First-run intro (replayable), helpful empty states, field hints. The intro covers invites only; a short "how splits work" tip on the expense form would help. |
 | Icons and graphics | 5 | 5 | Team's own icon, integrated into the splash, empty states and the Route throughout the app. |
@@ -34,7 +34,7 @@ Nov 28: 306 unit tests and the database checks pass. The scores below date from 
 | Documentation and copyright compliance | 5 | 4 | README, credits and licenses for every dependency, trademark notice, sources. Becomes a 5 once `LICENSE` names the team instead of the Expo template and the vendored `.claude/skills` content is removed from the submitted copy. |
 | Presentation delivery: organization | 10 | — | Depends on rehearsal. The demo script in the README fits 7 minutes only if practiced; cut step 6 if running long. |
 | Confidence, body language, eye contact, voice | 10 | — | Rehearse with a timer and someone playing judge. |
-| Answering questions | 10 | — | Likely questions: why Supabase, how RLS works, how settle-up works, what happens offline, how you'd add push notifications, accessibility choices. |
+| Answering questions | 10 | — | Likely questions: why SQLite instead of a server, how the access rules are enforced, how settle-up works, what happens offline, how you'd add push notifications, accessibility choices. |
 | Adherence to guidelines | 10 | — | Plan: three devices at most (two phones and a laptop), phones fully charged (no power at preliminaries), no QR codes or links for judges to open, a screen recording as backup in case venue internet fails. |
 | **App and documentation subtotal** | **70** | **63–67** | Before device testing. |
 
@@ -55,3 +55,5 @@ Updated Oct 25. Talking points for each are in [[known-limits]]; usability sessi
 Update Oct 25 (later): item 4 (vendored Apple HIG content) is now untracked and git-ignored; the files remain only on this computer. Delete the `tester@example.com` account before submission ([[bug-list-2026-10-25]]).
 
 Update Oct 26: item 6 (account controls) done: change name and delete account in Settings (migration 012, needs running in Supabase). The expense form now explains how splits work.
+
+Update Dec 2: Supabase replaced by on-phone SQLite. Drop "live sync across phones", "RLS" and "two-phone" from every claim above; the app is single-phone, with accounts and invite codes working between accounts on one phone. Collaboration (rating-sheet "multiple users") is now the weakest point: say so before a judge does ([[known-limits]]).

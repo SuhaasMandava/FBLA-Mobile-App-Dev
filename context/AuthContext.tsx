@@ -2,7 +2,6 @@ import { createContext, ReactNode, useCallback, useEffect, useMemo, useRef, useS
 import { AuthService, AuthUser } from '../services/AuthService';
 import { CacheService } from '../services/CacheService';
 import { NotificationService } from '../services/NotificationService';
-import { TicketPhotoFiles } from '../services/TicketPhotoFiles';
 import { TicketPhotoService } from '../services/TicketPhotoService';
 
 export type AuthStatus = 'loading' | 'signedOut' | 'signedIn';
@@ -33,12 +32,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoaded(true);
     };
 
-    // Later changes (sign-in, sign-out, token refresh) come from the listener. Its
-    // INITIAL_SESSION report is skipped: with an expired token and no connection it says
-    // "nobody", whereas getCurrentUser() knows that was a network failure, not a sign-out.
-    const unsubscribe = AuthService.onAuthChange((event, next) => {
-      if (event !== 'INITIAL_SESSION') settle(next);
-    });
+    // Sign-ins and sign-outs arrive from the listener; the saved login is read once at startup.
+    const unsubscribe = AuthService.onAuthChange((_event, next) => settle(next));
     AuthService.getCurrentUser()
       .then((saved) => {
         if (!loadedRef.current) settle(saved);
@@ -57,7 +52,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signOut = useCallback(async () => {
     await AuthService.signOut();
     if (userId) await CacheService.clearUser(userId); // don't leave their saved trips on the device
-    TicketPhotoFiles.clear(); // nor their ticket photos
     await NotificationService.cancelAllActivityReminders(); // nor reminders about them
   }, [userId]);
 
@@ -65,7 +59,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (userId) await TicketPhotoService.removeBeforeAccountDeletion(userId);
     await AuthService.deleteAccount();
     if (userId) await CacheService.clearUser(userId);
-    TicketPhotoFiles.clear();
     await NotificationService.cancelAllActivityReminders();
   }, [userId]);
 

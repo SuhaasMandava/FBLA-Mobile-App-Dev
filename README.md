@@ -19,7 +19,7 @@ Planning a trip with friends usually means a group chat nobody can scroll back t
 
 ## Our solution
 
-**TripHub puts the whole trip in one app.** One person creates the trip and shares a 6-character invite code. Friends join in seconds. From then on everyone sees the same itinerary, budget, checklist, tickets, announcements and group chat, and changes appear on everyone else's phone without pulling to refresh.
+**TripHub puts the whole trip in one app.** One person creates the trip and shares a 6-character invite code. Everyone who joins is on the same trip, with the same itinerary, budget, checklist, tickets, announcements and group chat. Everything is saved on the phone itself, so the app opens instantly with no sign-up wait and no connection. Several people can have accounts on one shared phone, for example a group planning together around one device.
 
 ### The Trip Hub (home screen)
 
@@ -72,17 +72,17 @@ Settings holds your profile and name, the current trip, reminder switches, and a
 
 | Need | How TripHub helps |
 | --- | --- |
-| **Get everyone on the trip** | Create a trip and share the invite code (or a link) straight to WhatsApp or Messages. Friends join with one tap. |
+| **Get everyone on the trip** | Create a trip and share the invite code (or a link) straight to WhatsApp or Messages. Anyone with the code joins with one tap. |
 | **Plan the days** | A shared day-by-day itinerary. Anyone can add, edit or reorder activities. Each activity has its own comment thread. |
 | **Never miss a plan** | Reminders arrive 30 minutes before every activity that has a start time. |
 | **Stay in touch** | A group chat for each trip, where a message can be tagged to an activity. Every activity has comments, and organizers post announcements shown on the home screen. |
-| **Keep tickets handy** | Flights, park passes and shows in one Tickets tab, soonest first, with the confirmation code large enough to show at the gate. Add a photo of a boarding pass or QR code and show it full screen. Saved tickets and their photos still open with no signal. |
+| **Keep tickets handy** | Flights, park passes and shows in one Tickets tab, soonest first, with the confirmation code large enough to show at the gate. Add a photo of a boarding pass or QR code and show it full screen. Tickets and their photos are saved on the phone and open with no signal. |
 | **Handle the money** | Log expenses and split them evenly or by shares. See what is left of the budget and who owes whom, in the fewest possible payments. Mark payments as paid until everyone is square, even with someone who has since left the trip. |
 | **Stay organized** | One shared checklist for packing, to-dos and bookings, with assignees and progress. Paste a whole list to add it in one go. |
 | **Manage the group** | Organizers can edit the trip, promote members, remove members, or delete the trip. Anyone can leave. |
 | **Look back** | A Trip Summary shows spending versus budget, who paid what, and what got done. |
 
-Everything updates live, works in light and dark mode, and still shows your saved trip when the connection drops.
+Everything works in light and dark mode and needs no internet connection at all.
 
 ## How it answers the FBLA topic
 
@@ -91,7 +91,7 @@ The 2026–2027 topic asks for an app that helps a group organize and manage a s
 | The topic asks for | TripHub |
 | --- | --- |
 | Multiple users | Accounts, invite codes (and links in an installed build), organizer and member roles |
-| Collaboration | Shared itinerary and checklist with live updates |
+| Collaboration | Shared itinerary and checklist for everyone on the trip |
 | Communication | Group chat, announcements and comment threads on every activity |
 | Scheduling | Day-by-day itinerary, "Coming Up", activity reminders |
 | Budgeting | Budget, split expenses in exact cents, minimal settle-up |
@@ -106,8 +106,8 @@ The detailed map from the rating sheet to screens and code is in [docs/planning/
 
 - **Familiar and clear.** Bottom tabs, large titles and native sheets that feel at home on both iPhone and Android. A navy and sunset-orange look, with a dotted "Route" line as the signature element.
 - **Accessible.** Text scales with the phone's size setting, colors meet WCAG AA contrast in light and dark, every control is at least 44 × 44 points and labeled for screen readers, and nothing relies on color alone. Animations stop when Reduce Motion is on.
-- **Forgiving.** Every form explains its mistakes in plain words, destructive actions ask first, and a missing connection never produces a blank or red error screen.
-- **Private by design.** Database rules mean you can only see trips you belong to. Nobody outside the trip can read or change its data.
+- **Forgiving.** Every form explains its mistakes in plain words, destructive actions ask first, and the app never needs a connection, so there is no blank or red error screen from a dropped signal.
+- **Private by design.** Your data never leaves your phone. Inside the app, you can only see trips you belong to, and only an organizer can change trip details.
 
 Details: [design system and UX audit](docs/design-system.md) · [user journey and accessibility](docs/user-journey-and-accessibility.md).
 
@@ -115,32 +115,27 @@ Details: [design system and UX audit](docs/design-system.md) · [user journey an
 
 | | |
 | --- | --- |
-| **Technology** | React Native with Expo (one TypeScript codebase for iOS and Android), Supabase (database, sign-in and live updates) |
-| **Structure** | MVVM: screens only draw, view models hold state, models hold the rules, services talk to the server |
+| **Technology** | React Native with Expo (one TypeScript codebase for iOS and Android), SQLite (`expo-sqlite`, a database saved on the phone, with accounts and sign-in built in) |
+| **Structure** | MVVM: screens only draw, view models hold state, models hold the rules, services talk to the on-phone database |
 | **Money** | Stored as whole cents, so splits always add up exactly |
-| **Automated checks** | 306 unit tests (money, validation, dates, links, live updates), a database test that runs every migration and checks the access rules as several different users, and a color-contrast check |
+| **Automated checks** | unit tests (money, validation, dates, links) and database tests that run the real schema and check the access rules as several different accounts, plus a color-contrast check |
 | **Planning evidence** | [Timeline](docs/planning/timeline.md) · [wireframes](docs/planning/wireframes.md) · [rating-sheet self-assessment](docs/planning/self-assessment.md) · [usability test plan](docs/planning/usability-test-plan.md) |
 
 ## Try it
 
-1. Install the dependencies and add your Supabase settings to a `.env` file:
+1. Install the dependencies (no account, server or `.env` file is needed):
 
    ```bash
    npm install
    ```
 
-   ```
-   EXPO_PUBLIC_SUPABASE_URL=...
-   EXPO_PUBLIC_SUPABASE_ANON_KEY=...
-   ```
-
-2. Start the app and scan the QR code with Expo Go (iPhone or Android):
+2. Start the app and scan the QR code with Expo Go (iPhone or Android). Add `--offline` to start faster on a slow connection:
 
    ```bash
-   npx expo start
+   npx expo start --offline
    ```
 
-3. To see a fully loaded trip, load the demo trip (**Smoky Mountains Weekend**, invite code `DEMO26`). Steps are in the [technical reference](docs/technical-reference.md#demo-mode).
+3. Create an account on the phone, then open **Settings → Load Demo Trip** to see a fully loaded trip (**Smoky Mountains Weekend**, invite code `DEMO26`). Details are in the [technical reference](docs/technical-reference.md#demo-mode).
 
 Reminders work in Expo Go. `triphub://` invite links need an installed build instead of Expo Go; see [Building a preview](docs/technical-reference.md#building-a-preview-eas).
 
@@ -156,6 +151,6 @@ Reminders work in Expo Go. `triphub://` invite links need an installed build ins
 
 ## Credits
 
-TripHub's code and artwork (including the app icon) are by the TripHub team. It builds on open-source software: Expo, React Native, React Navigation, Supabase, react-hook-form, Zod and Ionicons (all MIT), and the Bricolage Grotesque typeface (SIL Open Font License). WhatsApp and X names and logos are trademarks of their owners; TripHub is not affiliated with either. No stock photos are used. The full list with versions and licenses is in the [technical reference](docs/technical-reference.md#credits-and-licenses).
+TripHub's code and artwork (including the app icon) are by the TripHub team. It builds on open-source software: Expo, React Native, React Navigation, SQLite, react-hook-form, Zod and Ionicons (all MIT), and the Bricolage Grotesque typeface (SIL Open Font License). WhatsApp and X names and logos are trademarks of their owners; TripHub is not affiliated with either. No stock photos are used. The full list with versions and licenses is in the [technical reference](docs/technical-reference.md#credits-and-licenses).
 
 Event guidelines: [FBLA Mobile Application Development](https://www.fbla.org/competitive-events/mobile-application-development/). See [LICENSE](LICENSE) for the project license.

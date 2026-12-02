@@ -129,18 +129,40 @@ export function addDays(iso: string, days: number): string {
   return toISODate(d);
 }
 
-/** Builds a YYYY-MM-DD, or null if it isn't a real day. A missing year means the next time that day comes around. */
-function buildDate(month: number, day: number, year: number | null, today: string): string | null {
-  const todayYear = Number(today.slice(0, 4));
+/** The first and last day a field accepts (YYYY-MM-DD); either end may be open. */
+export interface DateLimits {
+  min?: string;
+  max?: string;
+}
+
+/** How far a day falls outside the limits (0 when inside). */
+function distanceOutside(iso: string, { min, max }: DateLimits): number {
+  if (min && iso < min) return Date.parse(min) - Date.parse(iso);
+  if (max && iso > max) return Date.parse(iso) - Date.parse(max);
+  return 0;
+}
+
+/**
+ * Builds a YYYY-MM-DD, or null if it isn't a real day. A missing year means the next time that
+ * day comes around, unless the field's limits point at another year: during a trip, "Nov 27"
+ * typed on Nov 29 means two days ago.
+ */
+function buildDate(month: number, day: number, year: number | null, today: string, limits: DateLimits): string | null {
   const make = (y: number) => `${String(y).padStart(4, '0')}-${pad(month)}-${pad(day)}`;
   if (year !== null) {
     const iso = make(year < 100 ? 2000 + year : year);
     return isValidISODate(iso) ? iso : null;
   }
-  const thisYear = make(todayYear);
-  if (isValidISODate(thisYear) && thisYear >= today) return thisYear;
-  const nextYear = make(todayYear + 1);
-  return isValidISODate(nextYear) ? nextYear : null;
+  const todayYear = Number(today.slice(0, 4));
+  const limitYears = [limits.min, limits.max].flatMap((limit) => (limit ? [Number(limit.slice(0, 4))] : []));
+  const choices = [todayYear, todayYear + 1, todayYear - 1, ...limitYears].map(make).filter(isValidISODate);
+  const next = choices.find((iso) => iso >= today);
+  if (!limits.min && !limits.max) return next ?? null;
+  // The next occurrence wins ties, so it is listed first.
+  const ordered = next ? [next, ...choices] : choices;
+  return ordered.length === 0
+    ? null
+    : ordered.reduce((best, iso) => (distanceOutside(iso, limits) < distanceOutside(best, limits) ? iso : best));
 }
 
 /** "9/21" or "21/9": the first number is the month unless it can't be one. */
@@ -151,10 +173,11 @@ function monthAndDay(a: number, b: number): [month: number, day: number] {
 /**
  * Reads a typed date in most of the ways people write one and returns YYYY-MM-DD, or null if it
  * can't be understood. Handles 09/21/2026, 9-21-26, 9.21.2026, 2026-09-21, 20260921, 092126,
- * "sept 21 2026", "21 September", "Sep 21" (no year: the next one), and today / tomorrow /
- * yesterday / "fri" / "next friday" / "in 3 days" / "next week". Numbers are month first (US).
+ * "sept 21 2026", "21 September", "Sep 21" (no year: the next one, or the one inside `limits`),
+ * and today / tomorrow / yesterday / "fri" / "next friday" / "in 3 days" / "next week".
+ * Numbers are month first (US). The result may still fall outside `limits`: the caller says so.
  */
-export function parseDateInput(input: string, now: Date = new Date()): string | null {
+export function parseDateInput(input: string, now: Date = new Date(), limits: DateLimits = {}): string | null {
   const today = todayISO(now);
   let s = input
     .trim()
@@ -186,11 +209,11 @@ export function parseDateInput(input: string, now: Date = new Date()): string | 
   if (/^\d+$/.test(s)) {
     if (s.length === 8) {
       return /^(19|20)/.test(s)
-        ? buildDate(Number(s.slice(4, 6)), Number(s.slice(6)), Number(s.slice(0, 4)), today)
-        : buildDate(Number(s.slice(0, 2)), Number(s.slice(2, 4)), Number(s.slice(4)), today);
+        ? buildDate(Number(s.slice(4, 6)), Number(s.slice(6)), Number(s.slice(0, 4)), today, limits)
+        : buildDate(Number(s.slice(0, 2)), Number(s.slice(2, 4)), Number(s.slice(4)), today, limits);
     }
-    if (s.length === 6) return buildDate(Number(s.slice(0, 2)), Number(s.slice(2, 4)), Number(s.slice(4)), today);
-    if (s.length === 4) return buildDate(Number(s.slice(0, 2)), Number(s.slice(2)), null, today);
+    if (s.length === 6) return buildDate(Number(s.slice(0, 2)), Number(s.slice(2, 4)), Number(s.slice(4)), today, limits);
+    if (s.length === 4) return buildDate(Number(s.slice(0, 2)), Number(s.slice(2)), null, today, limits);
     return null;
   }
 
@@ -199,10 +222,10 @@ export function parseDateInput(input: string, now: Date = new Date()): string | 
   if (numeric) {
     const [first, second, third] = [numeric[1], numeric[2], numeric[3]];
     if (first.length === 4) {
-      return third ? buildDate(Number(second), Number(third), Number(first), today) : null;
+      return third ? buildDate(Number(second), Number(third), Number(first), today, limits) : null;
     }
     const [month, day] = monthAndDay(Number(first), Number(second));
-    return buildDate(month, day, third ? Number(third) : null, today);
+    return buildDate(month, day, third ? Number(third) : null, today, limits);
   }
 
   // A month name with a day and maybe a year, in either order: "sept 21 2026", "21 september", "sep21"
@@ -214,7 +237,7 @@ export function parseDateInput(input: string, now: Date = new Date()): string | 
     const yearWord = numbers.find((n) => n.length === 4) ?? (numbers.length === 2 ? numbers[1] : undefined);
     const dayWord = numbers.find((n) => n !== yearWord) ?? numbers[0];
     if (numbers.length === 1 && numbers[0].length === 4) return null; // "sept 2026" has no day
-    return buildDate(months[0], Number(dayWord), yearWord ? Number(yearWord) : null, today);
+    return buildDate(months[0], Number(dayWord), yearWord ? Number(yearWord) : null, today, limits);
   }
   return null;
 }

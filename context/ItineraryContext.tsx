@@ -20,8 +20,9 @@ export interface ItineraryContextValue {
   /** Why loading failed, if it did. Saved activities are still shown alongside it. */
   error: string | null;
   refresh: () => Promise<void>;
+  /** The activity lands among its day's others according to its time (at the end if it has none). */
   addItem: (item: NewItineraryItem) => Promise<MutationResult>;
-  /** Changing `day` puts the activity at the end of the new day. */
+  /** A new day or time moves the activity to match; other edits leave it where it is. */
   updateItem: (id: string, patch: Partial<NewItineraryItem>) => Promise<MutationResult>;
   deleteItem: (id: string) => Promise<MutationResult>;
   /** Move an activity one step earlier (-1) or later (+1) within its day. */
@@ -120,18 +121,39 @@ function useItineraryStore(tripId: string | null): ItineraryContextValue {
     onResync: () => void resync(),
   });
 
+  /**
+   * Move a just-saved activity to where its time belongs. The activity itself is already saved,
+   * so if this fails it simply stays put and can be moved by hand.
+   */
+  const placeByTime = useCallback(
+    async (saved: ItineraryItem) => {
+      if (!tripId) return;
+      const order = ItineraryModel.placeByTime([...items.filter((i) => i.id !== saved.id), saved], saved.id);
+      if (!order) return;
+      try {
+        await TripService.reorderItems(tripId, saved.day, order);
+        setItems((current) => ItineraryModel.sort(ItineraryModel.renumber(current, order)));
+      } catch (e) {
+        console.warn('Placing an activity by its time failed', e);
+      }
+    },
+    [tripId, items],
+  );
+
   const addItem = useCallback(
     async (input: NewItineraryItem): Promise<MutationResult> => {
       if (!tripId) return NO_TRIP;
       try {
         const created = await TripService.addItineraryItem(tripId, input, ItineraryModel.nextSortOrder(items, input.day));
-        setItems((current) => ItineraryModel.sort([...current, created]));
+        // The live update for this same activity may have arrived first.
+        setItems((current) => ItineraryModel.sort([...current.filter((i) => i.id !== created.id), created]));
+        await placeByTime(created);
         return OK;
       } catch (e) {
         return failure('Adding activity failed', e);
       }
     },
-    [tripId, items],
+    [tripId, items, placeByTime],
   );
 
   const updateItem = useCallback(
@@ -145,12 +167,13 @@ function useItineraryStore(tripId: string | null): ItineraryContextValue {
           movedDay ? ItineraryModel.nextSortOrder(items, patch.day as string) : undefined,
         );
         setItems((current) => ItineraryModel.sort(current.map((i) => (i.id === id ? updated : i))));
+        if (movedDay || updated.time !== existing?.time) await placeByTime(updated);
         return OK;
       } catch (e) {
         return failure('Updating activity failed', e);
       }
     },
-    [items],
+    [items, placeByTime],
   );
 
   const deleteItem = useCallback(async (id: string): Promise<MutationResult> => {

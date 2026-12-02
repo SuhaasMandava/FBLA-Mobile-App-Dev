@@ -13,6 +13,9 @@ export function useDisplayNameForm(currentName: string, onSaved: () => void) {
   const { refresh } = useTrip();
   const form = useForm<DisplayNameValues, unknown, string>({
     defaultValues: { displayName: currentName },
+    // The current name can arrive after the screen opens; it fills the field unless something was typed.
+    values: { displayName: currentName },
+    resetOptions: { keepDirtyValues: true },
     resolver: createResolver(validateDisplayNameForm),
     reValidateMode: 'onChange',
   });

@@ -7,9 +7,9 @@ MVVM. Full diagram: `docs/technical-reference.md` → Architecture (MVVM). React
 | View | `screens/`, `components/`, `theme/theme.ts` | Draw and forward taps only. Use design tokens and shared components. |
 | ViewModel | `context/`, `hooks/` | Providers hold state per feature (Trip, Itinerary, Expense, Checklist, Communication). Form hooks (`useExpenseForm`, `useCreateTripForm`...) wrap react-hook-form plus a zod model. |
 | Model | `models/` | Plain TypeScript: zod forms (`*Form.ts`, `validation.ts`), calculators (`BudgetCalculator.ts`). No React, no network. Tests in `models/__tests__/`. |
-| Services | `services/` | The only code that talks to Supabase or the device (`TripService`, `ExpenseService`, `SettlementService`, `NotificationService`, `RealtimeService`, `ShareService`, `CacheService`...). |
+| Services | `services/` | The only code that talks to the SQLite database (`services/db/`) or the device (`TripService`, `ExpenseService`, `SettlementService`, `NotificationService`, `RealtimeService`, `ShareService`, `CacheService`...). |
 | Utils | `utils/` | Pure helpers: `money.ts`, `dates.ts`, `inviteCode.ts`, `inviteLink.ts`, `shareTargets.ts`, `tripProgress.ts`. Tests in `utils/__tests__/`. |
-| Database | `supabase/` | `schema.sql` baseline, `migrations/001` to `016` (010 = settlements, 011 = audit fixes, 012 = account controls, 013 = trip chat, 014 = departures and crew sync, 015 = tickets), `seed/demo_trip.sql`. |
+| Database | `services/db/` | `Database.ts` (Db interface, `getDatabase`), `openExpoDatabase.ts` (expo-sqlite), `schema.ts` (versioned migrations via `user_version`), `support.ts` (Session = signed-in user, membership checks). `supabase/` is legacy and unused. |
 
 ## Entry and provider order
 `index.ts` → `App.tsx` → `screens/RootNavigator.tsx`. In `App.tsx`, outer to inner: Theme, ErrorBoundary, Network, InviteLink, NotificationSettings, Intro, Auth, then `components/SessionProviders.tsx` (the per-trip providers). If the Supabase env vars are missing, `App.tsx` shows a "TripHub isn't set up yet" screen instead (`backendConfigError` in `services/supabase.ts`).

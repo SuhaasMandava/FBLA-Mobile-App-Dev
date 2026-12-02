@@ -57,3 +57,5 @@ gantt
 - Accessible: labels for screen readers, 44 pt targets, large-text layouts, color never the only signal.
 - Built on the design tokens and shared components.
 - Typecheck, lint and tests pass; README updated.
+
+_Dec 2: the Supabase backend was replaced by on-phone SQLite (see [[decisions]]). Entries above describe the build as it was._
