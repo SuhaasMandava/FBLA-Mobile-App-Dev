@@ -62,3 +62,9 @@ Bugs, quirks and failed approaches. One or two lines each, newest at the bottom.
 - **Services read the signed-in user from `Session` (`services/db/support.ts`)**, set by `AuthService` → a service called before `getCurrentUser()` runs throws "Please sign in again."
 - **Tests use Node's `node:sqlite`** (`services/db/testing/testDb.ts`), needs Node 22.13+ and `@types/node`; `expo-crypto` is mocked in the test.
 - **Passwords are salted SHA-256 in local `accounts`**; fine for a single-phone app, not a security boundary. Web is unsupported (photos can't be saved, expo-sqlite web needs extra setup).
+- **Web shows a blank page or SQLite fails on web** → `metro.config.js` must add `wasm` to `assetExts` and set COEP/COOP headers (expo-sqlite web setup, added Dec 2). Run `npx expo start --web --offline`; web keeps its own browser database. Ticket photos still don't save on web.
+- **Intro screen 1 still says changes are seen "as they happen"** → stale since the SQLite switch; reword in the intro copy.
+- **ego-browser mouse clicks hang on the Expo web app** (`EGO_PAGE_UNRESPONSIVE`, "navigation started but not committed") → click with `el.click()` in `page.evaluate`, set inputs with the native value setter + `input` event. Hidden stack screens keep duplicate buttons, so pick the visible match. 3x screenshots: `Emulation.setDeviceMetricsOverride` (shows a size badge for ~3 s).
+- **ego-browser: a second tab on the same origin gets "TripHub can't open its saved data"** (the web SQLite file is locked by the first tab) → finish task spaces with `keep: []`, or use another loopback origin (`127.0.0.2:8082` has its own database). A finished space with kept tabs belongs to the user; don't claim it without asking.
+- **PowerShell `Replace` with `\
+` misses in CRLF files** (several files are CRLF on disk, `autocrlf=true`) → use the Edit tool or normalize to LF first.

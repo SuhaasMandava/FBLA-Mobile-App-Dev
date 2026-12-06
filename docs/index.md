@@ -14,7 +14,7 @@ Start here. Read only the notes you need for the task.
 - [[human-todo]]: manual build-stage steps only a person can do (phone setup, two-phone tests); [[human-todo-later]]: demo, presentation and submission tasks, parked
 - [[wrap-up]]: end-of-session checklist for updating these notes
 
-- Presentation: [[demo-script]] (timed run), [[qa-cheatsheet]], [[known-limits]], [[backup-plan]]
+- Presentation: [[five-minute-pitch]] (5-min slide deck, script, researched tips), [[demo-script]] (timed run), [[qa-cheatsheet]], [[known-limits]], [[backup-plan]]
 - [[usability-test-plan]]: three-session test that closes the UX evidence gap
 
 - [[bug-list-2026-11-28]]: latest full audit, open bugs and rubric estimate (nothing fixed yet)

@@ -33,3 +33,6 @@ Stack as of Oct 26: Expo SDK 58, React Native 0.88, React 19.3 (upgraded from 57
 
 ## Glass layer (Nov 10)
 `components/Glass.tsx` (the one glass surface; picks Liquid Glass, blur or solid), `GlassTabBar.tsx` (floating tab bar, `TabBarSpace`, `useTabBarInset`), `Backdrop.tsx` (brand wash on Welcome and sign-in). `hooks/useReducedTransparency.ts`, `utils/haptics.ts`. Tokens: `glassFill`, `glassSolid`, `glassBorder`, `shadow`, `heroDeep` and `shadowStyle()` in `theme/theme.ts`. New modules: `expo-glass-effect`, `expo-blur`, `expo-linear-gradient`, `expo-haptics` (all in Expo Go).
+
+## Planning stage (Dec 5)
+Trips have `stage` (`ideas` → `voting` → `planned`) and `chosen_idea_id`; tables `trip_ideas` and `idea_votes` (migration 2 in `services/db/schema.ts`). `services/IdeaService.ts`, `models/IdeaModel.ts`, `hooks/useIdeas.ts`, `screens/IdeaBoardScreen.tsx` (route `IdeaBoard`, opened from the Home planning card). Create Trip's `voteOnDestination` switch starts a trip with `destination = ''`; show it with `TripModel.destinationLabel`.
