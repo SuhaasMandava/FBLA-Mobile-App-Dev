@@ -2,27 +2,27 @@
 tags: [triphub, presentation]
 created: 2026-12-02
 ---
-# 5-minute slide pitch
+# 7-minute slide pitch
 
-Deck: `TripHub-FBLA-State.pptx` only (no PDF). Since Dec 5 it is a **Morph walkthrough**: 3 intro slides, then one phone that steps through the real app with a coral tap dot, then the close. 45 slides, but only **25 clicks**: every "aim" slide (dot glides to the next tap) advances by itself into the next screen. Needs PowerPoint 365 or 2019+ (Morph); Google Slides, Canva and Keynote show plain fades. Spoken lines are in the speaker notes of each screen slide; aim slides say "(Plays by itself.)". Aimed at about 4:35, not yet timed out loud. Longer phone demo: [[demo-script]].
+The slot is 7 minutes (user, Dec 5; the file keeps its old name so links work). Deck: `TripHub-FBLA-State.pptx` only (no PDF in the repo), 11 slides, no backup slides, no subtitle lines under titles. The full word-for-word script is in each slide's speaker notes, with a time cue such as `[1:20-2:05]`: 762 words, aimed at about 6:30 at a calm pace (about 117 words a minute), leaving 30 s spare. Not yet timed out loud. Advik and Suhaas take turns, one slide each; each note starts with the speaker's name and ends with who takes the next slide. The longer phone demo is in [[demo-script]]. Every slide uses a 1 s Morph transition (titles share the name `!!title`, so they blend in place; repeated phone shots glide). Backup: `TripHub-FBLA-State-Walkthrough-Backup.pptx` is the Morph click-through (45 slides, 25 clicks; one phone, tap dot, speaker notes per screen; raw screens in `deck-screenshots/walk/`).
 
 ## Timing
-| Time | Clicks | Part | Point to land |
+| Time | Speaker | Slide | Point to land |
 | --- | --- | --- | --- |
-| 0:00 | 1 | Meet TripHub | Advik & Suhaas, one-line pitch |
-| 0:15 | 1 | The Prompt | Planning through completion; "we'll show you" |
-| 0:35 | 1 | The Problem | Plans, money and messages are scattered |
-| 0:55 | 6 | Decide together | Spring Break vote, tie 3-3, Alex votes, San Diego wins 4-3 |
-| 1:50 | 2 | Trip management | Trip set; switch to the Smoky Mountains trip |
-| 2:10 | 5 | Plan | Home at a glance, itinerary, comments on the hike |
-| 2:55 | 4 | Money | Budget, settle up, expenses, Trip Summary |
-| 3:35 | 4 | Organize | Checklist, tickets, confirmation code |
-| 3:55 | 2 | Talk | Chat and announcements, chat tied to the hike |
-| 4:15 | 1 | Together We Go | First idea to last stop; thank the judges |
+| 0:00 | Both | Meet TripHub | Advik: Hi, I'm Advik. Suhaas: And I'm Suhaas, and this is TripHub + one-line pitch |
+| 0:20 | Advik | The Prompt | Together We Go, the six parts, "we'll show every one" |
+| 0:50 | Suhaas | The Problem | 5+ apps, who owes whom, lost leave time |
+| 1:20 | Advik | How It Works | Create, invite with a code, plan, settle and summary |
+| 2:05 | Suhaas | Decide Together | Ideas, one vote each, not your own; San Diego wins 4-3 |
+| 2:55 | Advik | Plan Together | Itinerary, comments, checklist, tickets |
+| 3:45 | Suhaas | Money Made Fair | Evenly or by shares; $1,418 of $2,000; 2 payments settle everyone |
+| 4:35 | Advik | Stay Connected | Chat tags, announcements, reminders, code never shared publicly |
+| 5:10 | Suhaas | Whole Crew | Alex organizer, Maya planner, Jordan last-minute friend |
+| 5:40 | Advik | Designed for Everyone | Easy to read, tap and understand |
+| 6:05 | Suhaas | Together We Go | First idea to last stop; thank the judges; both say thank you |
 
-Three screens are "pass-through" (back to Itinerary, Budget, Tickets) and have no new text: click straight on. If running long, say one sentence per Money and Organize screen.
+If running long, cut in this order: shorten Stay Connected to one sentence, then skip Designed for Everyone (say it in Q&A instead).
 
-Rebuild: scripts live in the session scratchpad (`build.py` + `patch_walk.py`, `mk_walk.py`; screens from `~/ego/triphub-deck/r52.mjs` → `walk/` + `steps.json` with tap points). Raw screens copied to `deck-screenshots/walk/`.
 ## Tips (researched Dec 2, 2026)
 Sources: klutchprep.com FBLA presentation guide, compprep.app FBLA presentation events guide (2026-27 rules), Georgia FBLA presentation tips. Confirm our state's exact time limit and equipment rules with the adviser; state rules can differ from nationals.
 - **Rules:** nationals give 3 min setup (no talking to judges), then the presentation, then questions. Blocks don't borrow time. Bring a fully charged laptop; don't count on a projector, power or Wi-Fi. Judges won't scan QR codes or open links. Leave nothing with the judges.
