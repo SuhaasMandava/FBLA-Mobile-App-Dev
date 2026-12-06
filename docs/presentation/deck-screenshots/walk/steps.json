@@ -1,0 +1,125 @@
+[
+ {
+  "shot": "w01",
+  "x": 201,
+  "y": 583,
+  "key": "Vote Now"
+ },
+ {
+  "shot": "w02",
+  "x": 201,
+  "y": 494,
+  "key": "Vote for This"
+ },
+ {
+  "shot": "w03",
+  "x": 201,
+  "y": 824,
+  "key": "Close Voting"
+ },
+ {
+  "shot": "w04",
+  "x": 201,
+  "y": 823,
+  "key": "Start Planning"
+ },
+ {
+  "shot": "w05",
+  "x": 365,
+  "y": 32,
+  "key": "Switch trip"
+ },
+ {
+  "shot": "w06",
+  "x": 201,
+  "y": 105,
+  "key": "Smoky Mountains Weekend"
+ },
+ {
+  "shot": "w07",
+  "swipe": true,
+  "x": 201,
+  "y": 620
+ },
+ {
+  "shot": "w08",
+  "x": 112,
+  "y": 830,
+  "key": "Itinerary"
+ },
+ {
+  "shot": "w09",
+  "x": 363,
+  "y": 551,
+  "key": "Comments"
+ },
+ {
+  "shot": "w10",
+  "x": 26,
+  "y": 32,
+  "key": "Tabs, back"
+ },
+ {
+  "shot": "w11",
+  "x": 171,
+  "y": 830,
+  "key": "Budget"
+ },
+ {
+  "shot": "w12",
+  "swipe": true,
+  "x": 201,
+  "y": 620
+ },
+ {
+  "shot": "w13",
+  "x": 201,
+  "y": 242,
+  "key": "Trip Summary"
+ },
+ {
+  "shot": "w14",
+  "x": 26,
+  "y": 32,
+  "key": "Tabs, back"
+ },
+ {
+  "shot": "w15",
+  "x": 231,
+  "y": 830,
+  "key": "Checklist"
+ },
+ {
+  "shot": "w16",
+  "x": 291,
+  "y": 830,
+  "key": "Tickets"
+ },
+ {
+  "shot": "w17",
+  "x": 201,
+  "y": 176,
+  "key": "Attraction, Rafting"
+ },
+ {
+  "shot": "w18",
+  "x": 26,
+  "y": 32,
+  "key": "Tabs, back"
+ },
+ {
+  "shot": "w19",
+  "x": 52,
+  "y": 830,
+  "key": "Home"
+ },
+ {
+  "shot": "w20",
+  "x": 201,
+  "y": 469,
+  "key": "Trip chat"
+ },
+ {
+  "shot": "w21"
+ }
+]

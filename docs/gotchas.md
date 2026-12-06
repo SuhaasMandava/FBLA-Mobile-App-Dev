@@ -1,40 +1,24 @@
 # Gotchas
 
 Bugs, quirks and failed approaches. One or two lines each, newest at the bottom. Format: **symptom** → cause/fix (file).
+Supabase-era entries were removed Dec 5 (the app is SQLite now); see git history for them.
 
 - **Lint passes but only checked `components/`** → run `npx expo lint .`, not bare `npx expo lint` (README → Getting started).
-- **Sign-up never completes** → Supabase "Confirm email" must be off (Authentication → Providers → Email). Anonymous sign-ins aren't used.
-- **App shows "TripHub isn't set up yet"** → `EXPO_PUBLIC_SUPABASE_URL` / `_ANON_KEY` missing. Locally: `.env`, then restart `expo start`. EAS builds don't upload `.env`: set both with `eas env:set` for `preview` / `production` (README → Building a preview).
-- **Env var is `undefined` in a build** → `process.env.EXPO_PUBLIC_*` must be a static dot-notation reference, not destructured or dynamic (`services/supabase.ts`).
 - **Invite links (`triphub://`) don't work in Expo Go** → they need a preview or dev build (`eas.json` profile `preview`). Reminders DO work in Expo Go since Nov 10: they are local notifications, and Expo Go only dropped remote push on Android (the old `isRunningInExpoGo()` guard in `services/NotificationService.ts` was wrong). Expo Go on Android may log a push warning when the module loads; ignore it.
-- **Live updates never start** → `supabase/migrations/009_live_sync.sql` adds the tables to the realtime publication; without it the app silently falls back to pull-to-refresh.
-- **A migration fails `npm run test:db`** → `scripts/test-database.mjs` applies the schema and every migration twice, so each file must be safe to re-run.
 - **Saved data has the wrong shape after a model change** → bump `PREFIX` in `services/CacheService.ts`.
-- **Demo seed fails or shows nothing** → create `demo.organizer@example.com` in the app first, then run `supabase/seed/demo_trip.sql` on a test project only (README → Demo mode).
 - Obsidian MCP (`.mcp.json`) must use the plugin's HTTP port 27123, not HTTPS 27124: Claude Code rejects the plugin's self-signed cert ("unsupported name constraint type"). Needs `OBSIDIAN_API_KEY` set as a user env var, and the plugin's "Enable HTTP server" on. Vault root is `docs/`, so MCP paths are `index.md`, not `docs/index.md`.
 - **Bash heredocs holding quotes or apostrophes fail in this shell ("unexpected EOF"), and `\\n` collapses to `\n`** → write files and edit specs with the Write or Edit tool, not inline scripts.
 - **`npx expo lint .` floods with thousands of errors** → a generated bundle (web export output) is in the tree; lint the source folders instead (`npx expo lint screens context models services utils scripts`) or delete the export folder.
-- **db test: an outsider's insert fails with the trigger message, not an RLS message** → BEFORE triggers run first and the outsider can't read `trip_members`; accept either pattern (`scripts/test-database.mjs`, Settlements block).
-- **On web, Delete Trip / Leave / Mark as paid do nothing (no confirm shows)** → `utils/confirm.ts` uses `Alert.alert`, which is a no-op in react-native-web. Native is fine; add a `Platform.OS === 'web'` branch with `window.confirm` if web testing matters. Don't expect to delete test trips from the browser.
-- **One realtime channel per `useLiveSync` call** → a table missing from the publication (e.g. migration not run) fails the whole channel. Keep optional tables (`settlements`) on their own call, as in `ExpenseContext.tsx`.
-- **Browser testing: `tester@example.com` dev bypass writes to the real Supabase project** → test trips persist. The connected project was missing migrations 006, 007 and 010 on Oct 25 (checklist and announcements show "Couldn't load", payments are ignored).
 - **`expo lint` reports a parse error you already fixed** → its cache (`.expo/cache/eslint`) is stale; run `npx eslint <folders> --no-cache`.
-- **Postgres tests: `$2` used twice needs a cast** (`$2::uuid`) or PGlite says "inconsistent types deduced for parameter".
-
 - **Custom font plus `fontWeight` looks wrong or falls back on Android** → each weight is its own family (`BricolageGrotesque_700Bold`); display type roles set `fontFamily` only (`theme/theme.ts`).
 - **Hot reload shows `ReferenceError: TripHero is not defined` after a big edit** → stale bundle mid-edit; reload the page. Not a real error once `tsc` passes.
-- **Web console shows 404 `PGRST205` for settlements, checklist, announcements, comments** → the connected Supabase project lacks migrations 006 to 011 ([[human-todo]] A). Expected until they are run.
 - **Prettier without a config rewrites whole files (double quotes, 80 columns)** -> `.prettierrc` now holds the project style; run `npx prettier --write <file>` only with it present.
-- **Supabase "Allow anonymous sign-ins" was ON (Oct 26)** → the app doesn't use it; anonymous users get the `authenticated` role, so keep it off to reduce abuse (Authentication → Sign In / Providers).
 - **`eas build` ends with "adb executable doesn't seem to work" / "build command failed"** → only the optional "run on an emulator?" prompt (answer no); the build itself finished and the apk link is valid. `env:create` is deprecated: use `eas env:set --name X --value Y`; `--name` takes the variable name, not the value.
 - **Expo Go (App Store) says "Project is incompatible" and only the newest SDK works on iOS** → upgrade the project (`npm install expo@^58.0.0`, `npx expo install --fix`, `npx expo-doctor`), keep SDK == current Expo Go. RN 0.88 types: `Ref<TextInput>` became `Ref<ComponentRef<typeof TextInput>>`, `onSubmitEditing={form.submit}` needs `() => void form.submit()`, `Linking.getInitialURL` can resolve `undefined`.
 - **Empty state text and buttons ran off both edges of the screen on iPhone (Expo Go)** → an Animated wrapper (`Reveal`) inside a centered column shrank to its content width; it now sets `alignSelf: "stretch"` (`components/Reveal.tsx`). Web did not show it, so check new wrappers on a phone.
-- **Creating a trip fails with "Something went wrong"; console: `Key (user_id) is not present in table "profiles"` (23503)** → that auth user has no `profiles` row (the signup trigger `on_auth_user_created` did not run for it; seen on `tester@example.com`, Oct 26). A fresh sign-up works. Fix by inserting the row in Supabase or using a new account.
 - `npx expo lint .` also lints `docs/.obsidian/plugins/*` (thousands of errors); lint the app folders instead: `npx eslint screens services models hooks context components scripts`.
-
 - Root README embeds `docs/screenshots/{home,itinerary,budget,checklist}.png`; until those files exist the images show as broken. Add them (names in `docs/screenshots/README.md`) before submitting. Links into the manual use `docs/technical-reference.md#anchor`.
 - Files here use CRLF line endings. Scripted edits with multi-line string matches silently fail to match; use the Edit tool or normalize first.
-- "Success. No rows returned" in the Supabase SQL editor is the normal result for migrations (they create objects, they don't select rows).
 - Screenshots taken in Expo Go show a blue floating gear button (Expo's dev menu). Hide it in Expo Go's own settings before taking README or slide shots (done for the Home shots).
 - **Itinerary stop cards about 1100 px tall on iPhone (Expo Go, RN 0.88), fine on web** → `DottedLine` rendered 80 dots (about 560 px) as flow content, and RN 0.88 on iOS counted that toward the row height. It is now absolutely positioned and only fills the space it is given (`components/Route.tsx`). Any "decorative filler" made of many children needs `position: absolute` or an overflow-hidden fixed-size parent.
 - Commit only what you changed: the working tree often holds unrelated edits and scratch files (`docs/Untitled.base`, `docs/Untitled.canvas`). README work was committed as `9d8841b` by adding explicit paths, not `git add -A`.
@@ -47,16 +31,10 @@ Bugs, quirks and failed approaches. One or two lines each, newest at the bottom.
 - **Tab bar drag starts from the wrong place** → the pill is positioned from the finger's `pageX` minus the row's measured left edge (`measureInWindow` in `onLayout`); `locationX` is relative to whichever child was touched, so don't use it.
 - **Testing the tab bar drag on web** → the preview's one-shot drag sends no move events, so nothing happens; dispatch `mousedown`, several `mousemove`, then `mouseup` from the page instead.
 - **Switching trips did nothing on iOS (sheet stayed open)** → providers were keyed on the trip id, which remounted the navigator under the open sheet. Fixed with `context/PerTripProvider.tsx`; don't key providers that wrap the navigator.
-- **Chat shows "Something went wrong"** → migration `013_trip_chat.sql` not run on the Supabase project (same symptom as the other late migrations).
 - **`npx expo install -- check` installs a package literally named `check`** → the flag is `npx expo install --check`. npm 12 also warns about blocked install scripts: review with `npm install-scripts ls`, allow with `npm install-scripts approve <name>` (type the real name, not `<pkg>`; PowerShell rejects `<`).
-- **Realtime DELETE events never arrive on a `trip_id`-filtered subscription** → the delete's old row holds only `id`, so the server filter fails; `services/RealtimeService.ts` adds an unfiltered DELETE binding (fixed Nov 28).
-- **A BEFORE UPDATE trigger that restores a column breaks `on delete set null`** → the FK error blocked account deletion (`006`, fixed in `014`). When testing a delete, give the user rows in every table first.
 - **`__DEV__` is true in Expo Go** → dev-only UI (the skip-login button) shows during an Expo Go demo.
 - **Reading the FBLA PDF with the Read tool fails (no `pdftoppm`)** → `pdftotext -layout <pdf> <out.txt>` works in Git Bash; the rating sheet is on pages 8 and 9.
-- **Trying signed-in screens without an account** → run Expo with `EXPO_PUBLIC_SUPABASE_URL` pointed at a small local mock and set `sb-localhost-auth-token` in localStorage (worked Nov 28); stub `window.confirm` before testing deletes; for the web photo picker stub `HTMLInputElement.prototype.dispatchEvent`.
 - **The picker's `mimeType` can disagree with its base64 data** → read the type from the first bytes (`models/TicketPhoto.ts`).
-- **Offline sign-out with an expired login did nothing** → `supabase.auth.signOut()` retries ~25 s, returns a network error and keeps the session; `services/AuthService.ts` removes the stored key itself.
-- **db tests joining a trip fail after a removal** → 017 changes the code; read the current one (`joinLake` in `scripts/test-database.mjs`).
 - **Running `expo install --fix` while `expo start` is up crashes the dev server (exit 7, "Cannot find module './utils/env'")** → stop the server first, restart after; Metro's first load may show Chrome's error page until it finishes.
 - **Dec 2: SQLite rules live in TS, not triggers** → who may edit, split totals, organizer-last and invite-code rotation are checked in `services/*Service.ts` (old RLS/trigger rules). Every write goes through `db.transaction`, which queues one at a time; reads may overlap.
 - **Services read the signed-in user from `Session` (`services/db/support.ts`)**, set by `AuthService` → a service called before `getCurrentUser()` runs throws "Please sign in again."
@@ -66,5 +44,5 @@ Bugs, quirks and failed approaches. One or two lines each, newest at the bottom.
 - **Intro screen 1 still says changes are seen "as they happen"** → stale since the SQLite switch; reword in the intro copy.
 - **ego-browser mouse clicks hang on the Expo web app** (`EGO_PAGE_UNRESPONSIVE`, "navigation started but not committed") → click with `el.click()` in `page.evaluate`, set inputs with the native value setter + `input` event. Hidden stack screens keep duplicate buttons, so pick the visible match. 3x screenshots: `Emulation.setDeviceMetricsOverride` (shows a size badge for ~3 s).
 - **ego-browser: a second tab on the same origin gets "TripHub can't open its saved data"** (the web SQLite file is locked by the first tab) → finish task spaces with `keep: []`, or use another loopback origin (`127.0.0.2:8082` has its own database). A finished space with kept tabs belongs to the user; don't claim it without asking.
-- **PowerShell `Replace` with `\
-` misses in CRLF files** (several files are CRLF on disk, `autocrlf=true`) → use the Edit tool or normalize to LF first.
+- **Morph from python-pptx**: name shapes `!!name` (cNvPr) so they match across slides; transition is `mc:AlternateContent` with `p159:morph` and a fade fallback; `advTm` on the aim slide auto-advances. Check motion with PowerPoint COM `CreateVideo` (status 2 = queued, wait for 3).
+- **Expo web dev server can wedge** (pages stuck at readyState interactive, font timeouts) → restart it with preview_stop/preview_start.
