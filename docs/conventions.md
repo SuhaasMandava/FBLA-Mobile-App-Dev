@@ -35,3 +35,4 @@ Migration + RLS + db test → zod model + unit tests → service → hook/contex
 - After adding a migration: add a test, run `npx jest services`, and log it in [[current-work]].
 - Glass is for navigation and pinned actions only, always through `components/Glass.tsx`; never import `GlassView` or `BlurView` in a screen. Shadows come from `shadowStyle(colors, scheme, level)`, never hand-written. Haptics go through `utils/haptics.ts`.
 - New color tokens used under text get a row in `scripts/check-contrast.js` in the same change.
+- **Slide deck: keep only the `.pptx`** in `docs/presentation/` (user, Dec 5). Never add or regenerate a PDF there; export one only on request.

@@ -4,7 +4,7 @@ created: 2026-12-02
 ---
 # 5-minute slide pitch
 
-Deck: `TripHub-FBLA-State.pptx` and `.pdf`, 11 slides, no backup slides, no subtitle lines under titles. The full word-for-word script is in each slide's speaker notes, with a time cue such as `[1:05-1:40]`. Aimed at about 4:35 at a calm pace (not yet timed out loud). The longer phone demo is in [[demo-script]].
+Deck: `TripHub-FBLA-State.pptx` only (no PDF in the repo), 11 slides, no backup slides, no subtitle lines under titles. The full word-for-word script is in each slide's speaker notes, with a time cue such as `[1:05-1:40]`. Aimed at about 4:35 at a calm pace (not yet timed out loud). The longer phone demo is in [[demo-script]].
 
 ## Timing
 | Time | Slide | Point to land |
