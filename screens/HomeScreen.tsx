@@ -108,6 +108,33 @@ function InviteSection({ trip, sharing, onShare, onSend }: InviteSectionProps) {
   );
 }
 
+/** The way into the planning stage while the group is still choosing where to go. */
+function PlanningCard({ trip, onOpen }: { trip: Trip; onOpen: () => void }) {
+  const { userId } = useAuth();
+  const voting = trip.stage === 'voting';
+  const { colors } = useTheme();
+  const organizer = TripModel.isOrganizer(trip, userId);
+  return (
+    <Card variant="form" style={{ borderWidth: 2, borderColor: colors.accent }}>
+      <Badge label={voting ? 'Step 2 of 3 · Vote' : 'Step 1 of 3 · Share ideas'} />
+      <AppText variant="title3">{voting ? 'Voting is open' : 'Where should we go?'}</AppText>
+      <AppText variant="subhead" color="labelSecondary">
+        {voting
+          ? "Pick your favorite idea. You can't vote for your own."
+          : organizer
+            ? 'Everyone adds ideas for where to go and what to do. Start the vote when the group is ready.'
+            : 'Add your ideas for where to go and what to do. The organizer starts the vote.'}
+      </AppText>
+      <Button
+        label={voting ? 'Vote Now' : 'Open Idea Board'}
+        icon={voting ? 'checkmark-circle' : 'bulb-outline'}
+        hint="Opens the trip's ideas and voting"
+        onPress={onOpen}
+      />
+    </Card>
+  );
+}
+
 /** The latest announcement, with the way to all of them (and, for organizers, to posting one). */
 /** The group chat's way in from Home: the latest message and how many are new. */
 function ChatCard({ trip, onOpen }: { trip: Trip; onOpen: () => void }) {
@@ -262,6 +289,11 @@ export default function HomeScreen() {
       <Reveal index={0}>
         <TripTicket trip={activeTrip} />
       </Reveal>
+
+      {/* The planning stage comes before everything else until the group has picked where to go. */}
+      {activeTrip.stage === 'ideas' || activeTrip.stage === 'voting' ? (
+        <PlanningCard trip={activeTrip} onOpen={() => navigation.navigate('IdeaBoard')} />
+      ) : null}
 
       {/* Getting people in comes first while you're the only member. */}
       {alone ? <Reveal index={1}>{invite}</Reveal> : null}

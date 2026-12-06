@@ -29,6 +29,7 @@ import CreateTripScreen from './CreateTripScreen';
 import EditTripScreen from './EditTripScreen';
 import ExpenseScreen from './ExpenseScreen';
 import HomeScreen from './HomeScreen';
+import IdeaBoardScreen from './IdeaBoardScreen';
 import ItineraryItemScreen from './ItineraryItemScreen';
 import ItineraryScreen from './ItineraryScreen';
 import EditNameScreen from './EditNameScreen';
@@ -268,6 +269,7 @@ export default function RootNavigator() {
               options={{ ...doneSheet, title: 'Trip Chat', headerStyle: { backgroundColor: colors.background } }}
             />
             <Stack.Screen name="Announcements" component={AnnouncementsScreen} options={{ ...doneSheet, title: 'Announcements' }} />
+            <Stack.Screen name="IdeaBoard" component={IdeaBoardScreen} options={{ ...doneSheet, title: 'Trip Ideas' }} />
             <Stack.Screen name="ActivityComments" component={ActivityCommentsScreen} options={{ ...doneSheet, title: 'Comments' }} />
           </>
         ) : (

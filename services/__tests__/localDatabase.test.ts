@@ -7,6 +7,7 @@ import { ChecklistService } from '../ChecklistService';
 import { CommunicationService } from '../CommunicationService';
 import { DemoService, demoSplit } from '../DemoService';
 import { ExpenseService } from '../ExpenseService';
+import { IdeaService } from '../IdeaService';
 import { SettlementService } from '../SettlementService';
 import { TicketService } from '../TicketService';
 import { TripService } from '../TripService';
@@ -249,15 +250,95 @@ describe('demo trip', () => {
     const sam = await signUp('Sam');
     const first = await DemoService.loadDemoTrip();
     expect(first.inviteCode).toBe('DEMO26');
-    expect(first.members.map((m) => m.displayName).sort()).toEqual(['Jordan', 'Maya', 'Sam']);
+    expect(first.members.map((m) => m.displayName).sort()).toEqual(['Ethan', 'Jordan', 'Marcus', 'Maya', 'Priya', 'Sam', 'Sofia']);
     expect(await ExpenseService.listByTrip(first.id)).toHaveLength(4);
     expect((await TripService.getItineraryItems(first.id)).length).toBeGreaterThan(5);
     expect(await ChatService.list(first.id)).toHaveLength(3);
 
     const second = await DemoService.loadDemoTrip();
     expect(second.id).not.toBe(first.id);
-    expect((await TripService.getMyTrips(sam)).map((t) => t.id)).toEqual([second.id]);
+    const mine = await TripService.getMyTrips(sam);
+    expect(mine).toHaveLength(2);
+    expect(mine.map((t) => t.id)).toContain(second.id);
+    const spring = mine.find((t) => t.inviteCode === 'VOTE27')!;
+    expect(spring.stage).toBe('voting');
+    const board = await IdeaService.getBoard(spring.id);
+    expect(board.ideas.map((i) => i.votes)).toEqual([3, 3, 0, 0]);
+    expect(board.votedCount).toBe(6);
+    expect(board.myVoteIdeaId).toBeNull();
+    expect((await IdeaService.getBoard(second.id)).chosenIdeaId).not.toBeNull();
     const db = await getDatabase();
-    expect(await db.all('SELECT 1 FROM accounts WHERE email LIKE ?', ['demo.%'])).toHaveLength(2);
+    expect(await db.all('SELECT 1 FROM accounts WHERE email LIKE ?', ['demo.%'])).toHaveLength(6);
+  });
+});
+
+describe('planning stage', () => {
+  const idea = (destination: string) => ({ destination, plan: 'Beach day', estCostCents: 40000 });
+
+  it('collects ideas, votes without self-votes, and turns the winner into the destination', async () => {
+    const sam = await signUp('Sam');
+    const created = await TripService.createTrip({ ...trip, destination: '', stage: 'ideas' });
+    expect(created.stage).toBe('ideas');
+    expect(created.destination).toBe('');
+    await IdeaService.addIdea(created.id, idea('San Diego'));
+    await expect(IdeaService.startVoting(created.id)).rejects.toMatchObject({ code: 'not_enough_ideas' });
+
+    await AuthService.signOut();
+    const alex = await signUp('Alex');
+    await TripService.joinTripByCode(created.inviteCode!);
+    await IdeaService.addIdea(created.id, idea('Miami'));
+    await expect(IdeaService.startVoting(created.id)).rejects.toMatchObject({ code: 'not_permitted' });
+    await AuthService.signOut();
+    await signInAs('Sam');
+    expect((await IdeaService.startVoting(created.id)).stage).toBe('voting');
+    await expect(IdeaService.addIdea(created.id, idea('Denver'))).rejects.toMatchObject({ code: 'ideas_closed' });
+
+    const board = await IdeaService.getBoard(created.id);
+    const [sd, miami] = board.ideas;
+    expect(sd.createdBy).toBe(sam);
+    expect(miami.createdBy).toBe(alex);
+    await expect(IdeaService.vote(created.id, sd.id)).rejects.toMatchObject({ code: 'own_idea' });
+    await IdeaService.vote(created.id, miami.id);
+
+    await AuthService.signOut();
+    await signInAs('Alex');
+    await IdeaService.vote(created.id, sd.id);
+    expect((await IdeaService.getBoard(created.id)).votedCount).toBe(2);
+
+    // One vote each: a tie the organizer must break.
+    await AuthService.signOut();
+    await signInAs('Sam');
+    await expect(IdeaService.closeVoting(created.id)).rejects.toMatchObject({ code: 'vote_tie' });
+    const done = await IdeaService.closeVoting(created.id, miami.id);
+    expect(done.stage).toBe('planned');
+    expect(done.destination).toBe('Miami');
+    expect((await IdeaService.getBoard(created.id)).chosenIdeaId).toBe(miami.id);
+  });
+
+  it('lets a member move their vote, and only the author or organizer remove an idea', async () => {
+    await signUp('Sam');
+    const created = await TripService.createTrip({ ...trip, stage: 'ideas' });
+    await IdeaService.addIdea(created.id, idea('A'));
+    await IdeaService.addIdea(created.id, idea('B'));
+    await IdeaService.addIdea(created.id, idea('C'));
+    await AuthService.signOut();
+    await signUp('Alex');
+    await TripService.joinTripByCode(created.inviteCode!);
+    const [a, b, c] = (await IdeaService.getBoard(created.id)).ideas;
+    await expect(IdeaService.deleteIdea(c.id)).rejects.toMatchObject({ code: 'not_permitted' });
+    await AuthService.signOut();
+    await signInAs('Sam');
+    await IdeaService.deleteIdea(c.id);
+    await IdeaService.startVoting(created.id);
+    await AuthService.signOut();
+    await signInAs('Alex');
+    await IdeaService.vote(created.id, a.id);
+    await IdeaService.vote(created.id, b.id);
+    const board = await IdeaService.getBoard(created.id);
+    expect(board.ideas.map((i) => i.votes)).toEqual([0, 1]);
+    expect(board.myVoteIdeaId).toBe(b.id);
+    await AuthService.signOut();
+    await signInAs('Sam');
+    expect((await IdeaService.closeVoting(created.id)).destination).toBe('B');
   });
 });

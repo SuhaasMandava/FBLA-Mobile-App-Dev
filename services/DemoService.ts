@@ -6,10 +6,17 @@ import { TripService } from './TripService';
 
 export const DEMO_TRIP_NAME = 'Smoky Mountains Weekend';
 export const DEMO_INVITE_CODE = 'DEMO26';
+/** A second sample trip, still in its planning stage with voting open, to show ideas and votes. */
+export const DEMO_VOTE_TRIP_NAME = 'Spring Break 2027';
+export const DEMO_VOTE_INVITE_CODE = 'VOTE27';
 
 const CREW = [
   { email: 'demo.member@example.com', name: 'Maya' },
   { email: 'demo.friend@example.com', name: 'Jordan' },
+  { email: 'demo.priya@example.com', name: 'Priya' },
+  { email: 'demo.marcus@example.com', name: 'Marcus' },
+  { email: 'demo.sofia@example.com', name: 'Sofia' },
+  { email: 'demo.ethan@example.com', name: 'Ethan' },
 ];
 
 /** Split cents evenly; leftover cents go to the first people so the parts add up exactly. */
@@ -49,7 +56,8 @@ export const DemoService = {
   /**
    * Fill the signed-in person's phone with a sample trip (activities, money, checklist, an
    * announcement, comments, chat and tickets) built around today, so the trip is always under way
-   * when presenting. Loading it again replaces the previous demo trip. Returns the trip.
+   * when presenting. Also adds a second trip still in its planning stage (Spring Break 2027, voting open).
+   * Loading again replaces both demo trips. Returns the first trip.
    */
   async loadDemoTrip(): Promise<Trip> {
     const db = await getDatabase();
@@ -59,11 +67,10 @@ export const DemoService = {
     const tripId = newId();
 
     await db.transaction(async () => {
-      const [maya, jordan] = [
-        await ensureCrew(db, CREW[0].email, CREW[0].name),
-        await ensureCrew(db, CREW[1].email, CREW[1].name),
-      ];
-      const people = [me, maya, jordan];
+      const crew: string[] = [];
+      for (const person of CREW) crew.push(await ensureCrew(db, person.email, person.name));
+      const [maya, jordan, priya, marcus, sofia, ethan] = crew;
+      const people = [me, ...crew];
 
       await db.run(
         `DELETE FROM trips WHERE invite_code = ? OR (name = ? AND id IN
@@ -71,12 +78,17 @@ export const DemoService = {
         [DEMO_INVITE_CODE, DEMO_TRIP_NAME, me],
       );
       await db.run(
+        `DELETE FROM trips WHERE invite_code = ? OR (name = ? AND id IN
+           (SELECT trip_id FROM trip_members WHERE user_id = ? AND role = 'organizer'))`,
+        [DEMO_VOTE_INVITE_CODE, DEMO_VOTE_TRIP_NAME, me],
+      );
+      await db.run(
         `INSERT INTO trips (id, name, destination, start_date, end_date, budget_cents, invite_code, created_at)
          VALUES (?, ?, 'Gatlinburg, TN', ?, ?, 150000, ?, ?)`,
         [tripId, DEMO_TRIP_NAME, start, day(3), DEMO_INVITE_CODE, hoursAgo(24 * 10)],
       );
       await db.run("INSERT INTO trip_members (trip_id, user_id, role) VALUES (?, ?, 'organizer')", [tripId, me]);
-      for (const person of [maya, jordan]) {
+      for (const person of crew) {
         await db.run("INSERT INTO trip_members (trip_id, user_id, role) VALUES (?, ?, 'member')", [tripId, person]);
       }
 
@@ -157,6 +169,52 @@ export const DemoService = {
       await chat(jordan, 'I can bring the speaker.', 4);
       await chat(me, 'Perfect. Big hike tomorrow, so get some sleep.', 1, hike);
 
+      // How the group picked this trip: three ideas, one vote each (nobody voted for their own), Gatlinburg won 4 to 3.
+      const idea = async (id: string, trip: string, by: string, destination: string, plan: string, cents: number, ago: number) =>
+        db.run(
+          `INSERT INTO trip_ideas (id, trip_id, destination, plan, est_cost_cents, created_by, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          [id, trip, destination, plan, cents, by, hoursAgo(ago)],
+        );
+      const vote = (trip: string, voter: string, ideaId: string, ago: number) =>
+        db.run('INSERT INTO idea_votes (trip_id, voter_id, idea_id, created_at) VALUES (?, ?, ?, ?)', [trip, voter, ideaId, hoursAgo(ago)]);
+      const [gatlinburg, chattanooga, savannah] = [newId(), newId(), newId()];
+      await idea(gatlinburg, tripId, maya, 'Gatlinburg, TN', 'Cabin in the mountains, a big hike, whitewater rafting.', 25000, 24 * 30);
+      await idea(chattanooga, tripId, me, 'Chattanooga, TN', 'Aquarium, Lookout Mountain, Rock City.', 22000, 24 * 29);
+      await idea(savannah, tripId, jordan, 'Savannah, GA', 'Old town squares, a ghost tour, Tybee Island beach.', 30000, 24 * 29);
+      await vote(tripId, me, gatlinburg, 24 * 27);
+      await vote(tripId, jordan, gatlinburg, 24 * 27);
+      await vote(tripId, maya, chattanooga, 24 * 26);
+      await vote(tripId, priya, gatlinburg, 24 * 26);
+      await vote(tripId, marcus, savannah, 24 * 26);
+      await vote(tripId, sofia, gatlinburg, 24 * 25);
+      await vote(tripId, ethan, chattanooga, 24 * 25);
+      await db.run('UPDATE trips SET chosen_idea_id = ? WHERE id = ?', [gatlinburg, tripId]);
+
+      // A trip still being decided: voting is open, six of seven have voted, the presenter hasn't yet.
+      const springId = newId();
+      await db.run(
+        `INSERT INTO trips (id, name, destination, start_date, end_date, budget_cents, invite_code, created_at, stage)
+         VALUES (?, ?, '', ?, ?, 200000, ?, ?, 'voting')`,
+        [springId, DEMO_VOTE_TRIP_NAME, day(100), day(105), DEMO_VOTE_INVITE_CODE, hoursAgo(24 * 3)],
+      );
+      await db.run("INSERT INTO trip_members (trip_id, user_id, role) VALUES (?, ?, 'organizer')", [springId, me]);
+      for (const person of crew) {
+        await db.run("INSERT INTO trip_members (trip_id, user_id, role) VALUES (?, ?, 'member')", [springId, person]);
+      }
+      const [sanDiego, miami, denver] = [newId(), newId(), newId()];
+      await idea(sanDiego, springId, maya, 'San Diego, CA', 'Beach days, Balboa Park, the zoo, tacos in Old Town.', 45000, 70);
+      await idea(miami, springId, jordan, 'Miami, FL', 'South Beach, Little Havana, an Everglades airboat ride.', 52000, 60);
+      await idea(denver, springId, me, 'Denver, CO', 'Red Rocks, a day in the mountains, a Rockies game.', 38000, 50);
+      const austin = newId();
+      await idea(austin, springId, priya, 'Austin, TX', 'Live music, Barton Springs, the best barbecue.', 35000, 40);
+      // San Diego and Miami are tied 3 to 3; the presenter's vote (or the organizer's pick) decides.
+      await vote(springId, maya, miami, 30);
+      await vote(springId, jordan, sanDiego, 28);
+      await vote(springId, priya, sanDiego, 26);
+      await vote(springId, marcus, miami, 22);
+      await vote(springId, sofia, sanDiego, 18);
+      await vote(springId, ethan, miami, 12);
       await db.run(
         `INSERT INTO tickets (id, trip_id, title, kind, day, time, location, confirmation_code, seat, holder_id, created_by, created_at)
          VALUES (?, ?, 'Rafting, group of 3', 'attraction', ?, '10:00', 'Hartford, TN', 'RAFT-4821', NULL, ?, ?, ?)`,

@@ -10,6 +10,7 @@ import { OfflineBanner } from '../components/OfflineBanner';
 import { SkeletonList } from '../components/Skeleton';
 import { useTheme } from '../hooks/useTheme';
 import { useTrip } from '../hooks/useTrip';
+import { TripModel } from '../models/TripModel';
 import { formatDateRange } from '../utils/dates';
 import { RootNavigation } from './types';
 
@@ -47,10 +48,10 @@ export default function TripSwitcherScreen() {
             <ListRow
               key={trip.id}
               title={trip.name}
-              subtitle={`${trip.destination} · ${dates}`}
+              subtitle={`${TripModel.destinationLabel(trip)} · ${dates}`}
               trailing={active ? 'check' : undefined}
               selected={active}
-              accessibilityLabel={`${trip.name}, ${trip.destination}, ${dates}`}
+              accessibilityLabel={`${trip.name}, ${TripModel.destinationLabel(trip)}, ${dates}`}
               accessibilityHint={active ? 'Current trip' : 'Switches to this trip'}
               onPress={() => select(trip.id)}
             />

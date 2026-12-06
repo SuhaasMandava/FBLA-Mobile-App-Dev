@@ -45,6 +45,8 @@ export type RootStackParamList = {
   Chat: undefined;
   /** Every announcement on the active trip; organizers post from here. */
   Announcements: undefined;
+  /** The planning stage of the active trip: suggest ideas, then vote on where to go. */
+  IdeaBoard: undefined;
   /** The comment thread on the activity with `itemId`. */
   ActivityComments: { itemId: string };
 };

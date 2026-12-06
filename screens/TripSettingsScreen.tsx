@@ -115,7 +115,7 @@ function TripSettings({ trip }: { trip: Trip }) {
         footer={tools.isOrganizer ? undefined : 'Only organizers can change the trip details.'}
       >
         <ListRow leading={<Icon name="flag-outline" size={22} color="accent" />} title="Name" value={trip.name} />
-        <ListRow leading={<Icon name="location-outline" size={22} color="accent" />} title="Destination" value={trip.destination} />
+        <ListRow leading={<Icon name="location-outline" size={22} color="accent" />} title="Destination" value={TripModel.destinationLabel(trip)} />
         <ListRow
           leading={<Icon name="calendar-outline" size={22} color="accent" />}
           title="Dates"

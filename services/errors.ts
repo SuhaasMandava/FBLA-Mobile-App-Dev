@@ -22,7 +22,16 @@ export type TripServiceErrorCode =
   | 'member_not_found'
   | 'activities_outside_dates'
   | 'ticket_not_found'
-  | 'not_set_up';
+  | 'not_set_up'
+  // The planning stage (ideas and voting).
+  | 'invalid_idea'
+  | 'ideas_closed'
+  | 'wrong_stage'
+  | 'not_enough_ideas'
+  | 'idea_not_found'
+  | 'own_idea'
+  | 'not_a_leader'
+  | 'vote_tie';
 
 export class TripServiceError extends UserFacingError {
   constructor(

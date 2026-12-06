@@ -137,6 +137,29 @@ CREATE TABLE tickets (
 );
 CREATE INDEX tickets_trip_idx ON tickets (trip_id, day, time);
 `,
+  // 2: the planning stage. A trip can start as a list of ideas (where to go, what to do) that the group
+  // votes on; the winning idea becomes the destination. Older trips are already planned.
+  `
+ALTER TABLE trips ADD COLUMN stage TEXT NOT NULL DEFAULT 'planned' CHECK (stage IN ('ideas', 'voting', 'planned'));
+ALTER TABLE trips ADD COLUMN chosen_idea_id TEXT;
+CREATE TABLE trip_ideas (
+  id TEXT PRIMARY KEY,
+  trip_id TEXT NOT NULL REFERENCES trips (id) ON DELETE CASCADE,
+  destination TEXT NOT NULL CHECK (length(trim(destination)) BETWEEN 1 AND 80),
+  plan TEXT NOT NULL DEFAULT '' CHECK (length(plan) <= 500),
+  est_cost_cents INTEGER CHECK (est_cost_cents IS NULL OR est_cost_cents >= 0),
+  created_by TEXT REFERENCES profiles (id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX trip_ideas_trip_idx ON trip_ideas (trip_id, created_at);
+CREATE TABLE idea_votes (
+  trip_id TEXT NOT NULL REFERENCES trips (id) ON DELETE CASCADE,
+  voter_id TEXT NOT NULL REFERENCES profiles (id) ON DELETE CASCADE,
+  idea_id TEXT NOT NULL REFERENCES trip_ideas (id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (trip_id, voter_id)
+);
+`,
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS.length;

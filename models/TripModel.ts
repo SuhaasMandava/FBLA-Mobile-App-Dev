@@ -5,6 +5,7 @@ import { buildJoinLink } from '../utils/inviteLink';
  * Pure data: no React, no network.
  */
 export type MemberRole = 'organizer' | 'member';
+export type TripStage = 'ideas' | 'voting' | 'planned';
 
 export interface TripMember {
   userId: string;
@@ -20,6 +21,8 @@ export interface Trip {
   startDate: string; // ISO date (YYYY-MM-DD)
   endDate: string; // ISO date (YYYY-MM-DD)
   budgetCents: number; // 0 = no budget set
+  /** Planning stage: 'ideas' (collecting suggestions), then 'voting', then 'planned'. Missing means planned. */
+  stage?: TripStage;
   /** Shared so others can join. Null only for trips created before invite codes existed. */
   inviteCode: string | null;
   members: TripMember[];
@@ -45,6 +48,7 @@ export interface TripRow {
   end_date: string;
   budget_cents: number;
   invite_code: string | null;
+  stage?: TripStage;
   trip_members?: {
     user_id: string;
     role: MemberRole;
@@ -53,7 +57,10 @@ export interface TripRow {
 }
 
 /** What a caller supplies to create a trip; the id, invite code and members are assigned on creation. */
-export type NewTrip = Omit<Trip, 'id' | 'inviteCode' | 'members' | 'formerMembers'>;
+export type NewTrip = Omit<Trip, 'id' | 'inviteCode' | 'members' | 'formerMembers' | 'stage'> & {
+  /** 'ideas' starts the trip in the planning stage: no destination yet, the group suggests and votes. */
+  stage?: 'ideas';
+};
 
 export const TripModel = {
   fromRow(row: TripRow): Trip {
@@ -65,6 +72,7 @@ export const TripModel = {
       endDate: row.end_date,
       budgetCents: row.budget_cents ?? 0,
       inviteCode: row.invite_code ?? null,
+      stage: row.stage ?? 'planned',
       members: (row.trip_members ?? []).map((m) => ({
         userId: m.user_id,
         role: m.role,
@@ -93,6 +101,12 @@ export const TripModel = {
       p_budget_cents: trip.budgetCents,
       p_invite_code: inviteCode,
     };
+  },
+
+  /** The destination to show; a trip still in its planning stage hasn't picked one yet. */
+  destinationLabel(trip: Trip): string {
+    if (trip.destination.trim()) return trip.destination;
+    return trip.stage === 'voting' ? 'Voting on where to go' : 'Destination to be decided';
   },
 
   /** Name to show for a member. */

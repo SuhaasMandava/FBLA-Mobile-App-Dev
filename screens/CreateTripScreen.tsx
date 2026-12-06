@@ -1,12 +1,13 @@
 import { useNavigation } from '@react-navigation/native';
 import { useState } from 'react';
-import { useWatch } from 'react-hook-form';
+import { Controller, useWatch } from 'react-hook-form';
 import { Platform } from 'react-native';
 import { Button } from '../components/Button';
 import { ControlledDateTimeField } from '../components/ControlledDateTimeField';
 import { ControlledTextField } from '../components/ControlledTextField';
 import { InlineBanner } from '../components/InlineBanner';
 import { Sheet } from '../components/Sheet';
+import { SwitchRow } from '../components/SwitchRow';
 import { useCreateTripForm } from '../hooks/useCreateTripForm';
 import { useDiscardGuard } from '../hooks/useDiscardGuard';
 import { todayISO } from '../utils/dates';
@@ -18,11 +19,12 @@ export default function CreateTripScreen() {
   const form = useCreateTripForm(() => setDone(true));
   useDiscardGuard(form.control, done, () => navigation.popToTop());
   const startDate = useWatch({ control: form.control, name: 'startDate' });
+  const voteOnDestination = useWatch({ control: form.control, name: 'voteOnDestination' });
   const today = todayISO();
 
   return (
     <Sheet
-      subtitle="You'll get an invite code to share with your group."
+      subtitle="You'll get an invite code to share with your group. Not sure where yet? Let the group vote."
       footer={
         <>
           <Button
@@ -53,14 +55,29 @@ export default function CreateTripScreen() {
         autoCapitalize="words"
         returnKeyType="next"
       />
-      <ControlledTextField
+      {/* The planning stage: start with no destination and let the group suggest ideas and vote. */}
+      <Controller
         control={form.control}
-        name="destination"
-        label="Destination"
-        placeholder="Where are you headed?"
-        autoCapitalize="words"
-        returnKeyType="next"
+        name="voteOnDestination"
+        render={({ field }) => (
+          <SwitchRow
+            title="Let the group decide where"
+            subtitle="Everyone suggests ideas, then votes. The winner becomes the destination."
+            value={field.value === true}
+            onValueChange={field.onChange}
+          />
+        )}
       />
+      {voteOnDestination ? null : (
+        <ControlledTextField
+          control={form.control}
+          name="destination"
+          label="Destination"
+          placeholder="Where are you headed?"
+          autoCapitalize="words"
+          returnKeyType="next"
+        />
+      )}
 
       {/* Stacked, not side by side: the iOS calendar opens under its field and needs the full width. */}
       <ControlledDateTimeField control={form.control} name="startDate" mode="date" label="Start date" minDate={today} />

@@ -17,6 +17,7 @@ interface TripBase {
   end_date: string;
   budget_cents: number;
   invite_code: string | null;
+  stage: 'ideas' | 'voting' | 'planned';
 }
 
 interface MemberJoin {
@@ -31,7 +32,7 @@ async function loadTripRows(db: Db, tripIds: string[]): Promise<TripRow[]> {
   if (tripIds.length === 0) return [];
   const marks = tripIds.map(() => '?').join(',');
   const trips = await db.all<TripBase>(
-    `SELECT id, name, destination, start_date, end_date, budget_cents, invite_code
+    `SELECT id, name, destination, start_date, end_date, budget_cents, invite_code, stage
        FROM trips WHERE id IN (${marks}) ORDER BY start_date, id`,
     tripIds,
   );
@@ -118,10 +119,21 @@ export const TripService = {
     const id = newId();
     await db.transaction(async () => {
       const code = await freshInviteCode(db);
+      const stage = input.stage === 'ideas' ? 'ideas' : 'planned';
       await db.run(
-        `INSERT INTO trips (id, name, destination, start_date, end_date, budget_cents, invite_code, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [id, input.name.trim(), input.destination.trim(), input.startDate, input.endDate, input.budgetCents, code, nowIso()],
+        `INSERT INTO trips (id, name, destination, start_date, end_date, budget_cents, invite_code, created_at, stage)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          id,
+          input.name.trim(),
+          stage === 'ideas' ? '' : input.destination.trim(),
+          input.startDate,
+          input.endDate,
+          input.budgetCents,
+          code,
+          nowIso(),
+          stage,
+        ],
       );
       await db.run("INSERT INTO trip_members (trip_id, user_id, role) VALUES (?, ?, 'organizer')", [id, uid]);
     });

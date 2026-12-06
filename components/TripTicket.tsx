@@ -2,7 +2,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
 import { useLargeText } from '../hooks/useLargeText';
 import { useTheme } from '../hooks/useTheme';
-import { Trip } from '../models/TripModel';
+import { Trip, TripModel } from '../models/TripModel';
 import { shadowStyle } from '../theme/theme';
 import { formatDateRange, todayISO } from '../utils/dates';
 import { tripCountdown, tripProgress } from '../utils/tripProgress';
@@ -33,7 +33,7 @@ export function TripTicket({ trip }: { trip: Trip }) {
   return (
     <View
       accessible
-      accessibilityLabel={`${trip.name}. ${trip.destination}, ${dates}. ${progress.label}. ${people}.`}
+      accessibilityLabel={`${trip.name}. ${TripModel.destinationLabel(trip)}, ${dates}. ${progress.label}. ${people}.`}
       style={[
         styles.ticket,
         { backgroundColor: colors.hero, borderRadius: radii.xl },
@@ -51,8 +51,8 @@ export function TripTicket({ trip }: { trip: Trip }) {
         <AppText variant="caption" color="onHeroSecondary" style={styles.overline} numberOfLines={2}>
           {overline.toUpperCase()}
         </AppText>
-        <AppText variant="display" color="onHero">
-          {trip.destination}
+        <AppText variant={trip.destination.trim() ? 'display' : 'title1'} color="onHero">
+          {TripModel.destinationLabel(trip)}
         </AppText>
         <View style={[styles.inline, { gap: spacing.xs }]}>
           <Icon name="calendar-outline" size={16} color="heroAccent" />

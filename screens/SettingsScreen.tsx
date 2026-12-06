@@ -91,7 +91,7 @@ export default function SettingsScreen() {
   const { colors, spacing, radii, preference, setPreference } = useTheme();
   const { email, signOut, deleteAccount } = useAuth();
   const navigation = useNavigation<TabScreenNavigation>();
-  const { activeTrip, upsertTrip } = useTrip();
+  const { activeTrip, upsertTrip, refresh: refreshTrips } = useTrip();
   const [loadingDemo, setLoadingDemo] = useState(false);
   const [demoError, setDemoError] = useState<string | null>(null);
   const [signingOut, setSigningOut] = useState(false);
@@ -105,7 +105,10 @@ export default function SettingsScreen() {
     setLoadingDemo(true);
     setDemoError(null);
     try {
-      upsertTrip(await DemoService.loadDemoTrip());
+      const demo = await DemoService.loadDemoTrip();
+      // Reload the list: loading adds a second trip and replaces any earlier demo trips.
+      await refreshTrips();
+      upsertTrip(demo);
     } catch (e) {
       console.error('Loading the demo trip failed', e);
       setDemoError(getErrorMessage(e));
@@ -224,7 +227,7 @@ export default function SettingsScreen() {
 
       <ListSection
         header="Demo"
-        footer="Adds a sample trip (Smoky Mountains Weekend, invite code DEMO26) with two crew members, so you can see every tab filled in. Loading it again replaces it."
+        footer="Adds a sample trip (Smoky Mountains Weekend, invite code DEMO26) with a crew of seven, so you can see every tab filled in, plus Spring Break 2027, still being voted on. Loading again replaces them."
       >
         <ListRow
           leading={

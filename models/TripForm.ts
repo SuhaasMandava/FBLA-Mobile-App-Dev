@@ -17,6 +17,8 @@ export interface CreateTripFormValues {
   startDate: string;
   endDate: string;
   budget: string;
+  /** Create only: no destination yet; the group suggests ideas and votes (the planning stage). */
+  voteOnDestination?: boolean;
 }
 
 export const EMPTY_CREATE_TRIP_FORM: CreateTripFormValues = {
@@ -25,6 +27,7 @@ export const EMPTY_CREATE_TRIP_FORM: CreateTripFormValues = {
   startDate: '',
   endDate: '',
   budget: '',
+  voteOnDestination: false,
 };
 
 const dateField = (label: string) =>
@@ -97,10 +100,13 @@ export function validateCreateTripForm(
   values: CreateTripFormValues,
   today: string = todayISO(),
 ): Validation<CreateTripFormValues, NewTrip> {
-  const input = { ...values, budget: normalizeDollarInput(values.budget) };
+  const vote = values.voteOnDestination === true;
+  // Voting on the destination: there's nothing to type in that field yet.
+  const input = { ...values, budget: normalizeDollarInput(values.budget), destination: vote ? '-' : values.destination };
   const result = createTripSchema(today).safeParse(input);
   if (!result.success) return { ok: false, errors: firstIssuePerField(result.error) };
-  return { ok: true, data: toNewTrip(result.data) };
+  const trip = toNewTrip(result.data);
+  return { ok: true, data: vote ? { ...trip, destination: '', stage: 'ideas' } : trip };
 }
 
 /** The Edit Trip form filled in from a saved trip. A budget of 0 ("none set", from older trips) starts empty. */
