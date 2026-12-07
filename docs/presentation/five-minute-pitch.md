@@ -4,24 +4,32 @@ created: 2026-12-02
 ---
 # 7-minute slide pitch
 
-The slot is 7 minutes (user, Dec 5; the file keeps its old name so links work). Deck: `TripPal-FBLA-State.pptx` only (no PDF in the repo), 11 slides, no backup slides, no subtitle lines under titles. The full word-for-word script is in each slide's speaker notes, with a time cue such as `[1:20-2:05]`: 762 words, aimed at about 6:30 at a calm pace (about 117 words a minute), leaving 30 s spare. Not yet timed out loud. Advik and Suhaas take turns, one slide each; each note starts with the speaker's name and ends with who takes the next slide. The longer phone demo is in [[demo-script]]. Every slide uses a 1 s Morph transition (titles share the name `!!title`, so they blend in place; repeated phone shots glide). Backup: `TripPal-FBLA-State-Walkthrough-Backup.pptx` is the Morph click-through (45 slides, 25 clicks; one phone, tap dot, speaker notes per screen; raw screens in `deck-screenshots/walk/`).
+The slot is 7 minutes (user, Dec 5; the file keeps its old name so links work). Deck: `TripPal-FBLA-State.pptx` only (no PDF in the repo), 19 slides, rebuilt Dec 6 around the rating sheet: a standard title slide (no "Meet TripPal" opener), a small "Rating sheet · item" pill top-right on every content slide, and a Rating Sheet Coverage slide that maps each item to its slides. The word-for-word script is in each slide's speaker notes with a time cue such as `[1:01-1:28]`: 742 words, about 6:49 at about 117 words a minute plus 1.5 s per slide change. Not yet timed out loud. Advik and Suhaas take turns, one slide each; each note starts with the speaker's name and ends with who takes the next slide. Every slide uses a 1 s Morph transition (titles share the name `!!title`). The longer phone demo is in [[demo-script]]. Backup: `TripPal-FBLA-State-Walkthrough-Backup.pptx` (Morph click-through, 45 slides).
 
 ## Timing
-| Time | Speaker | Slide | Point to land |
+| Time | Speaker | Slide | Rating-sheet item |
 | --- | --- | --- | --- |
-| 0:00 | Both | Meet TripPal | Advik: Hi, I'm Advik. Suhaas: And I'm Suhaas, and this is TripPal + one-line pitch |
-| 0:20 | Advik | The Prompt | Together We Go, the six parts, "we'll show every one" |
-| 0:50 | Suhaas | The Problem | 5+ apps, who owes whom, lost leave time |
-| 1:20 | Advik | How It Works | Create, invite with a code, plan, settle and summary |
-| 2:05 | Suhaas | Decide Together | Ideas, one vote each, not your own; San Diego wins 4-3 |
-| 2:55 | Advik | Plan Together | Itinerary, comments, checklist, tickets |
-| 3:45 | Suhaas | Money Made Fair | Evenly or by shares; $1,418 of $2,000; 2 payments settle everyone |
-| 4:35 | Advik | Stay Connected | Chat tags, announcements, reminders, code never shared publicly |
-| 5:10 | Suhaas | Whole Crew | Alex organizer, Maya planner, Jordan last-minute friend |
-| 5:40 | Advik | Designed for Everyone | Easy to read, tap and understand |
-| 6:05 | Suhaas | Together We Go | First idea to last stop; thank the judges; both say thank you |
+| 0:00 | Both | Mobile Application Development (title) | Intro |
+| 0:15 | Advik | Together We Go (prompt) | All parts of the prompt |
+| 0:40 | Suhaas | The Problem | UX rationale |
+| 1:01 | Advik | Development Process | Planning process |
+| 1:28 | Suhaas | Planning and Wireframes | Planning process |
+| 1:46 | Advik | Architecture and Data Flow | Architectural pattern (MVVM) |
+| 2:10 | Suhaas | How the Code Is Organized | Classes, modules, components |
+| 2:33 | Advik | How It Works | Clear instructions |
+| 2:57 | Suhaas | Decide Together | Innovation |
+| 3:21 | Advik | Plan Together | Scheduling, organization |
+| 3:38 | Suhaas | Money Made Fair | Budgeting |
+| 4:01 | Advik | Stay Connected | Communication, social media |
+| 4:25 | Suhaas | Input Validation | Syntactic and semantic validation |
+| 4:55 | Advik | Data Handling and Security | Data handling and storage |
+| 5:22 | Suhaas | Made for the Whole Crew | User journey |
+| 5:46 | Advik | Designed for Everyone | Accessibility |
+| 6:05 | Suhaas | Rating Sheet Coverage | Every item |
+| 6:18 | Advik | Sources and Credits | Documentation and copyright |
+| 6:32 | Suhaas | Together We Go. | Close, then Q&A |
 
-If running long, cut in this order: shorten Stay Connected to one sentence, then skip Designed for Everyone (say it in Q&A instead).
+If running long, cut in this order: say Rating Sheet Coverage in one line, then skip Designed for Everyone (save it for Q&A).
 
 ## Tips (researched Dec 2, 2026)
 Sources: klutchprep.com FBLA presentation guide, compprep.app FBLA presentation events guide (2026-27 rules), Georgia FBLA presentation tips. Confirm our state's exact time limit and equipment rules with the adviser; state rules can differ from nationals.

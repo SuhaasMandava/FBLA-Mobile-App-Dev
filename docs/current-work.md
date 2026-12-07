@@ -3,6 +3,7 @@
 Update at the end of every session. Last updated: 2026-12-05.
 
 ## Now
+- Dec 6: **Main deck rebuilt around the rating sheet** (19 slides, ~6:49 script): standard title slide, new Development Process, Planning and Wireframes, Architecture and Data Flow, How the Code Is Organized, Input Validation, Data Handling and Security, Rating Sheet Coverage, Sources and Credits slides; rubric pill on each content slide. Expense and activity validation phones are HTML mockups with the app's real error text (live capture blocked while Firebase is mid-migration); sign-up is a live capture. Data slide says "moving to Firebase"; update it once the migration lands. Backup deck unchanged (see [[five-minute-pitch]]).
 - Dec 6: **Both decks restyled**: new TripPal logo on title and closing slides, every phone screenshot retaken in light mode, minimal white/sky-blue background. Name changed TripHub to TripPal everywhere (see [[decisions]]).
 - Dec 6: **Deck design pass**: navy and brand-blue palette (replaces coral/grey), white cards with soft shadows, gradient top bar, soft glow behind phones, footer with page numbers (main deck).
 - Dec 5: **Deck back to the 11 feature slides**, now with Morph transitions on every slide (checked by exporting a video); closing slide has the presenters' names. Script retimed for the 7-minute slot (about 6:30, 762 words). The Morph click-through walkthrough (45 slides, 25 clicks, `bca527e`) is kept as `TripPal-FBLA-State-Walkthrough-Backup.pptx` (see [[five-minute-pitch]]).
