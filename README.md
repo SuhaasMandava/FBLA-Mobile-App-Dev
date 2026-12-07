@@ -115,7 +115,7 @@ Details: [design system and UX audit](docs/design-system.md) · [user journey an
 
 | | |
 | --- | --- |
-| **Technology** | React Native with Expo (one TypeScript codebase for iOS and Android), SQLite (`expo-sqlite`, a database saved on the phone, with accounts and sign-in built in) |
+| **Technology** | React Native with Expo (one TypeScript codebase for iOS and Android), Firebase (Cloud Firestore for shared trip data with live sync, Firebase Authentication for email sign-in, security rules in `firestore.rules`), plus a per-user offline copy on the phone |
 | **Structure** | MVVM: screens only draw, view models hold state, models hold the rules, services talk to the on-phone database |
 | **Money** | Stored as whole cents, so splits always add up exactly |
 | **Automated checks** | unit tests (money, validation, dates, links) and database tests that run the real schema and check the access rules as several different accounts, plus a color-contrast check |
@@ -151,6 +151,6 @@ Reminders work in Expo Go. `trippal://` invite links need an installed build ins
 
 ## Credits
 
-TripPal's code and artwork (including the app icon) are by the TripPal team. It builds on open-source software: Expo, React Native, React Navigation, SQLite, react-hook-form, Zod and Ionicons (all MIT), and the Bricolage Grotesque typeface (SIL Open Font License). The WhatsApp name and logo are trademarks of WhatsApp LLC; TripPal is not affiliated with it. No stock photos are used. The full list with versions and licenses is in the [technical reference](docs/technical-reference.md#credits-and-licenses).
+TripPal's code and artwork (including the app icon) are by the TripPal team. It builds on open-source software: Expo, React Native, React Navigation, react-hook-form, Zod and Ionicons (all MIT), the Firebase JS SDK (Apache-2.0), and the Bricolage Grotesque typeface (SIL Open Font License). The WhatsApp name and logo are trademarks of WhatsApp LLC; TripPal is not affiliated with it. No stock photos are used. The full list with versions and licenses is in the [technical reference](docs/technical-reference.md#credits-and-licenses).
 
 Event guidelines: [FBLA Mobile Application Development](https://www.fbla.org/competitive-events/mobile-application-development/). See [LICENSE](LICENSE) for the project license.

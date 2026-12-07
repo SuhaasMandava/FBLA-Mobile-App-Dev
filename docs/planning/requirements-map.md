@@ -1,6 +1,6 @@
 # Requirements map
 
-How each part of the 2026–2027 FBLA Mobile Application Development topic, **"Together We Go: Group Trip Planner"**, and each item on the event's rating sheet is met, and where to see it. This is our requirements traceability matrix: prompt part → user story → feature → code → test → slide. The topic and rating sheet are FBLA's ([event page](https://www.fbla.org/competitive-events/mobile-application-development/)); they're summarized here, not reproduced. Updated Dec 6, 2026 (storage is moving to Firebase; the storage rows name the service layer, which is where that change lives).
+How each part of the 2026–2027 FBLA Mobile Application Development topic, **"Together We Go: Group Trip Planner"**, and each item on the event's rating sheet is met, and where to see it. This is our requirements traceability matrix: prompt part → user story → feature → code → test → slide. The topic and rating sheet are FBLA's ([event page](https://www.fbla.org/competitive-events/mobile-application-development/)); they're summarized here, not reproduced. Updated Dec 6, 2026 (storage is now Firebase: Firestore, Auth and server-side rules).
 
 ## User stories (the backlog we built from)
 
@@ -43,5 +43,5 @@ How each part of the 2026–2027 FBLA Mobile Application Development topic, **"T
 | Input validation | Syntactic and semantic rules in zod models, checked again in services | `models/*Form.ts` and tests | 13 |
 | All parts of the prompt | Table above, the intro, and the README | README → How it answers the FBLA topic | 2, 8–12 |
 | Social media | WhatsApp and Messages open directly with the invite filled in, plus the system share sheet | `ShareService`, `shareTargets.test.ts` | 8, 12 |
-| Data handling and storage | Members-only trips, role checks, integer cents, double validation, per-user cache cleared on sign-out | `services/`, `firestore.rules` (in progress) | 6, 14 |
+| Data handling and storage | Members-only trips, role checks, integer cents, double validation, per-user cache cleared on sign-out | `services/firebase/`, `firestore.rules` (deployed) | 6, 14 |
 | Documentation and copyright | README, credits and licenses, trademark note, sources | README → Credits | 18 |

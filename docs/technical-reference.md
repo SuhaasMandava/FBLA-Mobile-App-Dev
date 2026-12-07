@@ -326,7 +326,8 @@ TripPal's own code and artwork are by the TripPal team. Everything else it uses 
 | [react-native-safe-area-context](https://github.com/AppAndFlow/react-native-safe-area-context) | 5.7 | MIT |
 | [@react-native-async-storage/async-storage](https://github.com/react-native-async-storage/async-storage) | 2.2 | MIT |
 | [@react-native-community/datetimepicker](https://github.com/react-native-community/datetimepicker) | 9.1 | MIT |
-| [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/) | 58.0 | MIT |
+| [Firebase JS SDK](https://firebase.google.com/docs/web/setup) (`firebase`: Auth, Firestore) | 13.4 | Apache-2.0 |
+| [expo-image-manipulator](https://docs.expo.dev/versions/latest/sdk/imagemanipulator/) | 58.0 | MIT |
 | [react-hook-form](https://react-hook-form.com) | 7.90 | MIT |
 | [Zod](https://zod.dev) | 4.6 | MIT |
 | [@expo/vector-icons](https://github.com/expo/vector-icons) | 15.1 | MIT |
@@ -349,7 +350,7 @@ Licenses are as declared by each package (`npm ls` and each package's `package.j
 - **Interface icons.** [Ionicons](https://ionic.io/ionicons) by Ionic, MIT license, through `@expo/vector-icons`.
 - **WhatsApp logo.** The Ionicons `logo-whatsapp` glyph labels the share button only. WhatsApp is a trademark of WhatsApp LLC; TripPal isn't affiliated with or endorsed by it.
 - **Fonts.** Bricolage Grotesque (SIL Open Font License 1.1) for titles and numerals, via `@expo-google-fonts/bricolage-grotesque`; body text uses the phone's system font.
-- **Database.** SQLite on the phone, through [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/); tests run in Node's built-in SQLite.
+- **Backend.** [Cloud Firestore](https://firebase.google.com/docs/firestore) and [Firebase Authentication](https://firebase.google.com/docs/auth) by Google, through the Firebase JS SDK (Apache-2.0); Firebase is a trademark of Google LLC.
 
 ### Sources
 
