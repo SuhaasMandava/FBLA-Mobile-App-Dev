@@ -4,29 +4,29 @@ created: 2026-12-02
 ---
 # 7-minute slide pitch
 
-The slot is 7 minutes (user, Dec 5; the file keeps its old name so links work). Deck: `TripPal-FBLA-State.pptx` only (no PDF in the repo), 18 slides, rebuilt Dec 6 around the rating sheet (slides 6, 7, 14 and 17 updated for Firebase the same day; Rating Sheet Coverage slide removed, user), in the app's orange and navy (no blue, no top bar): a standard title slide (no "Meet TripPal" opener). No rating-sheet tags on the slides (removed Dec 6, user); the timing table below still lists which rubric item each slide covers. The word-for-word script is in each slide's speaker notes with a time cue such as `[1:01-1:28]`: 707 words, about 6:30 (6:53 if you speak slowly, at 110 words a minute) at about 117 words a minute plus 1.5 s per slide change, so about 25 s spare. Slide text kept short and plain: 2–3 bullets of a few words per card, no file paths, details go in the spoken notes (user, Dec 6). Personas and examples say User 1, User 2, User 3 or "the organizer", not names (user, Dec 6); phone screenshots still show the app's demo names. Each note also has a **Delivery** line (where to point, where to pause) that isn't spoken. Not yet timed out loud. Advik and Suhaas take turns, one slide each; each note starts with the speaker's name and ends with who takes the next slide. Every slide uses a 1 s Morph transition (titles share the name `!!title`). The longer phone demo is in [[demo-script]]. Backup: `TripPal-FBLA-State-Walkthrough-Backup.pptx` (Morph click-through, 45 slides).
+The slot is 7 minutes (user, Dec 5; the file keeps its old name so links work). Deck: `TripPal-FBLA-State.pptx` only (no PDF in the repo), 18 slides, rebuilt Dec 6 around the rating sheet (slides 6, 7, 14 and 17 updated for Firebase the same day; Rating Sheet Coverage slide removed, user), in the app's orange and navy (no blue, no top bar): a standard title slide (no "Meet TripPal" opener). No rating-sheet tags on the slides (removed Dec 6, user); the timing table below still lists which rubric item each slide covers. The word-for-word script is in each slide's speaker notes with a time cue such as `[1:01-1:28]`: 714 words, about 6:33 (6:56 if you speak slowly, at 110 words a minute) at about 117 words a minute plus 1.5 s per slide change, so about 25 s spare. Slide text kept short and plain: 2–3 bullets of a few words per card, no file paths, details go in the spoken notes (user, Dec 6). Notes are full spoken sentences with a transition into each slide (user, Dec 6). Slide 15 is "An example trip", not a claim about how many people the app is for; examples say User 1, User 2, User 3 or "the organizer", not names (user, Dec 6); phone screenshots still show the app's demo names. Each note also has a **Delivery** line (where to point, where to pause) that isn't spoken. Not yet timed out loud. Advik and Suhaas take turns, one slide each; each note starts with the speaker's name and ends with who takes the next slide. Every slide uses a 1 s Morph transition (titles share the name `!!title`). The longer phone demo is in [[demo-script]]. Backup: `TripPal-FBLA-State-Walkthrough-Backup.pptx` (Morph click-through, 45 slides).
 
 ## Timing
 | Time | Speaker | Slide | Rating-sheet item |
 | --- | --- | --- | --- |
 | 0:00 | Both | Mobile Application Development (title) | Intro |
-| 0:14 | Advik | Together We Go (prompt) | All parts of the prompt |
-| 0:34 | Suhaas | The Problem | UX design |
-| 0:56 | Advik | Development Process | Planning process |
-| 1:25 | Suhaas | Planning and Wireframes | Planning process |
-| 1:46 | Advik | Architecture and Data Flow | Architectural pattern (MVVM) |
-| 2:14 | Suhaas | How the Code Is Organized | Classes, modules, components |
-| 2:33 | Advik | How It Works | Clear instructions |
-| 3:00 | Suhaas | Decide Together | Innovation |
-| 3:23 | Advik | Plan Together | Scheduling, organization |
-| 3:46 | Suhaas | Money Made Fair | Budgeting |
-| 4:06 | Advik | Stay Connected | Communication, social media |
-| 4:29 | Suhaas | Input Validation | Syntactic and semantic validation |
-| 4:56 | Advik | Data Handling and Security | Data handling and storage |
+| 0:15 | Advik | Together We Go (prompt) | All parts of the prompt |
+| 0:37 | Suhaas | The Problem | UX design |
+| 1:03 | Advik | Development Process | Planning process |
+| 1:31 | Suhaas | Planning and Wireframes | Planning process |
+| 1:51 | Advik | Architecture and Data Flow | Architectural pattern (MVVM) |
+| 2:18 | Suhaas | How the Code Is Organized | Classes, modules, components |
+| 2:40 | Advik | How It Works | Clear instructions |
+| 3:07 | Suhaas | Decide Together | Innovation |
+| 3:30 | Advik | Plan Together | Scheduling, organization |
+| 3:55 | Suhaas | Money Made Fair | Budgeting |
+| 4:16 | Advik | Stay Connected | Communication, social media |
+| 4:37 | Suhaas | Input Validation | Syntactic and semantic validation |
+| 5:03 | Advik | Data Handling and Security | Data handling and storage |
 | 5:22 | Suhaas | Made for the Whole Crew | User journey |
-| 5:41 | Advik | Designed for Everyone | Accessibility |
-| 6:01 | Suhaas | Sources and Credits | Documentation and copyright |
-| 6:15 | Advik | Together We Go. | Close, then Q&A |
+| 5:44 | Advik | Designed for Everyone | Accessibility |
+| 6:03 | Suhaas | Sources and Credits | Documentation and copyright |
+| 6:17 | Advik | Together We Go. | Close, then Q&A |
 
 If running long, skip Designed for Everyone (save it for Q&A).
 

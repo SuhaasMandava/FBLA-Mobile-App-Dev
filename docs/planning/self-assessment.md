@@ -26,4 +26,4 @@ Our own scoring of TripPal against the 2026–2027 Mobile Application Developmen
 2. **Usability sessions:** three people, five tasks each ([[usability-test-plan]]); write the results and one change made.
 3. **Real-phone checks:** WhatsApp and Messages sharing, reminders, VoiceOver or TalkBack.
 4. **Validation shots:** retake the expense and activity error screens from the live app.
-5. **Delivery (40 points, not scored yet):** timed rehearsals out loud; log each in [[rehearsal-log]]. Script runs about 6:30.
+5. **Delivery (40 points, not scored yet):** timed rehearsals out loud; log each in [[rehearsal-log]]. Script runs about 6:33.
