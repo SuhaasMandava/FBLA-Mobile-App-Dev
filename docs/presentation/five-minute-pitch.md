@@ -4,7 +4,7 @@ created: 2026-12-02
 ---
 # 7-minute slide pitch
 
-The slot is 7 minutes (user, Dec 5; the file keeps its old name so links work). Deck: `TripPal-FBLA-State.pptx` only (no PDF in the repo), 19 slides, rebuilt Dec 6 around the rating sheet, in the app's orange and navy (no blue, no top bar): a standard title slide (no "Meet TripPal" opener), a small "Rating sheet · item" pill top-right on every content slide, and a Rating Sheet Coverage slide that maps each item to its slides. The word-for-word script is in each slide's speaker notes with a time cue such as `[1:01-1:28]`: 697 words, about 6:26 at about 117 words a minute plus 1.5 s per slide change, so about 30 s spare. Each note also has a **Delivery** line (where to point, where to pause) that isn't spoken. Not yet timed out loud. Advik and Suhaas take turns, one slide each; each note starts with the speaker's name and ends with who takes the next slide. Every slide uses a 1 s Morph transition (titles share the name `!!title`). The longer phone demo is in [[demo-script]]. Backup: `TripPal-FBLA-State-Walkthrough-Backup.pptx` (Morph click-through, 45 slides).
+The slot is 7 minutes (user, Dec 5; the file keeps its old name so links work). Deck: `TripPal-FBLA-State.pptx` only (no PDF in the repo), 19 slides, rebuilt Dec 6 around the rating sheet, in the app's orange and navy (no blue, no top bar): a standard title slide (no "Meet TripPal" opener), a small "Rating sheet · item" pill top-right on every content slide, and a Rating Sheet Coverage slide that maps each item to its slides. The word-for-word script is in each slide's speaker notes with a time cue such as `[1:01-1:28]`: 698 words, about 6:26 (6:49 if you speak slowly, at 110 words a minute) at about 117 words a minute plus 1.5 s per slide change, so about 30 s spare. Each note also has a **Delivery** line (where to point, where to pause) that isn't spoken. Not yet timed out loud. Advik and Suhaas take turns, one slide each; each note starts with the speaker's name and ends with who takes the next slide. Every slide uses a 1 s Morph transition (titles share the name `!!title`). The longer phone demo is in [[demo-script]]. Backup: `TripPal-FBLA-State-Walkthrough-Backup.pptx` (Morph click-through, 45 slides).
 
 ## Timing
 | Time | Speaker | Slide | Rating-sheet item |
@@ -13,20 +13,20 @@ The slot is 7 minutes (user, Dec 5; the file keeps its old name so links work). 
 | 0:14 | Advik | Together We Go (prompt) | All parts of the prompt |
 | 0:38 | Suhaas | The Problem | UX rationale |
 | 1:00 | Advik | Development Process | Planning process |
-| 1:29 | Suhaas | Planning and Wireframes | Planning process |
-| 1:50 | Advik | Architecture and Data Flow | Architectural pattern (MVVM) |
-| 2:15 | Suhaas | How the Code Is Organized | Classes, modules, components |
-| 2:34 | Advik | How It Works | Clear instructions |
-| 3:00 | Suhaas | Decide Together | Innovation |
-| 3:23 | Advik | Plan Together | Scheduling, organization |
-| 3:42 | Suhaas | Money Made Fair | Budgeting |
-| 4:02 | Advik | Stay Connected | Communication, social media |
-| 4:23 | Suhaas | Input Validation | Syntactic and semantic validation |
-| 4:50 | Advik | Data Handling and Security | Data handling and storage |
-| 5:11 | Suhaas | Made for the Whole Crew | User journey |
+| 1:30 | Suhaas | Planning and Wireframes | Planning process |
+| 1:51 | Advik | Architecture and Data Flow | Architectural pattern (MVVM) |
+| 2:16 | Suhaas | How the Code Is Organized | Classes, modules, components |
+| 2:35 | Advik | How It Works | Clear instructions |
+| 3:01 | Suhaas | Decide Together | Innovation |
+| 3:24 | Advik | Plan Together | Scheduling, organization |
+| 3:43 | Suhaas | Money Made Fair | Budgeting |
+| 4:03 | Advik | Stay Connected | Communication, social media |
+| 4:24 | Suhaas | Input Validation | Syntactic and semantic validation |
+| 4:51 | Advik | Data Handling and Security | Data handling and storage |
+| 5:12 | Suhaas | Made for the Whole Crew | User journey |
 | 5:30 | Advik | Designed for Everyone | Accessibility |
-| 5:49 | Suhaas | Rating Sheet Coverage | Every item |
-| 5:57 | Advik | Sources and Credits | Documentation and copyright |
+| 5:50 | Suhaas | Rating Sheet Coverage | Every item |
+| 5:58 | Advik | Sources and Credits | Documentation and copyright |
 | 6:12 | Suhaas | Together We Go. | Close, then Q&A |
 
 If running long, cut in this order: say Rating Sheet Coverage in one line, then skip Designed for Everyone (save it for Q&A).
