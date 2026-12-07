@@ -24,7 +24,7 @@ Run lint, typecheck and tests before calling a task done.
 - No Claude/Co-Authored-By attribution in commits or PRs (`CLAUDE.md`).
 
 ## Definition of done (per feature)
-Migration + RLS + db test → zod model + unit tests → service → hook/context → screens → README (if user-visible) and technical-reference updated. Typecheck, lint and tests pass. Source: `docs/planning/timeline.md`.
+Firestore fields + `firestore.rules` (redeploy) + service test on the memory store → zod model + unit tests → service → hook/context → screens → README (if user-visible) and technical-reference updated. Typecheck, lint and tests pass. Source: `docs/planning/timeline.md`.
 
 - Product context lives in root `PRODUCT.md` (Impeccable); the design detector hook is enabled in `.impeccable/config.json`; `config.local.json` is git-ignored. Decisions: [[decisions]].
 - Impeccable (design plugin) runs inside the same Claude session, so it already has the Obsidian MCP. `PRODUCT.md` → Operating Context tells it which notes to read and where to record changes. Deny list stays: no `vault_delete`, no `command_execute` (`.claude/settings.json`).

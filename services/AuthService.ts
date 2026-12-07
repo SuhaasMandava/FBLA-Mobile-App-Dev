@@ -1,9 +1,9 @@
-import { randomUUID } from 'expo-crypto';
 import { SignInValues, SignUpData } from '../models/AuthForm';
 import { CacheService } from './CacheService';
-import { getDatabase } from './db/Database';
-import { hashPassword, newId, nowIso, Session } from './db/support';
 import { UserFacingError } from './errors';
+import { AuthAccount, getAuthBackend } from './firebase/authPort';
+import { getStore, arrayRemove, arrayUnion, setDoc, updateDoc, deleteDoc } from './firebase/Store';
+import { C, deleteTripCascade, nowIso, Session, TripDoc } from './firebase/support';
 
 export interface AuthUser {
   id: string;
@@ -12,34 +12,33 @@ export interface AuthUser {
 
 export type AuthEvent = 'SIGNED_IN' | 'SIGNED_OUT';
 
-const CURRENT_USER_KEY = 'current_user';
-
 const listeners = new Set<(event: AuthEvent, user: AuthUser | null) => void>();
 const announce = (event: AuthEvent, user: AuthUser | null) => listeners.forEach((l) => l(event, user));
 
-async function userById(id: string): Promise<AuthUser | null> {
-  const db = await getDatabase();
-  const row = await db.first<{ id: string; email: string }>('SELECT id, email FROM accounts WHERE id = ?', [id]);
-  return row ? { id: row.id, email: row.email } : null;
+let watching = false;
+/** Start listening to Firebase once; it reports the saved login at startup and every change after. */
+function watchLogin(): void {
+  if (watching) return;
+  watching = true;
+  getAuthBackend()
+    .then((backend) =>
+      backend.onChange((account) => {
+        Session.set(account?.id ?? null);
+        announce(account ? 'SIGNED_IN' : 'SIGNED_OUT', account);
+      }),
+    )
+    .catch((e) => {
+      watching = false;
+      console.warn('Watching the login failed', e);
+    });
 }
 
-async function remember(userId: string | null): Promise<void> {
-  const db = await getDatabase();
-  Session.set(userId);
-  await db.transaction(() =>
-    db.run('INSERT INTO app_state (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value', [
-      CURRENT_USER_KEY,
-      userId,
-    ]),
-  );
-}
+const NAME_FAILED = "Couldn't save your name. Please try again.";
 
 export const AuthService = {
-  /** Who is signed in on this phone, or null. The login is saved in the phone's database. */
+  /** Who is signed in on this phone, or null. Firebase keeps the login between launches. */
   async getCurrentUser(): Promise<AuthUser | null> {
-    const db = await getDatabase();
-    const row = await db.first<{ value: string | null }>('SELECT value FROM app_state WHERE key = ?', [CURRENT_USER_KEY]);
-    const user = row?.value ? await userById(row.value) : null;
+    const user: AuthAccount | null = await (await getAuthBackend()).current();
     Session.set(user?.id ?? null);
     return user;
   },
@@ -47,102 +46,81 @@ export const AuthService = {
   /** Be told whenever someone signs in or out. Returns an unsubscribe function. */
   onAuthChange(listener: (event: AuthEvent, user: AuthUser | null) => void): () => void {
     listeners.add(listener);
+    watchLogin();
     return () => {
       listeners.delete(listener);
     };
   },
 
-  /** Create an account on this phone and sign straight in. Accounts never leave the phone. */
+  /** Create an account and sign straight in. */
   async signUp({ displayName, email, password }: SignUpData): Promise<void> {
-    const db = await getDatabase();
-    const address = email.trim();
-    const id = newId();
-    const salt = randomUUID();
-    const hash = await hashPassword(salt, password);
-    await db.transaction(async () => {
-      if (await db.first('SELECT 1 AS ok FROM accounts WHERE email = ?', [address])) {
-        throw new UserFacingError('An account with this email already exists. Try signing in instead.');
-      }
-      const now = nowIso();
-      await db.run('INSERT INTO accounts (id, email, password_hash, salt, created_at) VALUES (?, ?, ?, ?, ?)', [
-        id,
-        address,
-        hash,
-        salt,
-        now,
-      ]);
-      const name = displayName?.trim().slice(0, 50) || null;
-      await db.run('INSERT INTO profiles (id, display_name, created_at) VALUES (?, ?, ?)', [id, name, now]);
-    });
-    await remember(id);
-    announce('SIGNED_IN', { id, email: address });
+    const backend = await getAuthBackend();
+    const account = await backend.create(email.trim(), password);
+    Session.set(account.id);
+    const store = await getStore();
+    const name = displayName?.trim().slice(0, 50) || null;
+    await store.write([setDoc(C.profiles, account.id, { display_name: name, created_at: nowIso() })]);
   },
 
   async signIn({ email, password }: SignInValues): Promise<void> {
-    const db = await getDatabase();
-    const row = await db.first<{ id: string; email: string; password_hash: string; salt: string }>(
-      'SELECT id, email, password_hash, salt FROM accounts WHERE email = ?',
-      [email.trim()],
-    );
-    // Same message for an unknown email and a wrong password.
-    if (!row || (await hashPassword(row.salt, password)) !== row.password_hash) {
-      throw new UserFacingError('Incorrect email or password.');
-    }
-    await remember(row.id);
-    announce('SIGNED_IN', { id: row.id, email: row.email });
+    const account = await (await getAuthBackend()).signIn(email.trim(), password);
+    Session.set(account.id);
   },
 
-  /** Sign out. Trips and everything else stay saved on the phone for the next sign-in. */
+  /** Sign out. Trips stay in the cloud for the next sign-in. */
   async signOut(): Promise<void> {
-    await remember(null);
+    await (await getAuthBackend()).signOut();
+    Session.set(null);
     await CacheService.clearLastUser();
-    announce('SIGNED_OUT', null);
   },
 
   /** The name on this person's profile, or null if there isn't one. */
   async getDisplayName(userId: string): Promise<string | null> {
-    const db = await getDatabase();
-    const row = await db.first<{ display_name: string | null }>('SELECT display_name FROM profiles WHERE id = ?', [userId]);
-    return row?.display_name ?? null;
+    const store = await getStore();
+    const profile = await store.get<{ display_name: string | null }>(C.profiles, userId);
+    return profile?.display_name ?? null;
   },
 
   /** Change the name other members see. */
   async updateDisplayName(userId: string, displayName: string): Promise<void> {
-    const db = await getDatabase();
-    if (userId !== Session.get()) throw new UserFacingError("Couldn't save your name. Please try again.");
-    const { changes } = await db.transaction(() =>
-      db.run('UPDATE profiles SET display_name = ? WHERE id = ?', [displayName, userId]),
-    );
-    if (changes === 0) throw new UserFacingError("Couldn't save your name. Please try again.");
+    if (userId !== Session.get()) throw new UserFacingError(NAME_FAILED);
+    const store = await getStore();
+    if (!(await store.get(C.profiles, userId))) throw new UserFacingError(NAME_FAILED);
+    await store.write([updateDoc(C.profiles, userId, { display_name: displayName })]);
   },
 
   /** Permanently delete the signed-in account. Trips only they organize, with other members, must be handed over first. */
   async deleteAccount(): Promise<void> {
-    const db = await getDatabase();
     const uid = Session.require();
-    await db.transaction(async () => {
-      const stuck = await db.first(
-        `SELECT 1 AS ok FROM trip_members me
-          WHERE me.user_id = ? AND me.role = 'organizer'
-            AND EXISTS (SELECT 1 FROM trip_members o WHERE o.trip_id = me.trip_id AND o.user_id <> ?)
-            AND NOT EXISTS (SELECT 1 FROM trip_members o WHERE o.trip_id = me.trip_id AND o.user_id <> ? AND o.role = 'organizer')`,
-        [uid, uid, uid],
+    const backend = await getAuthBackend();
+    const store = await getStore();
+    await backend.assertRecentLogin(); // before anything is deleted
+
+    const trips = await store.query<TripDoc>(C.trips, [{ field: 'member_ids', op: 'array-contains', value: uid }]);
+    const stuck = trips.some(
+      (t) => t.organizer_ids.includes(uid) && t.member_ids.length > 1 && t.organizer_ids.every((o) => o === uid),
+    );
+    if (stuck) {
+      throw new UserFacingError(
+        'You are the only organizer of a trip that has other members. Make someone else an organizer in Trip Settings first.',
       );
-      if (stuck) {
-        throw new UserFacingError(
-          'You are the only organizer of a trip that has other members. Make someone else an organizer in Trip Settings first.',
-        );
+    }
+    for (const trip of trips) {
+      if (trip.member_ids.length === 1) {
+        await deleteTripCascade(store, trip); // trips nobody else is on go with them
+      } else {
+        await store.write([
+          updateDoc(C.trips, trip.id, {
+            member_ids: arrayRemove(uid),
+            organizer_ids: arrayRemove(uid),
+            former_ids: arrayUnion(uid),
+          }),
+        ]);
       }
-      // Trips nobody else is on go with them.
-      await db.run(
-        `DELETE FROM trips WHERE id IN (SELECT trip_id FROM trip_members WHERE user_id = ?)
-            AND NOT EXISTS (SELECT 1 FROM trip_members m WHERE m.trip_id = trips.id AND m.user_id <> ?)`,
-        [uid, uid],
-      );
-      await db.run('DELETE FROM accounts WHERE id = ?', [uid]);
-    });
-    await remember(null);
+    }
+    await store.write([deleteDoc(C.profiles, uid)]);
+    await backend.deleteCurrent();
+    Session.set(null);
     await CacheService.clearLastUser();
-    announce('SIGNED_OUT', null);
   },
 };

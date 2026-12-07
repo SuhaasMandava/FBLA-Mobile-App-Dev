@@ -1,9 +1,15 @@
 /**
  * The rules for a ticket's photo (a boarding pass, a QR code): which files are accepted,
  * how large, and where they are kept. Pure data: no React, no network, no device APIs.
- * The storage bucket enforces the same limits (016_ticket_photos.sql).
+ * Photos are shrunk after picking and saved inside Firestore, whose documents hold at most 1 MiB.
  */
 export const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
+
+/** The longest side of a saved photo, in pixels. Keeps boarding passes and QR codes readable. */
+export const PHOTO_MAX_EDGE = 1200;
+
+/** A shrunk photo must fit in one Firestore document (1 MiB) once written as base64 (a third larger). */
+export const MAX_STORED_PHOTO_BYTES = 700 * 1024;
 
 /** A photo chosen on this phone and checked, ready to upload. */
 export interface PickedPhoto {
@@ -25,7 +31,7 @@ export function decodeBase64(base64: string): Uint8Array<ArrayBuffer> {
 }
 
 /** How many bytes a base64 string holds, without decoding it. */
-function byteLength(base64: string): number {
+export function byteLength(base64: string): number {
   const padding = base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0;
   return Math.floor((base64.length * 3) / 4) - padding;
 }
@@ -64,7 +70,14 @@ export function checkPhoto(asset: {
   return { ok: true, photo: { uri: asset.uri, base64: asset.base64, ...type } };
 }
 
-/** `<trip>/<ticket>/<file>`: the storage rules read the trip and ticket from the name. */
+/** `<trip>/<ticket>/<file>`. The file id (the name without its extension) is the photo's Firestore document id. */
 export function photoPath(tripId: string, ticketId: string, fileId: string, extension: string): string {
   return `${tripId}/${ticketId}/${fileId}.${extension}`;
+}
+
+/** The Firestore document id of the photo at this path. */
+export function photoIdFromPath(path: string): string {
+  const file = path.split('/').pop() ?? '';
+  const dot = file.lastIndexOf('.');
+  return dot > 0 ? file.slice(0, dot) : file;
 }

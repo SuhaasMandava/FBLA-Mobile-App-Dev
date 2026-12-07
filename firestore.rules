@@ -1,0 +1,145 @@
+rules_version = '2';
+
+// TripPal's access rules. Everything is private to the people on a trip.
+//   - A trip document lists its people in `member_ids` and its organizers in `organizer_ids`.
+//   - Every other document names its trip in `trip_id`; only that trip's members can read or add to it.
+//   - Whoever wrote something (or a trip organizer) can change or delete it.
+// Ids starting with `demo-` are the sample crew that "Load Demo Trip" creates; they have no logins.
+// Deploy with: firebase deploy --only firestore:rules
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function tripDoc(tripId) { return get(/databases/$(database)/documents/trips/$(tripId)).data; }
+    function isMember(tripId) { return signedIn() && me() in tripDoc(tripId).member_ids; }
+    function isOrganizer(tripId) { return signedIn() && me() in tripDoc(tripId).organizer_ids; }
+    function actor(id) { return id == me() || id.matches('demo-.*'); }
+    function authorOrOrganizer(tripId, createdBy) {
+      return isMember(tripId) && (createdBy == me() || isOrganizer(tripId));
+    }
+
+    match /profiles/{userId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && (userId == me() || userId.matches('demo-.*'));
+      allow update, delete: if signedIn() && userId == me();
+    }
+
+    // The invite code is the document id. People can look one up by its exact code but never list them.
+    match /invites/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn()
+        && me() in getAfter(/databases/$(database)/documents/trips/$(request.resource.data.trip_id)).data.organizer_ids;
+      allow delete: if isOrganizer(resource.data.trip_id)
+        || !exists(/databases/$(database)/documents/trips/$(resource.data.trip_id));
+    }
+
+    match /trips/{tripId} {
+      allow read: if signedIn() && me() in resource.data.member_ids;
+
+      allow create: if signedIn()
+        && request.resource.data.organizer_ids == [me()]
+        && me() in request.resource.data.member_ids
+        && request.resource.data.stage in ['ideas', 'voting', 'planned'];
+
+      allow update: if signedIn() && (
+        // Organizers change anything, but a trip always keeps an organizer.
+        (me() in resource.data.organizer_ids && request.resource.data.organizer_ids.size() > 0)
+        // Anyone on the trip can leave it (and only leave it).
+        || (me() in resource.data.member_ids
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['member_ids', 'organizer_ids', 'former_ids'])
+            && !(me() in request.resource.data.member_ids)
+            && request.resource.data.member_ids.size() == resource.data.member_ids.size() - 1
+            && request.resource.data.organizer_ids.size() > 0)
+        // Anyone holding the invite code can add themselves (and only themselves).
+        || (!(me() in resource.data.member_ids)
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['member_ids', 'join_code'])
+            && request.resource.data.join_code == resource.data.invite_code
+            && request.resource.data.member_ids == resource.data.member_ids.concat([me()]))
+      );
+
+      allow delete: if signedIn() && me() in resource.data.organizer_ids;
+    }
+
+    match /itinerary_items/{id} {
+      allow read: if isMember(resource.data.trip_id);
+      allow create: if isMember(request.resource.data.trip_id) && actor(request.resource.data.created_by);
+      allow update: if isMember(resource.data.trip_id);
+      allow delete: if authorOrOrganizer(resource.data.trip_id, resource.data.created_by);
+    }
+
+    match /expenses/{id} {
+      allow read: if isMember(resource.data.trip_id);
+      allow create: if isMember(request.resource.data.trip_id)
+        && (request.resource.data.paid_by == me() || isOrganizer(request.resource.data.trip_id));
+      allow update: if isMember(resource.data.trip_id)
+        && (resource.data.paid_by == me() || isOrganizer(resource.data.trip_id))
+        && (request.resource.data.paid_by == me() || isOrganizer(resource.data.trip_id));
+      allow delete: if isMember(resource.data.trip_id)
+        && (resource.data.paid_by == me() || isOrganizer(resource.data.trip_id));
+    }
+
+    match /settlements/{id} {
+      allow read: if isMember(resource.data.trip_id);
+      allow create: if isMember(request.resource.data.trip_id)
+        && (request.resource.data.to_user == me() || isOrganizer(request.resource.data.trip_id));
+      allow delete: if isMember(resource.data.trip_id)
+        && (resource.data.from_user == me() || resource.data.to_user == me() || isOrganizer(resource.data.trip_id));
+    }
+
+    match /checklist_items/{id} {
+      allow read: if isMember(resource.data.trip_id);
+      allow create: if isMember(request.resource.data.trip_id) && actor(request.resource.data.created_by);
+      allow update: if isMember(resource.data.trip_id);
+      allow delete: if authorOrOrganizer(resource.data.trip_id, resource.data.created_by);
+    }
+
+    match /trip_announcements/{id} {
+      allow read: if isMember(resource.data.trip_id);
+      allow create: if isOrganizer(request.resource.data.trip_id);
+      allow delete: if isOrganizer(resource.data.trip_id);
+    }
+
+    match /activity_comments/{id} {
+      allow read: if isMember(resource.data.trip_id);
+      allow create: if isMember(request.resource.data.trip_id) && actor(request.resource.data.created_by);
+      allow delete: if authorOrOrganizer(resource.data.trip_id, resource.data.created_by);
+    }
+
+    match /trip_messages/{id} {
+      allow read: if isMember(resource.data.trip_id);
+      allow create: if isMember(request.resource.data.trip_id) && actor(request.resource.data.created_by);
+      allow delete: if authorOrOrganizer(resource.data.trip_id, resource.data.created_by);
+    }
+
+    match /tickets/{id} {
+      allow read: if isMember(resource.data.trip_id);
+      allow create: if isMember(request.resource.data.trip_id) && actor(request.resource.data.created_by);
+      allow update, delete: if authorOrOrganizer(resource.data.trip_id, resource.data.created_by);
+    }
+
+    // A shrunk ticket photo, base64 in `data` (Firestore allows 1 MiB per document; the app keeps it under ~950 KB).
+    match /ticket_photos/{id} {
+      allow read: if isMember(resource.data.trip_id);
+      allow create: if isMember(request.resource.data.trip_id)
+        && request.resource.data.created_by == me()
+        && request.resource.data.data is string
+        && request.resource.data.data.size() < 1000000
+        && request.resource.data.mime_type.matches('image/.*');
+      allow delete: if authorOrOrganizer(resource.data.trip_id, resource.data.created_by);
+    }
+
+    match /trip_ideas/{id} {
+      allow read: if isMember(resource.data.trip_id);
+      allow create: if isMember(request.resource.data.trip_id) && actor(request.resource.data.created_by);
+      allow delete: if authorOrOrganizer(resource.data.trip_id, resource.data.created_by);
+    }
+
+    // One vote per person per trip: the document id is `<tripId>_<voterId>`.
+    match /idea_votes/{id} {
+      allow read: if isMember(resource.data.trip_id);
+      allow create, update: if isMember(request.resource.data.trip_id) && actor(request.resource.data.voter_id);
+      allow delete: if isMember(resource.data.trip_id) && (resource.data.voter_id == me() || isOrganizer(resource.data.trip_id));
+    }
+  }
+}

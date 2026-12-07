@@ -6,7 +6,7 @@ Drop PNG files here with these exact names and the root `README.md` picks them u
 | --- | --- | --- |
 | `home.png` | Trip Hub top: ticket hero, Next stop, Budget and Checklist tiles (have it) | Yes |
 | `home-details.png` | Home middle: announcement, Coming Up, start of Invite Friends (have it) | Yes |
-| `home-invite.png` | Home bottom: invite code DEMO26, Share/WhatsApp/Text, Post on X, Crew (have it) | Yes |
+| `home-invite.png` | Home bottom: invite code DEMO26, Share/WhatsApp/Text, Post on X, Crew (have it; retake: X sharing removed Dec 6) | Yes |
 | `itinerary.png` | Itinerary top: Day 1 (Today) to Day 3 (have it) | Yes |
 | `itinerary-later.png` | Itinerary scrolled: Days 2 to 4 (have it) | Yes |
 | `budget.png` | Budget top: spent meter, Settle Up, Wrap Up (have it) | Yes |

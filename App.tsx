@@ -5,7 +5,7 @@ import {
 } from '@expo-google-fonts/bricolage-grotesque';
 import { useFonts } from 'expo-font';
 import { StatusBar } from 'expo-status-bar';
-import { ReactNode, useEffect, useState } from 'react';
+import { ReactNode, useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { LoadingScreen } from './components/LoadingScreen';
 import { EmptyState } from './components/EmptyState';
@@ -20,32 +20,21 @@ import { ThemeProvider } from './context/ThemeContext';
 import { useTheme } from './hooks/useTheme';
 import RootNavigator from './screens/RootNavigator';
 import { NotificationService } from './services/NotificationService';
-import { getDatabase } from './services/db/Database';
+import { firebaseConfigError } from './services/firebase/firebase';
 
 function ThemedStatusBar() {
   const { scheme } = useTheme();
   return <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />;
 }
 
-/** Opens the phone's database (creating or updating it on first launch) before anything reads from it. */
-function DatabaseGate({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<'loading' | 'ready' | 'failed'>('loading');
-  useEffect(() => {
-    getDatabase().then(
-      () => setState('ready'),
-      (e) => {
-        console.error('Opening the database failed', e);
-        setState('failed');
-      },
-    );
-  }, []);
-  if (state === 'ready') return <>{children}</>;
-  if (state === 'loading') return <LoadingScreen />;
+/** Stops with a plain message if the Firebase settings (`.env`) are missing, instead of failing on the first save. */
+function FirebaseGate({ children }: { children: ReactNode }) {
+  if (!firebaseConfigError) return <>{children}</>;
   return (
     <EmptyState
       tone="error"
-      title="TripPal can't open its saved data"
-      body="Close the app and open it again. If this keeps happening, free up some storage on the phone."
+      title="TripPal isn't set up yet"
+      body="The app needs its Firebase settings. Copy .env.example to .env, fill in your Firebase project, and restart."
     />
   );
 }
@@ -70,7 +59,7 @@ export default function App() {
       <ThemeProvider>
         <ErrorBoundary>
           <FontGate>
-            <DatabaseGate>
+            <FirebaseGate>
               <NetworkProvider>
                 <InviteLinkProvider>
                   <NotificationSettingsProvider>
@@ -84,7 +73,7 @@ export default function App() {
                   </NotificationSettingsProvider>
                 </InviteLinkProvider>
               </NetworkProvider>
-            </DatabaseGate>
+            </FirebaseGate>
           </FontGate>
         </ErrorBoundary>
         <ThemedStatusBar />

@@ -7,21 +7,21 @@ MVVM. Full diagram: `docs/technical-reference.md` → Architecture (MVVM). React
 | View | `screens/`, `components/`, `theme/theme.ts` | Draw and forward taps only. Use design tokens and shared components. |
 | ViewModel | `context/`, `hooks/` | Providers hold state per feature (Trip, Itinerary, Expense, Checklist, Communication). Form hooks (`useExpenseForm`, `useCreateTripForm`...) wrap react-hook-form plus a zod model. |
 | Model | `models/` | Plain TypeScript: zod forms (`*Form.ts`, `validation.ts`), calculators (`BudgetCalculator.ts`). No React, no network. Tests in `models/__tests__/`. |
-| Services | `services/` | The only code that talks to the SQLite database (`services/db/`) or the device (`TripService`, `ExpenseService`, `SettlementService`, `NotificationService`, `RealtimeService`, `ShareService`, `CacheService`...). |
+| Services | `services/` | The only code that talks to Firebase (`services/firebase/`) or the device (`TripService`, `ExpenseService`, `SettlementService`, `NotificationService`, `RealtimeService`, `ShareService`, `CacheService`...). |
 | Utils | `utils/` | Pure helpers: `money.ts`, `dates.ts`, `inviteCode.ts`, `inviteLink.ts`, `shareTargets.ts`, `tripProgress.ts`. Tests in `utils/__tests__/`. |
-| Database | `services/db/` | `Database.ts` (Db interface, `getDatabase`), `openExpoDatabase.ts` (expo-sqlite), `schema.ts` (versioned migrations via `user_version`), `support.ts` (Session = signed-in user, membership checks). `supabase/` is legacy and unused. |
+| Backend | `services/firebase/` | `firebase.ts` (config from `.env`, `firebaseConfigError`), `Store.ts` (Store interface, `getStore`/`setStore`), `firestoreStore.ts`, `authPort.ts` + `authBackend.ts` (Firebase Auth), `support.ts` (Session, `TripDoc`, collection names `C`, membership checks, `deleteTripCascade`), `testing/` (memory store and auth for jest). Rules: `firestore.rules`. `supabase/` is legacy and unused. |
 
 ## Entry and provider order
-`index.ts` → `App.tsx` → `screens/RootNavigator.tsx`. In `App.tsx`, outer to inner: Theme, ErrorBoundary, Network, InviteLink, NotificationSettings, Intro, Auth, then `components/SessionProviders.tsx` (the per-trip providers). If the Supabase env vars are missing, `App.tsx` shows a "TripPal isn't set up yet" screen instead (`backendConfigError` in `services/supabase.ts`).
+`index.ts` → `App.tsx` → `screens/RootNavigator.tsx`. In `App.tsx`, outer to inner: Theme, ErrorBoundary, Network, InviteLink, NotificationSettings, Intro, Auth, then `components/SessionProviders.tsx` (the per-trip providers). If the Firebase env vars are missing, `FirebaseGate` in `App.tsx` shows "TripPal isn't set up yet" (`firebaseConfigError`).
 
 ## Data flow
-Screen → hook or context → model (validate/calculate) → service → Supabase. Live updates come back through `services/RealtimeService.ts`, wired by `hooks/useLiveSync.ts` in the Trip, Itinerary, Expense, Checklist, Communication and Chat contexts. Reads are cached per user in AsyncStorage by `services/CacheService.ts` (key prefix `cache:v1`).
+Screen → hook or context → model (validate/calculate) → service → Firestore. Live updates come back through `services/RealtimeService.ts` (Firestore `onSnapshot`; first snapshot skipped), wired by `hooks/useLiveSync.ts` in the Trip, Itinerary, Expense, Checklist, Communication and Chat contexts. Reads are cached per user in AsyncStorage by `services/CacheService.ts` (key prefix `cache:v1`).
 
 ## Errors
 Messages safe to show users use `UserFacingError` / `TripServiceError` (`services/errors.ts`, codes such as `not_permitted`, `last_organizer`).
 
 ## Tickets (Nov 28)
-`screens/TicketsScreen.tsx` (tab), `TicketScreen.tsx`, `TicketFormScreen.tsx`; `context/TicketContext.tsx`, `services/TicketService.ts`, `models/TicketModel.ts`, `TicketForm.ts`, `SampleTickets.ts` (made-up tickets shown while a trip has none). Photos: `models/TicketPhoto.ts`, `services/PhotoPickerService.ts`, `TicketPhotoService.ts` (storage bucket), `TicketPhotoFiles.ts` (offline copies), `components/TicketPhotoField.tsx`, `TicketPhotoCard.tsx`.
+`screens/TicketsScreen.tsx` (tab), `TicketScreen.tsx`, `TicketFormScreen.tsx`; `context/TicketContext.tsx`, `services/TicketService.ts`, `models/TicketModel.ts`, `TicketForm.ts`, `SampleTickets.ts` (made-up tickets shown while a trip has none). Photos: `models/TicketPhoto.ts`, `services/PhotoPickerService.ts`, `TicketPhotoService.ts` (Firestore `ticket_photos`), `TicketPhotoFiles.ts` (phone copies); `PhotoPickerService.ts` shrinks with `expo-image-manipulator`, `components/TicketPhotoField.tsx`, `TicketPhotoCard.tsx`.
 
 ## Where features live
 Feature → file table: `docs/planning/requirements-map.md`.
