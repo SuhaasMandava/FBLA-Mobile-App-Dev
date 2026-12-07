@@ -1,6 +1,6 @@
 import { useNavigation } from '@react-navigation/native';
 import { useLayoutEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { AppText } from '../components/AppText';
 import { Avatar } from '../components/Avatar';
 import { Badge } from '../components/Badge';
@@ -196,7 +196,7 @@ function AnnouncementsSection({ trip, onOpen }: { trip: Trip; onOpen: () => void
 }
 
 export default function HomeScreen() {
-  const { colors, spacing } = useTheme();
+  const { spacing } = useTheme();
   const { userId } = useAuth();
   const navigation = useNavigation<TabScreenNavigation>();
   const { activeTrip, trips, loading, error, refresh } = useTrip();
@@ -388,17 +388,6 @@ export default function HomeScreen() {
       ) : null}
 
       {alone ? null : <Reveal index={4}>{invite}</Reveal>}
-
-      <ListSection header="Share the Trip" footer="Posts never include your invite code, so only people you invite can join.">
-        <ListRow
-          leading={<Icon name="logo-x" size={22} color="accent" />}
-          title="Post on X"
-          subtitle="Tell your followers where you're headed."
-          trailing={sharing === 'x' ? <ActivityIndicator color={colors.accent} accessibilityLabel="Opening X" /> : 'chevron'}
-          accessibilityHint="Opens X with a post about the trip ready to edit"
-          onPress={sharing ? undefined : () => runShare('x', () => ShareService.postToX(activeTrip))}
-        />
-      </ListSection>
 
       <ListSection header={`Crew · ${activeTrip.members.length}`}>
         {activeTrip.members.map((member) => (

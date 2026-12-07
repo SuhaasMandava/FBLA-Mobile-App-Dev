@@ -13,7 +13,7 @@ Midnight navy and sunset orange stay (palette from `icon-options/palettes.png`, 
 1. `TripTicket`: destination, dates, Route progress, countdown ("46 days to go", "Day 3 of 5", "Done"), crew avatars.
 2. Invite Friends (first only while you are the sole member): six code tiles, Share, WhatsApp, Text.
 3. `GlanceTile`s: Next stop (wide), Budget (meter, turns rose with words when over), Checklist (meter). Each opens its tab.
-4. Announcements, Coming Up (the stops after the next one), Invite (when not alone), Share the Trip (X), Crew, Trip Settings.
+4. Announcements, Coming Up (the stops after the next one), Invite (when not alone), Crew, Trip Settings.
 
 ## States
 - Loading: `SkeletonList` ("Loading your trips"). Empty: `EmptyState` with Create Trip / Join with Code. Error: `EmptyState` tone error plus Try Again; inline `InlineBanner` for refresh errors and share errors. Offline: `OfflineBanner`.
@@ -23,4 +23,4 @@ Midnight navy and sunset orange stay (palette from `icon-options/palettes.png`, 
 `Reveal` slides each section up and fades it in, staggered 70 ms (`motion.stagger`), and the ticket's Route fills in left to right. Press feedback on tiles: opacity and a 2% shrink. All of it stops when Reduce Motion is on (`hooks/useReducedMotion.ts`).
 
 ## Behavior kept
-Share flows (`ShareService`: share sheet, WhatsApp, Messages, X; no invite code in X posts), join codes, live sync and pull-to-refresh are unchanged; only their look changed.
+Share flows (`ShareService`: share sheet, WhatsApp, Messages), join codes, live sync and pull-to-refresh are unchanged; only their look changed.

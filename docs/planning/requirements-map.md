@@ -36,12 +36,12 @@ How each part of the 2026–2027 FBLA Mobile Application Development topic, **"T
 | Planning process | Agile iterations, user stories, MVP first, acceptance criteria (definition of done), Gantt timeline, lo-fi wireframes, personas and journey, this matrix | [timeline.md](timeline.md), [wireframes.md](wireframes.md), this file | 4, 5 |
 | Classes, modules, components | Typed models, one service per area, shared component library on design tokens | `models/`, `services/`, `components/` | 7 |
 | Mobile architectural pattern | MVVM: screens (View), contexts and hooks (ViewModel), models, services | README → Architecture | 6 |
-| Innovation and creativity | Group voting on the destination, fewest-payments settle-up, paste-a-list quick add, code-free share posts | Demo | 9, 11 |
+| Innovation and creativity | Group voting on the destination, fewest-payments settle-up, paste-a-list quick add | Demo | 9, 11 |
 | UX: journey, rationale, accessibility | Personas, journey, design rationale; screen-reader labels, 44 pt targets, text scaling, contrast checked | [user-journey-and-accessibility.md](../user-journey-and-accessibility.md), `npm run check:contrast` | 5, 15, 16 |
 | Intuitive, clear instructions | Four-step intro, empty states that say what to do next, hints under fields | Intro, empty Checklist | 8, 13 |
 | Icons and graphics | Team's TripPal logo, Ionicons throughout, one palette | `assets/`, `components/Icon.tsx` | 1, 8–12 |
 | Input validation | Syntactic and semantic rules in zod models, checked again in services | `models/*Form.ts` and tests | 13 |
 | All parts of the prompt | Table above, the intro, and the README | README → How it answers the FBLA topic | 2, 8–12 |
-| Social media | WhatsApp and X open directly with the post filled in; posts never include the invite code | `ShareService`, `shareTargets.test.ts` | 8, 12 |
+| Social media | WhatsApp and Messages open directly with the invite filled in, plus the system share sheet | `ShareService`, `shareTargets.test.ts` | 8, 12 |
 | Data handling and storage | Members-only trips, role checks, integer cents, double validation, per-user cache cleared on sign-out | `services/`, `firestore.rules` (in progress) | 6, 14 |
 | Documentation and copyright | README, credits and licenses, trademark note, sources | README → Credits | 18 |

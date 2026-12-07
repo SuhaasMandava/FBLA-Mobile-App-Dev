@@ -27,16 +27,6 @@ describe('TripModel.inviteMessage', () => {
   });
 });
 
-describe('TripModel.socialPost', () => {
-  it('names the trip but never the invite code', () => {
-    const post = TripModel.socialPost(trip);
-    expect(post).toContain('Beach week');
-    expect(post).toContain('Maui');
-    expect(post).not.toContain('K7M9PQ');
-    expect(post).not.toContain('trippal://');
-  });
-});
-
 describe('TripModel roles', () => {
   it('knows who organizes', () => {
     expect(TripModel.isOrganizer(trip, 'sam')).toBe(true);

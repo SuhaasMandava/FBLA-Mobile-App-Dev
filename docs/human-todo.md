@@ -28,7 +28,7 @@ Since Dec 2 the app is **single-phone**: all data is SQLite on the device and no
 - [ ] Announcements (organizer only), activity comments, Trip Chat (tag an activity, long-press to delete)
 - [ ] Tickets: add with a chosen photo and with the camera; open full screen; ticket 8+ days outside the trip refused; delete removes the photo; airplane mode changes nothing
 - [ ] Reminders: Settings, turn on Activity reminders, allow notifications, add an activity 31 to 35 minutes ahead, lock the phone and wait
-- [ ] Share to WhatsApp, Text, X; "app not installed" fails gracefully
+- [ ] Share to WhatsApp and Text; "app not installed" fails gracefully
 - [ ] Not in Expo Go (needs an installed build): `trippal://join/CODE` links
 
 ## 4. Look on a real phone (see [[trip-hub]], [[screen-changelog]])

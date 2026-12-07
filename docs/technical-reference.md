@@ -23,7 +23,7 @@ TripPal is our entry for the **FBLA Mobile Application Development** event, 2026
 | **Organization** | Shared checklist in Packing / To-Do / Bookings, with assignees, "done by", progress, and quick add for whole lists. A Tickets tab keeps flights, passes and confirmation codes together. |
 | **Trip management** | Trip Settings: edit details, make organizers, remove members, leave, delete. Switch between trips. |
 | **Planning through completion** | Trip progress on Home ("Day 2 of 4"), and settle-up to close out the money afterwards: mark each payment as paid until balances reach zero, then open the end-of-trip Trip Summary (spending vs. budget, who paid what, plan and checklist). |
-| **Social media** (rating sheet) | Invites go straight to WhatsApp or Messages, and **Post on X** starts a public post; each opens the app directly, with a web fallback. |
+| **Social media** (rating sheet) | Invites go straight to WhatsApp or Messages, opening the app directly (WhatsApp has a web fallback); the share sheet covers any other app. |
 
 The full map from prompt and rating sheet to screens and code is in [docs/planning/requirements-map.md](planning/requirements-map.md).
 
@@ -230,8 +230,8 @@ One conversation per trip, opened from the **Trip chat** tile on Home, which cou
 ## Sharing and invite links
 
 - **Invite by link.** Every invite carries a link, `trippal://join/CODE`, along with the code itself. Opening the link opens TripPal's **Join Trip** sheet with the code filled in; the person still taps **Join Trip** to join. If nobody is signed in yet, the sign-in screen says there's an invite waiting and the Join sheet opens right after signing in or creating an account. A link for a trip you're already on offers **Open Trip** instead. Malformed links are ignored (`utils/inviteLink.ts`).
-- **Straight to the app.** Home's Invite Friends card has **Share Invite Code** (the system share sheet) plus **WhatsApp** and **Text** buttons that open those apps with the invite ready to send. **Post on X** under *Share the Trip* starts a public post about the trip; it never includes the invite code, so strangers can't join from it.
-- **When the app isn't there.** TripPal tries the app first and then a web link that opens the app or its website (`wa.me`, `twitter.com/intent/tweet`), so a missing WhatsApp or X never dead-ends. A device that can't send texts (an iPad, a simulator) gets a message pointing to the share sheet instead. No URL schemes need declaring, because the app never asks `canOpenURL`.
+- **Straight to the app.** Home's Invite Friends card has **Share Invite Code** (the system share sheet) plus **WhatsApp** and **Text** buttons that open those apps with the invite ready to send.
+- **When the app isn't there.** TripPal tries the app first and then a web link that opens the app or its website (`wa.me`), so a missing WhatsApp never dead-ends. A device that can't send texts (an iPad, a simulator) gets a message pointing to the share sheet instead. No URL schemes need declaring, because the app never asks `canOpenURL`.
 - **Trying a link while developing.** `trippal://` links need a development or preview build (the scheme is set in `app.json`). In Expo Go, use the Expo form of the link instead, replacing the address with the one `npx expo start` prints:
 
   ```bash
@@ -347,7 +347,7 @@ Licenses are as declared by each package (`npm ls` and each package's `package.j
 
 - **App icon, splash and in-app mark.** The TripPal logo (`assets/TripPalNewLogoLight.png` and `TripPalNewLogoDark.png`); every icon size was generated from it.
 - **Interface icons.** [Ionicons](https://ionic.io/ionicons) by Ionic, MIT license, through `@expo/vector-icons`.
-- **WhatsApp and X logos.** The Ionicons `logo-whatsapp` and `logo-x` glyphs label the share buttons only. WhatsApp is a trademark of WhatsApp LLC and X is a trademark of X Corp.; TripPal isn't affiliated with or endorsed by either.
+- **WhatsApp logo.** The Ionicons `logo-whatsapp` glyph labels the share button only. WhatsApp is a trademark of WhatsApp LLC; TripPal isn't affiliated with or endorsed by it.
 - **Fonts.** Bricolage Grotesque (SIL Open Font License 1.1) for titles and numerals, via `@expo-google-fonts/bricolage-grotesque`; body text uses the phone's system font.
 - **Database.** SQLite on the phone, through [expo-sqlite](https://docs.expo.dev/versions/latest/sdk/sqlite/); tests run in Node's built-in SQLite.
 

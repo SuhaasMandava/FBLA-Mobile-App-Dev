@@ -12,7 +12,7 @@ created: 2026-10-25
 3. **1:15 Live walkthrough (2 min).** Ticket → Invite code tiles → share to WhatsApp → glance tiles → open Budget from the tile. Show the same trip from a second account on the same phone.
 4. **3:15 Accessibility (1 min 30 s).** Contrast script, 44 pt targets, large text restack, screen-reader sentence on the ticket, Reduce Motion, color never the only signal.
 5. **4:45 Code quality (1 min).** Tokens and shared components (`TripTicket`, `GlanceTile`, `Reveal`), MVVM, 323 tests, validation in app and database.
-6. **5:45 Social sharing (45 s).** Share sheet, WhatsApp, Messages, X; X posts never carry the invite code.
+6. **5:45 Social sharing (45 s).** Share sheet, WhatsApp and Messages, each with the invite ready to send.
 7. **6:30 Close (30 s).** What we'd test next with real users ([[usability-test-plan]]).
 
 ## Likely Q&A mapped to the rating sheet
@@ -24,5 +24,5 @@ created: 2026-10-25
 | User experience | Who is it for and how did you design for them? | Non-technical groups; plain words; invite first when alone; empty/loading/error states. |
 | User experience | Accessibility? | See checklist in [[user-journey-and-accessibility]]; honest gap: no real screen-reader test yet. |
 | Application functionality | Does it cover the prompt? | Itinerary, budget and settle-up, checklist, announcements, invites, sharing; see `planning/requirements-map.md`. |
-| Social media | Which app, and does it work directly? | WhatsApp and X open with a prepared message; Messages and the share sheet too. |
+| Social media | Which app, and does it work directly? | WhatsApp and Messages open with the invite ready; the share sheet covers any other app. |
 | Any | What would you change? | Per-screen restyle of the other tabs, real-user tests. |

@@ -19,5 +19,5 @@ Short, honest answers. Details live in the linked notes. Related: [[demo-script]
 - **Can I delete my account?** Yes, in Settings. The only organizer of a shared trip hands it over first.
 - **What if someone leaves owing money?** Their share stays under their name and can be marked paid.
 - **Push notifications?** Alerts and reminders are local today; real push needs a server ([[known-limits]]).
-- **Social media?** WhatsApp, X, Messages and the share sheet open with the message filled in; posts never include the invite code.
+- **Social media?** WhatsApp and Messages open directly with the invite filled in, and the share sheet covers any other app. We dropped X: a public post doesn't help a private group trip.
 - **What would you do next?** Sync between phones through a server, push notifications, an encrypted database.

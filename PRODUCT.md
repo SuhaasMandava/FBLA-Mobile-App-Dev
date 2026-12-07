@@ -27,7 +27,7 @@ Planning, communication and money in one place, kept live across everyone's phon
 
 ## Capabilities and Constraints
 
-- Features: trips with invite codes and roles (organizer/member), itinerary with reorder and reminders, budget with split evenly or by shares, settle-up and Mark as paid, Trip Summary, checklist with quick add, announcements, activity comments, WhatsApp/X/Messages sharing, live sync, organizer tools, first-run intro, per-user offline cache.
+- Features: trips with invite codes and roles (organizer/member), itinerary with reorder and reminders, budget with split evenly or by shares, settle-up and Mark as paid, Trip Summary, checklist with quick add, announcements, activity comments, WhatsApp/Messages sharing, live sync, organizer tools, first-run intro, per-user offline cache.
 - Money is integer cents. Validation happens twice (zod in the app, constraints and triggers in Postgres).
 - Terms used in the product: trip, organizer, member, crew, itinerary, settle up, Mark as paid.
 - FBLA rules: original work with credits for third-party content; no QR codes or links for judges to open; at most three devices (two phones and a laptop) at the event.

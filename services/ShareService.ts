@@ -34,18 +34,11 @@ export const ShareService = {
   },
 
   /** Send the trip's invite straight to WhatsApp or a text message. */
-  async sendInvite(trip: Trip, target: Exclude<ShareTarget, 'x'>): Promise<void> {
+  async sendInvite(trip: Trip, target: ShareTarget): Promise<void> {
     const message = TripModel.inviteMessage(trip);
     if (!message) throw new UserFacingError("This trip doesn't have an invite code to share.");
     if (!(await openFirstAvailable(shareTargetUrls(target, message, Platform.OS)))) {
       throw new UserFacingError(shareTargetUnavailableMessage(target));
-    }
-  },
-
-  /** Start a public post about the trip on X. It never includes the invite code. */
-  async postToX(trip: Trip): Promise<void> {
-    if (!(await openFirstAvailable(shareTargetUrls('x', TripModel.socialPost(trip), Platform.OS)))) {
-      throw new UserFacingError(shareTargetUnavailableMessage('x'));
     }
   },
 };

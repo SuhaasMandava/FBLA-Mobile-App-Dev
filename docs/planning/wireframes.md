@@ -63,8 +63,6 @@ Forms open as full-height sheets with Cancel (iOS) or back (Android) and ask bef
 │ │ [WhatsApp]   [Text]           ││
 │ Budget                           │
 │ │ 💳 Spent of budget  $839/$1500›│
-│ Share the Trip                   │
-│ │ X  Post on X                  ›│
 │ Crew · 3                         │
 │ Trip Settings                   ›│
 ├──────────────────────────────────┤

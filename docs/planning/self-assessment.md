@@ -9,13 +9,13 @@ Our own scoring of TripPal against the 2026–2027 Mobile Application Developmen
 | Planning process | 10 | 10 | Agile iterations, user stories, MVP first, acceptance criteria, Gantt timeline, lo-fi wireframes, personas and journey, traceability matrix ([[requirements-map]]); deck slides 4–5 show them with industry terms. |
 | Classes, modules, components | 5 | 5 | Eight folders, one job each; typed models, one service per area, shared components on tokens (slide 7). |
 | Mobile architectural pattern | 5 | 5 | MVVM with a diagram and a step-by-step data flow (slide 6). |
-| Innovation and creativity | 5 | 5 | Group voting on the destination, fewest-payments settle-up, code-free share posts. Show voting live. |
+| Innovation and creativity | 5 | 5 | Group voting on the destination, fewest-payments settle-up, paste-a-list quick add. Show voting live. |
 | UX: journey, rationale, accessibility | 5 | 4 | Personas, journey, rationale, accessibility built in (slides 15–16). Missing: results from real usability sessions ([[usability-test-plan]]) and a screen-reader pass on a phone. |
 | Intuitive, clear instructions | 5 | 5 | Four-step intro whose last step maps every prompt part to its tab, replayable from Settings; empty states and field hints. |
 | Icons and graphics | 5 | 5 | Team logo, Ionicons, one orange-and-navy palette in the app and the deck. |
 | Input validation (syntactic and semantic) | 5 | 5 | Both kinds in tested zod models, checked again in services (slide 13). Retake the two mockup screens live once Firebase works. |
 | Addresses all parts of the prompt | 10 | 9 | Every prompt part has a feature, explained in the intro, README and slides 2, 8–12. Full marks once two phones share one trip on Firebase. |
-| Social media | 5 | 4 | WhatsApp and X open directly with the post filled in. Not yet tried on a real phone. |
+| Social media | 5 | 4 | WhatsApp and Messages open directly with the invite filled in (X sharing removed Dec 6). Not yet tried on a real phone. |
 | Data handling and storage | 5 | 4 | Members-only trips, role checks, integer cents, double validation, cache cleared on sign-out (slide 14). Firebase migration in progress; 5 once `firestore.rules` are deployed and tested. |
 | Documentation and copyright | 5 | 5 | README, credits and licenses, trademark note, sources (slide 18). Update README storage lines when Firebase lands. |
 | **Total** | **70** | **66** | |
@@ -24,6 +24,6 @@ Our own scoring of TripPal against the 2026–2027 Mobile Application Developmen
 
 1. **Firebase:** finish the migration, deploy the rules, test two accounts on two phones.
 2. **Usability sessions:** three people, five tasks each ([[usability-test-plan]]); write the results and one change made.
-3. **Real-phone checks:** WhatsApp and X sharing, reminders, VoiceOver or TalkBack.
+3. **Real-phone checks:** WhatsApp and Messages sharing, reminders, VoiceOver or TalkBack.
 4. **Validation shots:** retake the expense and activity error screens from the live app.
 5. **Delivery (40 points, not scored yet):** timed rehearsals out loud; log each in [[rehearsal-log]]. Script runs about 6:26.

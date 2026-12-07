@@ -16,13 +16,6 @@ describe('shareTargetUrls', () => {
     expect(shareTargetUrls('sms', text, 'android')).toEqual([`sms:?body=${encoded}`]);
   });
 
-  it('tries the X app, then the web post page', () => {
-    expect(shareTargetUrls('x', text, 'android')).toEqual([
-      `twitter://post?message=${encoded}`,
-      `https://twitter.com/intent/tweet?text=${encoded}`,
-    ]);
-  });
-
   it('encodes characters that would otherwise break the URL', () => {
     const [url] = shareTargetUrls('whatsapp', 'a&b=c #d', 'ios');
     expect(url).toBe('whatsapp://send?text=a%26b%3Dc%20%23d');

@@ -11,7 +11,7 @@ Demo data: Smoky Mountains Weekend, Gatlinburg TN, Oct 26 to 29 2026, 2 people (
 ## Home (Trip Hub)
 ![[screenshots/home.png|230]] ![[screenshots/home-details.png|230]] ![[screenshots/home-invite.png|230]]
 - Top: navy boarding-pass ticket (destination, dates, Route dots, "Day 1 of 4", crew avatars), then Next stop, Budget and Checklist tiles with meters.
-- Middle: latest announcement, Coming Up list. Bottom: invite code tiles + Share / WhatsApp / Text, Post on X, Crew, Trip Settings.
+- Middle: latest announcement, Coming Up list. Bottom: invite code tiles + Share / WhatsApp / Text, Crew, Trip Settings.
 
 ## Itinerary
 ![[screenshots/itinerary.png|230]] ![[screenshots/itinerary-later.png|230]]

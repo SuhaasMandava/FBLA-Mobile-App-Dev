@@ -127,14 +127,6 @@ export const TripModel = {
     );
   },
 
-  /**
-   * A public post about the trip, for social media. Deliberately leaves out the invite
-   * code: anyone who saw it could join the trip.
-   */
-  socialPost(trip: Trip): string {
-    return `Planning ${trip.name} in ${trip.destination} with my crew on TripPal. #TogetherWeGo`;
-  },
-
   isOrganizer(trip: Trip, userId: string | null): boolean {
     return userId !== null && trip.members.some((m) => m.userId === userId && m.role === 'organizer');
   },

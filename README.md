@@ -98,7 +98,7 @@ The 2026–2027 topic asks for an app that helps a group organize and manage a s
 | Organization | Shared checklist with assignees and progress; tickets and confirmation codes in one place |
 | Trip management | Trip Settings for organizers; switch between trips |
 | Planning through completion | Trip progress ("Day 2 of 4"), settle-up, then the Trip Summary |
-| Social media | Share invites to WhatsApp and Messages; post about the trip on X |
+| Social media | Share invites straight to WhatsApp and Messages, or any app through the share sheet |
 
 The detailed map from the rating sheet to screens and code is in [docs/planning/requirements-map.md](docs/planning/requirements-map.md).
 
@@ -151,6 +151,6 @@ Reminders work in Expo Go. `trippal://` invite links need an installed build ins
 
 ## Credits
 
-TripPal's code and artwork (including the app icon) are by the TripPal team. It builds on open-source software: Expo, React Native, React Navigation, SQLite, react-hook-form, Zod and Ionicons (all MIT), and the Bricolage Grotesque typeface (SIL Open Font License). WhatsApp and X names and logos are trademarks of their owners; TripPal is not affiliated with either. No stock photos are used. The full list with versions and licenses is in the [technical reference](docs/technical-reference.md#credits-and-licenses).
+TripPal's code and artwork (including the app icon) are by the TripPal team. It builds on open-source software: Expo, React Native, React Navigation, SQLite, react-hook-form, Zod and Ionicons (all MIT), and the Bricolage Grotesque typeface (SIL Open Font License). The WhatsApp name and logo are trademarks of WhatsApp LLC; TripPal is not affiliated with it. No stock photos are used. The full list with versions and licenses is in the [technical reference](docs/technical-reference.md#credits-and-licenses).
 
 Event guidelines: [FBLA Mobile Application Development](https://www.fbla.org/competitive-events/mobile-application-development/). See [LICENSE](LICENSE) for the project license.
