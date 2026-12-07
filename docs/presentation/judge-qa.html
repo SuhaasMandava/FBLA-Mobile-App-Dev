@@ -6,14 +6,14 @@
 <style>
   @page { size: Letter; margin: 0.6in 0.65in 0.6in; }
   * { box-sizing: border-box; }
-  body { font-family: "Segoe UI", Arial, sans-serif; color: #111827; font-size: 10.4pt; line-height: 1.42; margin: 0; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #111827; font-size: 10.2pt; line-height: 1.38; margin: 0; }
   header { border-bottom: 3px solid #C2410C; padding-bottom: 10px; margin-bottom: 14px; }
   h1 { font-size: 21pt; margin: 0; color: #152B5C; letter-spacing: -0.3px; }
   .sub { color: #4B5563; margin-top: 3px; font-size: 10pt; }
   .tips { background: #FDEBE4; border-radius: 8px; padding: 9px 13px; margin: 0 0 14px; font-size: 9.8pt; }
   .tips b { color: #9A3412; }
   h2 { font-size: 11.5pt; text-transform: uppercase; letter-spacing: 0.8px; color: #C2410C; margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #E5E7EB; break-after: avoid; }
-  .qa { margin: 0 0 8px; break-inside: avoid; }
+  .qa { margin: 0 0 7px; break-inside: avoid; }
   .q { font-weight: 700; color: #152B5C; }
   .a { margin-top: 1px; }
   footer { margin-top: 16px; font-size: 8.6pt; color: #6B7280; border-top: 1px solid #E5E7EB; padding-top: 6px; }
@@ -29,10 +29,10 @@
 
 <h2>The app</h2>
 <div class="qa"><div class="q">What problem does TripPal solve?</div><div class="a">Group trips get spread across group chats, notes, spreadsheets and payment apps. TripPal keeps the plan, the money and the conversation in one place, so everyone on the trip sees the same thing.</div></div>
-<div class="qa"><div class="q">Who is it for?</div><div class="a">Any group traveling together: friends, families, clubs or teams. One person creates the trip and everyone else joins with a 6-character invite code.</div></div>
+<div class="qa"><div class="q">Who is it for?</div><div class="a">Any group traveling together. We designed for three users on every trip: User 1, the organizer who creates it; User 2, the planner who watches the money; and User 3, the last-minute friend who joins with the 6-character code.</div></div>
 <div class="qa"><div class="q">How does it cover every part of the prompt?</div><div class="a">Each part has its own feature: accounts and invite codes for multiple users, ideas and voting for collaboration, chat and announcements for communication, the itinerary for scheduling, the budget for budgeting, the checklist and tickets for organization, and Trip Settings for trip management. The intro's last step shows this map in the app.</div></div>
-<div class="qa"><div class="q">What makes it innovative?</div><div class="a">The group votes on the destination, settle-up works out the fewest payments to make everyone even, and you can paste a whole packing list at once. Chat messages can also be tagged to a specific activity.</div></div>
-<div class="qa"><div class="q">How does a new user learn the app?</div><div class="a">A four-step intro on first launch, which can be replayed from Settings. Empty screens say what to do next, and form fields have hints under them.</div></div>
+<div class="qa"><div class="q">What makes it innovative?</div><div class="a">The group votes on the destination (in our demo, San Diego won 4 to 3), settle-up works out the fewest payments to make everyone even, and you can paste a whole packing list at once. Chat messages can also be tagged to a specific activity.</div></div>
+<div class="qa"><div class="q">How does a new user learn the app?</div><div class="a">Four steps: create the trip, share the invite code, plan together, settle up. A four-step intro shows this on first launch and can be replayed from Settings. Empty screens say what to do next, and form fields have hints under them.</div></div>
 
 <h2>Technology and architecture</h2>
 <div class="qa"><div class="q">What did you build it with?</div><div class="a">React Native with Expo, in TypeScript, so one codebase runs on iPhone and Android. Firebase stores the data and handles sign-in.</div></div>
@@ -40,7 +40,7 @@
 <div class="qa"><div class="q">What architecture did you use, and why?</div><div class="a">MVVM. Screens only draw and pass taps along; view models hold the state; models hold the rules and math; services are the only code that talks to Firebase or the phone. That keeps the rules testable on their own, and it let us switch databases by changing only the services folder.</div></div>
 <div class="qa"><div class="q">How is the code organized?</div><div class="a">About 200 TypeScript files in eight folders, one job each: screens, components, context, hooks, models, services, utils and theme. Shared components mean no screen builds its own buttons or fields.</div></div>
 <div class="qa"><div class="q">How do changes show up on other phones?</div><div class="a">Each phone listens to its trip in Firestore. When someone adds an expense or ticks a checklist item, everyone else's screen updates within a second or two, with no refresh.</div></div>
-<div class="qa"><div class="q">How did you test it?</div><div class="a">330 automated tests cover the money math, validation and the access rules, run as several different users. We also type-check and lint the code, run a color-contrast script, and tested two accounts side by side on one trip.</div></div>
+<div class="qa"><div class="q">How did you test it?</div><div class="a">330 automated tests cover the money math, validation and the access rules, run as several different users. Every change is type-checked and linted, and we tested two accounts side by side on one trip. Over 110 commits in Git.</div></div>
 
 <h2>Data, security and validation</h2>
 <div class="qa"><div class="q">How do you keep data secure?</div><div class="a">Firebase Authentication handles sign-in, so we never see or store passwords. Security rules on Firebase's servers make sure only a trip's members can read it, whatever the app sends. Data is encrypted in transit and at rest.</div></div>
@@ -59,7 +59,7 @@
 <div class="qa"><div class="q">Do reminders work?</div><div class="a">Yes. The phone reminds you 30 minutes before any activity with a start time. You also get an alert when someone else logs an expense.</div></div>
 
 <h2>Design and accessibility</h2>
-<div class="qa"><div class="q">How did you design the user experience?</div><div class="a">We started from personas and a user journey, sketched wireframes, then followed Apple's and Google's design guidelines so it feels familiar on both phones. One orange-and-navy palette runs through the app.</div></div>
+<div class="qa"><div class="q">How did you design the user experience?</div><div class="a">We started from three personas (User 1, 2 and 3) and a user journey, sketched wireframes, then followed Apple's and Google's design guidelines so it feels familiar on both phones. One orange-and-navy palette runs through the app.</div></div>
 <div class="qa"><div class="q">How is it accessible?</div><div class="a">Text grows with the phone's settings, colors pass contrast checks in light and dark mode, buttons are at least 44 points and labeled for screen readers, color is never the only signal, and animations stop when Reduce Motion is on.</div></div>
 
 <h2>Process and sources</h2>
