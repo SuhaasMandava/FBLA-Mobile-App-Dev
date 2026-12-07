@@ -17,7 +17,7 @@ const trip: Trip = {
 describe('TripModel.inviteMessage', () => {
   it('includes the join link and the code', () => {
     const message = TripModel.inviteMessage(trip);
-    expect(message).toContain('triphub://join/K7M9PQ');
+    expect(message).toContain('trippal://join/K7M9PQ');
     expect(message).toContain('enter K7M9PQ');
     expect(message).toContain('"Beach week"');
   });
@@ -33,7 +33,7 @@ describe('TripModel.socialPost', () => {
     expect(post).toContain('Beach week');
     expect(post).toContain('Maui');
     expect(post).not.toContain('K7M9PQ');
-    expect(post).not.toContain('triphub://');
+    expect(post).not.toContain('trippal://');
   });
 });
 

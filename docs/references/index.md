@@ -32,7 +32,7 @@ Folder `docs/screenshots/`; names and status in its README. All required screens
 - `checklist.png` (dark, 8:05 PM, signed in as Demo Member): "Trip checklist 4/8 done" card with meter; Packing / To-do / Booking chips (Packing selected), "Quick add" field "e.g. Sunscreen", hint "Press return after each item. Paste a list to add one item per line.", disabled "Add to Packing" button; start of Packing · 2 of 4.
 - `checklist-items.png`: Packing · 2 of 4 (Rain jackets Unassigned, Headlamps Assigned to you, Hiking boots Done by Demo Organizer, Sunscreen Done by you); To-Do · 1 of 2 (Pick up snacks for the hike, Download offline maps done); Bookings · 1 of 2 (Dinner table for Saturday, Rafting reservation done). Shows assignee and "Done by" lines.
 - `settings.png` (dark, 8:06 PM, Demo Member): profile card "Demo Member demo.member@example.com"; Account → Your Name; Current Trip → Smoky Mountains Weekend ("Details, members, leave or delete"); Reminders: Activity reminders and New expense alerts switches (both look off/disabled in Expo Go) with the note "Reminders work in the installed app (a development or preview build), not in Expo Go or a web browser."
-- `settings-dark.png`: lower part: Appearance (Device Setting selected, Light, Dark; "Device Setting follows your phone's light or dark mode."), About (How TripHub Works; TripHub Version 1.0.0; "Made for the FBLA Mobile Application Development event."), Sign Out, Delete Account with its warning text.
+- `settings-dark.png`: lower part: Appearance (Device Setting selected, Light, Dark; "Device Setting follows your phone's light or dark mode."), About (How TripPal Works; TripPal Version 1.0.0; "Made for the FBLA Mobile Application Development event."), Sign Out, Delete Account with its warning text.
 - `settings-light.png`: same view in **light mode** with Appearance = Light checked. Light palette: cool grey-white background, white cards, burnt-orange accents, dark red for Sign Out/Delete. This is the light-mode proof for the README.
 - Retaken Oct 26 (8:03-8:04 PM) with the Expo dev-menu gear hidden; the three overlap a little, which is fine. Still dark mode.
 
@@ -44,7 +44,7 @@ Folder for the official files: `docs/references/fbla/` (create it and drop them 
 - **Official guidelines and rating sheet (Aug 2026): summarized in [[fbla-mad-2026-27]]**. Read that note, not the PDF. Keep the PDF itself in `docs/references/fbla/` locally, but don't commit it to a public repo (FBLA copyright).
 
 ## App artwork
-Shipped icon and splash files live in `assets/` (`icon.png`, `splash-icon.png`, `android-icon-*.png`, `favicon.png`, and the source `TripHub Icon.jpg`). `scripts/make-icons.py` exists for icon generation (unverified which of these files it produces).
+Shipped icon and splash files live in `assets/` (`icon.png`, `splash-icon.png`, `android-icon-*.png`, `favicon.png`, `splash-icon-dark.png`, `logo-light.png`, and the source logos `TripPalNewLogoLight/Dark.png`). All generated from the two logos.
 
 ## Links and sources
 - FBLA event page and rating sheet: https://www.fbla.org/competitive-events/mobile-application-development/ (summarized in `docs/planning/requirements-map.md`)
@@ -57,5 +57,5 @@ Shipped icon and splash files live in `assets/` (`icon.png`, `splash-icon.png`, 
 | Bricolage Grotesque (typeface) | https://fonts.google.com/specimen/Bricolage+Grotesque, by Mathieu Triay (github.com/ateliertriay/bricolage) | SIL Open Font License 1.1 (free for commercial use) | Titles and numerals via `theme/theme.ts` `fonts` |
 | `@expo-google-fonts/bricolage-grotesque` 0.4.1 (font packaging) | https://github.com/expo/google-fonts, npm package | MIT (packaging) and OFL-1.1 (font files) | Loaded in `App.tsx` |
 | Ionicons via `@expo/vector-icons` | https://ionic.io/ionicons | MIT | All icons (already in use before the redesign) |
-| App icon, Route, AppMark | Original work by the TripHub team | `LICENSE` | Icon, splash, empty states |
+| App icon, Route, AppMark | Original work by the TripPal team | `LICENSE` | Icon, splash, empty states |
 No photographs or stock images are used.

@@ -21,7 +21,7 @@ export type RootStackParamList = {
   Tabs: NavigatorScreenParams<TabParamList>;
   TripSwitcher: undefined;
   CreateTrip: undefined;
-  /** Join a trip; `code` comes prefilled from a join link (triphub://join/CODE). */
+  /** Join a trip; `code` comes prefilled from a join link (trippal://join/CODE). */
   JoinTrip: { code?: string } | undefined;
   /** Add an activity (optionally starting on `day`), or edit the one with `itemId`. */
   ItineraryItem: { itemId?: string; day?: string } | undefined;

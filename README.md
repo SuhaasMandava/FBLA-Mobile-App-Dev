@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/icon.png" alt="TripHub app icon: a map pin with a dotted route" width="120">
+  <img src="assets/icon.png" alt="TripPal app icon: a map pin with a dotted route" width="120">
 </p>
 
-<h1 align="center">TripHub</h1>
+<h1 align="center">TripPal</h1>
 
 <p align="center"><strong>Plan the trip together. Split the cost fairly. Keep everyone on the same page.</strong></p>
 
@@ -19,7 +19,7 @@ Planning a trip with friends usually means a group chat nobody can scroll back t
 
 ## Our solution
 
-**TripHub puts the whole trip in one app.** One person creates the trip and shares a 6-character invite code. Everyone who joins is on the same trip, with the same itinerary, budget, checklist, tickets, announcements and group chat. Everything is saved on the phone itself, so the app opens instantly with no sign-up wait and no connection. Several people can have accounts on one shared phone, for example a group planning together around one device.
+**TripPal puts the whole trip in one app.** One person creates the trip and shares a 6-character invite code. Everyone who joins is on the same trip, with the same itinerary, budget, checklist, tickets, announcements and group chat. Everything is saved on the phone itself, so the app opens instantly with no sign-up wait and no connection. Several people can have accounts on one shared phone, for example a group planning together around one device.
 
 ### The Trip Hub (home screen)
 
@@ -60,7 +60,7 @@ One list for the whole group, split into Packing, To-Do and Bookings. Items can 
 
 ### Settings, light mode and dark mode
 
-Settings holds your profile and name, the current trip, reminder switches, and appearance. TripHub follows the phone's light or dark setting by default, and you can pin it to Light or Dark. The same screen is shown below in both. Account controls (sign out and permanently delete your account) are at the bottom.
+Settings holds your profile and name, the current trip, reminder switches, and appearance. TripPal follows the phone's light or dark setting by default, and you can pin it to Light or Dark. The same screen is shown below in both. Account controls (sign out and permanently delete your account) are at the bottom.
 
 <p align="center">
   <img src="docs/screenshots/settings.png" alt="Settings top: profile, your name, current trip, reminders" width="230">
@@ -70,7 +70,7 @@ Settings holds your profile and name, the current trip, reminder switches, and a
 
 ## What you can do with it
 
-| Need | How TripHub helps |
+| Need | How TripPal helps |
 | --- | --- |
 | **Get everyone on the trip** | Create a trip and share the invite code (or a link) straight to WhatsApp or Messages. Anyone with the code joins with one tap. |
 | **Plan the days** | A shared day-by-day itinerary. Anyone can add, edit or reorder activities. Each activity has its own comment thread. |
@@ -88,7 +88,7 @@ Everything works in light and dark mode and needs no internet connection at all.
 
 The 2026–2027 topic asks for an app that helps a group organize and manage a shared trip from planning through completion.
 
-| The topic asks for | TripHub |
+| The topic asks for | TripPal |
 | --- | --- |
 | Multiple users | Accounts, invite codes (and links in an installed build), organizer and member roles |
 | Collaboration | Shared itinerary and checklist for everyone on the trip |
@@ -137,7 +137,7 @@ Details: [design system and UX audit](docs/design-system.md) · [user journey an
 
 3. Create an account on the phone, then open **Settings → Load Demo Trip** to see a fully loaded trip (**Smoky Mountains Weekend**, invite code `DEMO26`). Details are in the [technical reference](docs/technical-reference.md#demo-mode).
 
-Reminders work in Expo Go. `triphub://` invite links need an installed build instead of Expo Go; see [Building a preview](docs/technical-reference.md#building-a-preview-eas).
+Reminders work in Expo Go. `trippal://` invite links need an installed build instead of Expo Go; see [Building a preview](docs/technical-reference.md#building-a-preview-eas).
 
 ## Where to read more
 
@@ -147,10 +147,10 @@ Reminders work in Expo Go. `triphub://` invite links need an installed build ins
 | [Requirements map](docs/planning/requirements-map.md) | The FBLA prompt and rating sheet, item by item, mapped to the app |
 | [Design system](docs/design-system.md) | Colors, type, components and the UX audit |
 | [Demo script](docs/presentation/demo-script.md) | The timed presentation run |
-| [Known limits](docs/presentation/known-limits.md) | What TripHub deliberately does not do |
+| [Known limits](docs/presentation/known-limits.md) | What TripPal deliberately does not do |
 
 ## Credits
 
-TripHub's code and artwork (including the app icon) are by the TripHub team. It builds on open-source software: Expo, React Native, React Navigation, SQLite, react-hook-form, Zod and Ionicons (all MIT), and the Bricolage Grotesque typeface (SIL Open Font License). WhatsApp and X names and logos are trademarks of their owners; TripHub is not affiliated with either. No stock photos are used. The full list with versions and licenses is in the [technical reference](docs/technical-reference.md#credits-and-licenses).
+TripPal's code and artwork (including the app icon) are by the TripPal team. It builds on open-source software: Expo, React Native, React Navigation, SQLite, react-hook-form, Zod and Ionicons (all MIT), and the Bricolage Grotesque typeface (SIL Open Font License). WhatsApp and X names and logos are trademarks of their owners; TripPal is not affiliated with either. No stock photos are used. The full list with versions and licenses is in the [technical reference](docs/technical-reference.md#credits-and-licenses).
 
 Event guidelines: [FBLA Mobile Application Development](https://www.fbla.org/competitive-events/mobile-application-development/). See [LICENSE](LICENSE) for the project license.

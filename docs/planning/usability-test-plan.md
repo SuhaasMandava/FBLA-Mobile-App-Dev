@@ -1,5 +1,5 @@
 ---
-tags: [triphub, planning, ux]
+tags: [trippal, planning, ux]
 created: 2026-10-25
 ---
 # Usability test plan

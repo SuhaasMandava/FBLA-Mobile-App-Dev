@@ -141,7 +141,7 @@ export default function BudgetScreen() {
 
       {expenses.length === 0 ? (
         <ListSection header="Expenses">
-          <EmptyState inline title="No expenses yet" body="Log what you spend and TripHub works out who owes whom.">
+          <EmptyState inline title="No expenses yet" body="Log what you spend and TripPal works out who owes whom.">
             <Button label="Add Expense" variant="tinted" icon="add" onPress={addExpense} />
           </EmptyState>
         </ListSection>

@@ -1,5 +1,5 @@
 ---
-tags: [triphub, screens, screenshots]
+tags: [trippal, screens, screenshots]
 created: 2026-10-26
 ---
 # App screens (what the app looks like now)

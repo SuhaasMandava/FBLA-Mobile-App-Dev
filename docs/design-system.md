@@ -1,6 +1,6 @@
-# TripHub design system
+# TripPal design system
 
-TripHub is a group trip planner: one person creates a trip, shares a six-character invite code, and everyone plans the itinerary together. This document is the design plan for the redesign and the UX documentation for the FBLA presentation ("Together We Go: Group Trip Planner" is the competition topic; TripHub is the app).
+TripPal is a group trip planner: one person creates a trip, shares a six-character invite code, and everyone plans the itinerary together. This document is the design plan for the redesign and the UX documentation for the FBLA presentation ("Together We Go: Group Trip Planner" is the competition topic; TripPal is the app).
 
 It covers:
 
@@ -30,7 +30,7 @@ Guidelines are cited as `file.md › Heading` from Apple's Human Interface Guide
 
 - **Familiar first.** Navigation and controls use the patterns people already know from iOS and Android: a bottom tab bar, large titles, grouped lists, native sheets, system dialogs. `branding.md › Best practices`: "Express your brand with familiar components."
 - **Readable anywhere.** Large text by default (17 pt body), WCAG AA contrast in light and dark, and layouts that survive the largest text sizes. Travelers check plans in sunlight and at night.
-- **One idea of personality, used well.** The Route, a dotted path that connects the stops of a trip, is TripHub's visual signature (see section 5). Everything else stays quiet. `branding.md`: "Apply your app's accent color judiciously."
+- **One idea of personality, used well.** The Route, a dotted path that connects the stops of a trip, is TripPal's visual signature (see section 5). Everything else stays quiet. `branding.md`: "Apply your app's accent color judiciously."
 - **Together is the point.** The app icon, empty states, and member list share one motif: a map pin with the group orbiting together inside it.
 
 ## 2. User journey
@@ -112,7 +112,7 @@ The brand color in code today is blue (`#2563EB`), not teal. The plan first move
 **H1. No identity: name, icon, and palette are defaults.** (High)
 - **What:** App name "FBLA-Mobile-App-Dev" (shows under the home-screen icon), Expo's placeholder icon and splash, Tailwind-default blue and gray, and "Welcome" as the only first-run text.
 - **Why:** `branding.md › Best practices`: "Use your brand's unique voice and tone." The skill's craft lens: a palette that "arrives with no reason rooted in the product is a default, not a choice."
-- **Fix:** Rename to TripHub, create the icon and splash in section 5, adopt the palette in section 4, and give Welcome one line of value: "Plan the trip together, from first idea to last stop."
+- **Fix:** Rename to TripPal, create the icon and splash in section 5, adopt the palette in section 4, and give Welcome one line of value: "Plan the trip together, from first idea to last stop."
 
 **H2. Budget and Checklist tabs show only their own name.** (High)
 - **What:** `ScreenPlaceholder` renders the word "Budget" or "Checklist" centered on a blank screen.
@@ -295,11 +295,11 @@ Flat in light mode except one soft shadow under the navy trip hero. In dark mode
 3. **App icon and splash: Pin & Orbit.** A white map pin on a midnight-navy disc, with the group (two blue dots) orbiting an amber center inside it, and a trail of route dots leading to its point.
 4. **Welcome, loading, and empty states.** `AppMark`, a small version of the icon drawn in code (navy disc, white pin, amber center, orbit ring, route dots).
 
-**Why it belongs to TripHub:** an itinerary is a route, and a group trip is several people on the same one. The motif says "trip" and "together" without a logo, a suitcase, or an airplane (which every travel app uses). `branding.md › Best practices`: "Ensure branding always defers to content." The Route is built from the content itself (days and stops), so it adds meaning instead of decoration.
+**Why it belongs to TripPal:** an itinerary is a route, and a group trip is several people on the same one. The motif says "trip" and "together" without a logo, a suitcase, or an airplane (which every travel app uses). `branding.md › Best practices`: "Ensure branding always defers to content." The Route is built from the content itself (days and stops), so it adds meaning instead of decoration.
 
 **App icon specification** (no Apple artwork, trademarks, or SF Symbols assets; `branding.md › Follow Apple's trademark guidelines`, `app-icons.md`):
 
-- Source artwork: `assets/TripHub Icon.jpg`, supplied by the team. `scripts/make-icons.py` cuts the round icon out of that sheet and builds every asset from it.
+- Source artwork: `assets/TripPalNewLogoLight.png` and `TripPalNewLogoDark.png`, supplied by the team. icon, splash, favicon and Android layers were generated from those two files with Pillow (script not kept).
 - The artwork: a white map pin on a brushed midnight-navy disc. Inside the pin, an amber center is circled by an orbit ring with two blue dots (the group, traveling together), and a short trail of dots leads to the pin's point (the Route).
 - App icon: the disc's shading is extended outward to fill a full-bleed square (no visible circle edge), with the pin covering about 70% of the width. The system applies its own rounded mask.
 - Android adaptive icon: the same artwork at 50% inside the safe zone, a solid navy (`#223658`) background layer, and a white silhouette of the pin for themed icons.
@@ -357,7 +357,7 @@ Layout sketches at compact width (phones). On tablets (regular width) the same s
 │                              │
 │        ●●●  (icon motif)     │
 │         ╲                    │
-│  TripHub                     │  largeTitle
+│  TripPal                     │  largeTitle
 │  Plan the trip together,     │  callout, secondary
 │  from first idea to last     │
 │  stop.                       │
@@ -438,7 +438,7 @@ The + in the header opens the **Expense sheet**: Description, Amount, Category (
 
 ### Settings
 
-Large title "Settings". Grouped list: **Account** (name, email), **About** (TripHub, version), then a destructive-text "Sign Out" row confirmed by an action sheet.
+Large title "Settings". Grouped list: **Account** (name, email), **About** (TripPal, version), then a destructive-text "Sign Out" row confirmed by an action sheet.
 
 ## 9. Accessibility commitments
 
@@ -475,7 +475,7 @@ These are the acceptance criteria for Phase 3.
 
 Order follows the skill: accessibility, then conventions, then craft, then polish. Each step is its own commit.
 
-1. Rename to TripHub (`app.json` name, slug, scheme; `package.json` name; README title; on-screen text).
+1. Rename to TripPal (`app.json` name, slug, scheme; `package.json` name; README title; on-screen text).
 2. Tokens and `ThemeContext` (system light/dark, increased-contrast handling), `useLargeText`, `useReducedMotion`.
 3. Install `@expo/vector-icons` with `npx expo install`; `Icon` wrapper; tab bar icons.
 4. Components (section 7).
@@ -490,7 +490,7 @@ Out of scope (no business logic, service, schema, or validation changes): expens
 
 - Tokens live in a root `theme/theme.ts`; components stay in `components/`. The repo keeps its root-folder layout instead of moving under `src/`.
 - Home's iOS large title is the trip name. Names longer than 22 characters are also shown in full in the hero card, since a large title is one line.
-- The icon is the team's supplied artwork (`assets/TripHub Icon.jpg`); `scripts/make-icons.py` (Pillow) builds the icon, Android layers, splash, and favicon from it.
+- The icon is the team's supplied artwork (`assets/TripPalNewLogoLight.png` and `TripPalNewLogoDark.png`).
 
 ---
 

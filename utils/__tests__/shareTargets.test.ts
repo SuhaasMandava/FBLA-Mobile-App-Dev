@@ -1,6 +1,6 @@
 import { shareTargetUnavailableMessage, shareTargetUrls } from '../shareTargets';
 
-const text = 'Join "Beach week" & bring sunscreen: triphub://join/K7M9PQ';
+const text = 'Join "Beach week" & bring sunscreen: trippal://join/K7M9PQ';
 const encoded = encodeURIComponent(text);
 
 describe('shareTargetUrls', () => {

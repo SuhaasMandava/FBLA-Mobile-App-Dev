@@ -1,5 +1,5 @@
 ---
-tags: [triphub, readme, submission]
+tags: [trippal, readme, submission]
 created: 2026-10-26
 ---
 # README guide

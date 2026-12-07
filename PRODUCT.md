@@ -12,7 +12,7 @@ A friend or family group planning one shared trip, on their own phones. One pers
 
 ## Product Purpose
 
-TripHub ("Together We Go: Group Trip Planner") is an entry for the FBLA Mobile Application Development event. It helps a group organize a shared trip from first idea to last stop: a shared itinerary, a budget with expense splitting and settle-up, a packing/to-do checklist, announcements and activity comments, and sharing/invites. Success means the group needs one app instead of several, and the entry scores well on the event's rating sheet (planning, architecture, UX and accessibility, completeness against the prompt, documentation, presentation).
+TripPal ("Together We Go: Group Trip Planner") is an entry for the FBLA Mobile Application Development event. It helps a group organize a shared trip from first idea to last stop: a shared itinerary, a budget with expense splitting and settle-up, a packing/to-do checklist, announcements and activity comments, and sharing/invites. Success means the group needs one app instead of several, and the entry scores well on the event's rating sheet (planning, architecture, UX and accessibility, completeness against the prompt, documentation, presentation).
 
 ## Positioning
 
@@ -35,7 +35,7 @@ Planning, communication and money in one place, kept live across everyone's phon
 
 ## Brand Commitments
 
-Name: TripHub. The team's own icon and the "Route" motif (a path with stops) are already in the app; licensed to the TripHub team (`LICENSE`). Voice is plain and friendly, written for non-experts. A visual identity exists in `theme/theme.ts` and `docs/design-system.md`; this file does not redefine it.
+Name: TripPal. The team's own icon and the "Route" motif (a path with stops) are already in the app; licensed to the TripPal team (`LICENSE`). Voice is plain and friendly, written for non-experts. A visual identity exists in `theme/theme.ts` and `docs/design-system.md`; this file does not redefine it.
 
 ## Evidence on Hand
 

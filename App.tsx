@@ -44,7 +44,7 @@ function DatabaseGate({ children }: { children: ReactNode }) {
   return (
     <EmptyState
       tone="error"
-      title="TripHub can't open its saved data"
+      title="TripPal can't open its saved data"
       body="Close the app and open it again. If this keeps happening, free up some storage on the phone."
     />
   );

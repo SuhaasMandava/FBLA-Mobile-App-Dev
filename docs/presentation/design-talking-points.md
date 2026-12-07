@@ -1,5 +1,5 @@
 ---
-tags: [triphub, presentation, design]
+tags: [trippal, presentation, design]
 created: 2026-10-25
 ---
 # Design talking points and judge Q&A

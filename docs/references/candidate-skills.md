@@ -1,12 +1,12 @@
 ---
-tags: [triphub, tooling, skills]
+tags: [trippal, tooling, skills]
 created: 2026-10-25
 ---
 # Candidate Claude Code skills (reviewed, NOT installed)
 
 Source: a TikTok slideshow by tradeJason ("5 repos I add to every Claude Code project"), three slides seen: items 1, 2 and 4. URLs were read off screenshots, so confirm the owner names on GitHub before installing. Review done from each repo's README only; hooks and scripts were not inspected. Related: [[decisions]], [[human-todo]], [[conventions]], [[self-assessment]] (item 4: vendored skill content).
 
-| Repo | What it does | Fit for TripHub |
+| Repo | What it does | Fit for TripPal |
 | --- | --- | --- |
 | `dietrichgebert/ponytail` (MIT, ~157k stars claimed) | Steers the agent to write less code and avoid duplication; adds `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt`; a usage "band" stored in `~/.config/ponytail/`. | Useful for code review before the event. Has hooks and scripts; unchecked network use. |
 | `ayghri/i-have-adhd` (MIT, ~55k stars claimed) | Output style: answer first, numbered steps, no filler. | Overlaps with what this project's notes already ask for. Low value. Install prompt makes the agent fetch and follow remote AGENTS.md. |
@@ -17,7 +17,7 @@ Star counts differ between slides and the README, so treat them as unverified. I
 ## Why nothing was installed
 - Plugins run hooks and scripts with the agent's permissions; these came from a social-media list, not a source we vetted.
 - The self-assessment already lists "remove vendored skill content from the submitted repo" (copyright and documentation score). Adding more vendored skills makes that worse.
-- TripHub's design is finished and tested (contrast, large text), so a design skill adds risk, not value.
+- TripPal's design is finished and tested (contrast, large text), so a design skill adds risk, not value.
 
 ## If you still want one (user-run, outside the repo copy)
 Prefer a user-level plugin install, not files in the repo, and inspect `hooks/` and `scripts/` first:
@@ -31,7 +31,7 @@ Prefer a user-level plugin install, not files in the repo, and inspect `hooks/` 
 ## Second batch (Nov 10), cloned to a temp folder and listed, NOT installed
 Reviewed from the file tree, READMEs and `hooks.json`; scripts were not read line by line.
 
-| Repo | What it is | Fit for TripHub |
+| Repo | What it is | Fit for TripPal |
 | --- | --- | --- |
 | `jeffallan/claude-skills` | 66 generic "expert" skills (react-native-expert, typescript-pro, postgres-pro, test-master, security-reviewer...). | Low. The React Native one teaches Expo Router and general patterns from memory; `AGENTS.md` says to read the versioned Expo docs instead, and this app uses React Navigation. |
 | `ComposioHQ/awesome-claude-skills` | A list plus business skills (invoices, resumes, lead research) and Composio "connect" skills that need a Composio account. | None for a mobile app. `webapp-testing` overlaps the browser preview already used. |

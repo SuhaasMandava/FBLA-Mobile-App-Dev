@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "TripHub",
+    "name": "TripPal",
     "slug": "triphub",
-    "scheme": "triphub",
+    "scheme": "trippal",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -18,7 +18,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.suhaasmandava.triphub"
+      "package": "com.suhaasmandava.trippal"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -28,8 +28,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "TripHub reads only the pictures you pick, to attach them to a ticket.",
-          "cameraPermission": "TripHub uses the camera to photograph a ticket you want to keep with the trip.",
+          "photosPermission": "TripPal reads only the pictures you pick, to attach them to a ticket.",
+          "cameraPermission": "TripPal uses the camera to photograph a ticket you want to keep with the trip.",
           "microphonePermission": false
         }
       ],
@@ -41,7 +41,7 @@
           "resizeMode": "contain",
           "backgroundColor": "#F3F5F9",
           "dark": {
-            "image": "./assets/splash-icon.png",
+            "image": "./assets/splash-icon-dark.png",
             "backgroundColor": "#0B1020"
           }
         }

@@ -40,7 +40,7 @@ export const PhotoPickerService = {
     try {
       const permission = await ImagePicker.requestCameraPermissionsAsync();
       if (!permission.granted) {
-        throw new UserFacingError("TripHub can't use the camera. Allow it in your phone's Settings, or choose a photo instead.");
+        throw new UserFacingError("TripPal can't use the camera. Allow it in your phone's Settings, or choose a photo instead.");
       }
       return read(await ImagePicker.launchCameraAsync(OPTIONS));
     } catch (e) {

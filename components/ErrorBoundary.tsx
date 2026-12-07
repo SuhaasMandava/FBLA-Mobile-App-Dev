@@ -32,7 +32,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       <EmptyState
         tone="error"
         title="Something went wrong"
-        body="TripHub ran into a problem showing this screen. Your trips are safe. Try again, and if it keeps happening, restart the app."
+        body="TripPal ran into a problem showing this screen. Your trips are safe. Try again, and if it keeps happening, restart the app."
       >
         <Button label="Try Again" onPress={() => this.setState({ failed: false })} />
       </EmptyState>

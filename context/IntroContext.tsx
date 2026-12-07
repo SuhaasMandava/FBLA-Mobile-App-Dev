@@ -9,7 +9,7 @@ export interface IntroContextValue {
 
 export const IntroContext = createContext<IntroContextValue | undefined>(undefined);
 
-const SEEN_KEY = 'triphub.introSeen';
+const SEEN_KEY = 'trippal.introSeen';
 
 /** Remembers, per device, whether the first-run intro has been shown. */
 export function IntroProvider({ children }: { children: ReactNode }) {

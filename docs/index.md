@@ -1,8 +1,8 @@
-# TripHub: project map
+# TripPal: project map
 
 Start here. Read only the notes you need for the task.
 
-**What it is:** TripHub, a group trip planner (Expo SDK 58, React Native, local SQLite since Dec 2). Entry for the FBLA Mobile Application Development event, topic "Together We Go: Group Trip Planner". Friendly overview for judges: `README.md`; developer manual: [[technical-reference]].
+**What it is:** TripPal, a group trip planner (Expo SDK 58, React Native, local SQLite since Dec 2). Entry for the FBLA Mobile Application Development event, topic "Together We Go: Group Trip Planner". Friendly overview for judges: `README.md`; developer manual: [[technical-reference]].
 
 ## Notes
 - [[architecture]]: folders, MVVM layers, provider order, data flow

@@ -3,15 +3,15 @@ import { PlannedReminder } from '../models/ReminderModel';
 
 type NotificationsModule = typeof import('expo-notifications');
 
-/** Whether the phone lets TripHub show notifications. */
+/** Whether the phone lets TripPal show notifications. */
 export type NotificationPermission = 'granted' | 'denied' | 'undetermined' | 'unsupported';
 
 const REMINDER_CHANNEL = 'reminders';
 const EXPENSE_CHANNEL = 'expenses';
 
 /**
- * Local notifications work on phones everywhere TripHub runs, Expo Go included: what Expo Go lost
- * in SDK 53 was remote push on Android, which TripHub never used (Expo docs: "Local notifications
+ * Local notifications work on phones everywhere TripPal runs, Expo Go included: what Expo Go lost
+ * in SDK 53 was remote push on Android, which TripPal never used (Expo docs: "Local notifications
  * remain available in Expo Go"). Only the web is skipped. The module is still loaded lazily, and
  * every call is wrapped, so a failure to load turns reminders off instead of breaking a screen.
  */
@@ -23,7 +23,7 @@ function load(): Promise<NotificationsModule> {
   return modulePromise;
 }
 
-/** What TripHub stores in each notification it schedules, so it can find its own later. */
+/** What TripPal stores in each notification it schedules, so it can find its own later. */
 interface ReminderData {
   kind: 'activity';
   tripId: string;
@@ -139,7 +139,7 @@ export const NotificationService = {
     }
   },
 
-  /** Cancel every activity reminder TripHub scheduled (on sign-out, or when reminders are turned off). */
+  /** Cancel every activity reminder TripPal scheduled (on sign-out, or when reminders are turned off). */
   async cancelAllActivityReminders(): Promise<void> {
     if (!supported) return;
     try {

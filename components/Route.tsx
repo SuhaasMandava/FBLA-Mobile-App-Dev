@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react';
-import { Animated, StyleSheet, View } from 'react-native';
+import { Animated, Image, StyleSheet, View } from 'react-native';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useTheme } from '../hooks/useTheme';
 import { ColorTokens } from '../theme/theme';
 
+const LIGHT_LOGO = require('../assets/logo-light.png');
+const DARK_LOGO = require('../assets/TripPalNewLogoDark.png');
+
 /**
- * The Route: TripHub's signature graphic (docs/design-system.md, section 5).
+ * The Route: TripPal's signature graphic (docs/design-system.md, section 5).
  * A dotted line in the accent color with round stops. Every piece here is decorative and hidden
  * from screen readers; the text next to it carries the meaning.
  */
@@ -88,103 +91,20 @@ export function RouteStop({
 }
 
 /**
- * The app mark, drawn from the icon: a navy disc holding a white map pin with an amber
- * center, a tilted orbit ring, and two blue dots on it (the group traveling together),
- * with a short dotted route leading to the pin's point. Used on Welcome, the loading
- * screen, and empty states. `size` is the disc's diameter.
+ * The app mark: the TripPal logo (assets/TripPalNewLogoLight.png and ...Dark.png). Light mode uses the
+ * transparent-background copy (assets/logo-light.png); dark mode uses the navy logo tile. Used on Welcome,
+ * the loading screen, empty states and sign-in. `size` is the square's side.
  */
 export function AppMark({ size = 56 }: { size?: number }) {
-  const { colors } = useTheme();
-  const head = size * 0.42; // pin head width
-  const pinLeft = size * 0.5 - head / 2;
-  const pinTop = size * 0.2;
-  const headCenter = { x: size * 0.5, y: pinTop + head / 2 };
-  const sun = head * 0.32;
-  const planet = head * 0.2;
-  const orbitW = size * 0.66;
-  const orbitH = size * 0.3;
-  const routeDot = Math.max(2, size * 0.035);
+  const { scheme } = useTheme();
   return (
-    <View
+    <Image
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[
-        styles.disc,
-        { width: size, height: size, borderRadius: size / 2, backgroundColor: colors.markDisc },
-      ]}
-    >
-      {/* A square with one sharp corner, turned 45° so the corner points down: the pin. */}
-      <View
-        style={[
-          styles.pin,
-          {
-            left: pinLeft,
-            top: pinTop,
-            width: head,
-            height: head,
-            borderRadius: head / 2,
-            borderBottomRightRadius: head * 0.08,
-            backgroundColor: colors.markPin,
-          },
-        ]}
-      />
-      <View
-        style={[
-          styles.orbit,
-          {
-            left: headCenter.x - orbitW / 2,
-            top: headCenter.y - orbitH / 2,
-            width: orbitW,
-            height: orbitH,
-            borderRadius: orbitH / 2,
-            borderColor: colors.markPin,
-          },
-        ]}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          left: headCenter.x - sun / 2,
-          top: headCenter.y - sun / 2,
-          width: sun,
-          height: sun,
-          borderRadius: sun / 2,
-          backgroundColor: colors.markSun,
-        }}
-      />
-      {[
-        { x: headCenter.x - head * 0.36, y: headCenter.y - head * 0.3 },
-        { x: headCenter.x + head * 0.3, y: headCenter.y + head * 0.24 },
-      ].map((p, i) => (
-        <View
-          key={i}
-          style={{
-            position: 'absolute',
-            left: p.x - planet / 2,
-            top: p.y - planet / 2,
-            width: planet,
-            height: planet,
-            borderRadius: planet / 2,
-            backgroundColor: colors.markPlanet,
-          }}
-        />
-      ))}
-      {Array.from({ length: 4 }, (_, i) => (
-        <View
-          key={`route-${i}`}
-          style={{
-            position: 'absolute',
-            left: size * (0.24 + i * 0.065),
-            top: size * (0.78 - i * 0.025),
-            width: routeDot,
-            height: routeDot,
-            borderRadius: routeDot / 2,
-            backgroundColor: colors.markPin,
-            opacity: 0.8,
-          }}
-        />
-      ))}
-    </View>
+      source={scheme === 'dark' ? DARK_LOGO : LIGHT_LOGO}
+      style={{ width: size, height: size, borderRadius: scheme === 'dark' ? size * 0.2 : 0 }}
+      resizeMode="contain"
+    />
   );
 }
 
@@ -275,16 +195,6 @@ const styles = StyleSheet.create({
   lineVertical: { position: 'absolute', top: 0, bottom: 0, left: '50%', marginLeft: -DOT / 2, width: DOT },
   lineHorizontal: { position: 'absolute', left: 0, right: 0, top: 0, height: DOT, flexDirection: 'row' },
   faded: { opacity: 0.45 },
-  disc: {
-    overflow: 'hidden',
-    shadowColor: '#000000',
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 4,
-  },
-  pin: { position: 'absolute', transform: [{ rotate: '45deg' }] },
-  orbit: { position: 'absolute', borderWidth: 1, opacity: 0.6, transform: [{ rotate: '-22deg' }] },
   progress: { flexDirection: 'row', alignItems: 'center', minHeight: 20 },
   progressCell: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   progressLast: { flex: 0 },

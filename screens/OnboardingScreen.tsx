@@ -121,11 +121,11 @@ function InviteNotice() {
   const { spacing } = useTheme();
   if (!pendingCode) return null;
   return (
-    <Card accessible accessibilityLabel={`You're invited to a trip. After you sign in, TripHub opens the invite with code ${pendingCode.split('').join(' ')}.`}>
+    <Card accessible accessibilityLabel={`You're invited to a trip. After you sign in, TripPal opens the invite with code ${pendingCode.split('').join(' ')}.`}>
       <View style={{ gap: spacing.xxs }}>
         <AppText variant="headline">{"You're invited to a trip"}</AppText>
         <AppText variant="subhead" color="labelSecondary">
-          {`Create an account or sign in, and TripHub will open the invite (code ${pendingCode}) so you can join.`}
+          {`Create an account or sign in, and TripPal will open the invite (code ${pendingCode}) so you can join.`}
         </AppText>
       </View>
     </Card>
@@ -150,12 +150,9 @@ export default function OnboardingScreen() {
         >
           <View style={[styles.column, { maxWidth: layout.maxContentWidth, gap: spacing.md }]}>
             <View style={[styles.hero, { gap: spacing.xs, marginBottom: spacing.sm }]}>
-              <View style={{ marginBottom: spacing.sm }}>
-                <AppMark size={72} />
+              <View accessible accessibilityRole="header" accessibilityLabel="TripPal" style={{ marginBottom: spacing.xs }}>
+                <AppMark size={136} />
               </View>
-              <AppText variant="largeTitle" accessibilityRole="header">
-                TripHub
-              </AppText>
               <AppText variant="callout" color="labelSecondary">
                 Plan the trip together, from first idea to last stop.
               </AppText>

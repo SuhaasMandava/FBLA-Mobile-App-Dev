@@ -122,7 +122,7 @@ export const TripModel = {
   inviteMessage(trip: Trip): string | null {
     if (!trip.inviteCode) return null;
     return (
-      `Join my trip "${trip.name}" on TripHub! Open ${buildJoinLink(trip.inviteCode)} ` +
+      `Join my trip "${trip.name}" on TripPal! Open ${buildJoinLink(trip.inviteCode)} ` +
       `or tap Join with Code in the app and enter ${trip.inviteCode}.`
     );
   },
@@ -132,7 +132,7 @@ export const TripModel = {
    * code: anyone who saw it could join the trip.
    */
   socialPost(trip: Trip): string {
-    return `Planning ${trip.name} in ${trip.destination} with my crew on TripHub. #TogetherWeGo`;
+    return `Planning ${trip.name} in ${trip.destination} with my crew on TripPal. #TogetherWeGo`;
   },
 
   isOrganizer(trip: Trip, userId: string | null): boolean {

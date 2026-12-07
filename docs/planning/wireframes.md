@@ -1,13 +1,13 @@
 # Wireframes and user journey
 
-Low-fidelity layouts of TripHub's main screens, the navigation between them, and the journey of a typical group. The finished screens follow these layouts; colors, type and spacing come from the design tokens in [`docs/design-system.md`](../design-system.md).
+Low-fidelity layouts of TripPal's main screens, the navigation between them, and the journey of a typical group. The finished screens follow these layouts; colors, type and spacing come from the design tokens in [`docs/design-system.md`](../design-system.md).
 
 ## Navigation map
 
 ```mermaid
 flowchart LR
   Welcome["First-run intro (3 steps)"] --> SignIn["Create Account / Sign In"]
-  Link(["triphub://join/CODE"]) -.-> SignIn
+  Link(["trippal://join/CODE"]) -.-> SignIn
   SignIn --> Tabs
 
   subgraph Tabs["Tab bar"]
@@ -30,7 +30,7 @@ flowchart LR
   Budget --> Expense["New / Edit Expense (form)"]
   Checklist --> Item["New / Edit Item (form)"]
   Settings --> TripSettings
-  Settings --> Intro["How TripHub Works (sheet)"]
+  Settings --> Intro["How TripPal Works (sheet)"]
 ```
 
 Forms open as full-height sheets with Cancel (iOS) or back (Android) and ask before discarding changes. Destructive actions always confirm with an action sheet (iOS) or dialog (Android).

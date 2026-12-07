@@ -1,5 +1,5 @@
 ---
-tags: [triphub, design, changelog]
+tags: [trippal, design, changelog]
 created: 2026-10-25
 ---
 # Screen changelog

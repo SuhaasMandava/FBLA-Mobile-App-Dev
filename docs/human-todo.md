@@ -1,5 +1,5 @@
 ---
-tags: [triphub, todo, manual]
+tags: [trippal, todo, manual]
 created: 2026-10-25
 updated: 2026-12-02
 ---
@@ -7,7 +7,7 @@ updated: 2026-12-02
 
 Only what is needed to finish building and testing the app. Presentation, demo and submission tasks are parked in [[human-todo-later]]. Context: [[current-work]], [[index]].
 
-Since Dec 2 the app is **single-phone**: all data is SQLite on the device and nothing syncs, so every old "two-phone" test is now "two accounts on one phone". In Expo Go reminders work but `triphub://join/` links don't. Nothing below has been tried on a phone yet.
+Since Dec 2 the app is **single-phone**: all data is SQLite on the device and nothing syncs, so every old "two-phone" test is now "two accounts on one phone". In Expo Go reminders work but `trippal://join/` links don't. Nothing below has been tried on a phone yet.
 
 ## 1. Get it running on the phone (first)
 - [ ] Stop any running dev server, then `npx expo start --offline` (faster on slow wifi); scan the QR code with Expo Go (SDK 58). Report any red error text, especially from `expo-sqlite`
@@ -29,7 +29,7 @@ Since Dec 2 the app is **single-phone**: all data is SQLite on the device and no
 - [ ] Tickets: add with a chosen photo and with the camera; open full screen; ticket 8+ days outside the trip refused; delete removes the photo; airplane mode changes nothing
 - [ ] Reminders: Settings, turn on Activity reminders, allow notifications, add an activity 31 to 35 minutes ahead, lock the phone and wait
 - [ ] Share to WhatsApp, Text, X; "app not installed" fails gracefully
-- [ ] Not in Expo Go (needs an installed build): `triphub://join/CODE` links
+- [ ] Not in Expo Go (needs an installed build): `trippal://join/CODE` links
 
 ## 4. Look on a real phone (see [[trip-hub]], [[screen-changelog]])
 - [ ] Liquid Glass, transparent headers and the six-tab bar on every tab; largest text size; Reduce Motion; VoiceOver sentences ([[user-journey-and-accessibility]])

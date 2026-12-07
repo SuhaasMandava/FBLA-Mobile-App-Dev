@@ -21,17 +21,17 @@ The topic asks for a mobile app that helps a group organize and manage a shared 
 
 ## The rating sheet
 
-| Rating sheet item | How TripHub meets it | Evidence to show judges |
+| Rating sheet item | How TripPal meets it | Evidence to show judges |
 | --- | --- | --- |
 | **Planning process** (tangible planning documents, industry terms) | Iterations with a definition of done; timeline; wireframes; user journey; this map; design system and UX audit | [timeline.md](timeline.md), [wireframes.md](wireframes.md), this file, [design-system.md](../design-system.md) |
 | **Classes, modules, components** | Typed models, one service per backend area, reusable components (Button, ListRow, Sheet, MessageRow, SwitchRow…) on design tokens | `models/`, `services/`, `components/` |
 | **Mobile architectural pattern** | MVVM: screens (View), context providers and hooks (ViewModel), models (Model), services | README → Architecture (MVVM) diagram |
 | **Innovation and creativity** | Live sync across phones, fewest-payments settle-up, paste-a-list quick add, join links that survive sign-up, the Route motif in the icon and screens | Demo steps 3–5 |
 | **UX design: journey, rationale, accessibility** | User journey; design rationale; screen-reader labels and actions, 44 pt targets, large-text layouts, contrast checked in light and dark | [wireframes.md](wireframes.md), [design-system.md](../design-system.md), `npm run check:contrast` |
-| **Intuitive, or clear instructions** | First-run intro and Settings → How TripHub Works; empty states that say what to do next; inline help under fields | Intro, empty Checklist and Itinerary |
+| **Intuitive, or clear instructions** | First-run intro and Settings → How TripPal Works; empty states that say what to do next; inline help under fields | Intro, empty Checklist and Itinerary |
 | **Icons and graphics** | The team's Pin & Orbit icon, used in the splash, empty states and as the Route through the app | `assets/`, `components/Route.tsx` |
 | **Input validation, syntactic and semantic** | Every form has both, in zod, repeated in the database: e.g. amounts like `42.50` (syntax) and a split that adds up to the expense with everyone on the trip (semantics); trip dates that still cover every activity | `models/*Form.ts` and their tests; triggers in migrations |
-| **Addresses all parts of the prompt** | Table above; explained in the README and the intro | README → How TripHub answers the prompt |
+| **Addresses all parts of the prompt** | Table above; explained in the README and the intro | README → How TripPal answers the prompt |
 | **Social media** | WhatsApp and X work directly with the apps (prefilled message or post), plus Messages and the system share sheet; posts never include the invite code | Home → Invite Friends and Share the Trip; `ShareService`, `shareTargets.test.ts` |
 | **Data handling and storage** | Row Level Security on every table; column grants; triggers stamp authors and check rules; integer cents; offline cache per user, cleared on sign-out and when leaving a trip; anon key only in the app | README → Row Level Security; `npm run test:db` |
 | **Documentation and copyright** | README, credits and licenses for every dependency, icon and trademark; sources cited | README → Credits and licenses |

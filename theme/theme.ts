@@ -1,7 +1,7 @@
 import { Platform, TextStyle, ViewStyle } from 'react-native';
 
 /**
- * TripHub design tokens. docs/design-system.md explains each value and lists its
+ * TripPal design tokens. docs/design-system.md explains each value and lists its
  * contrast ratio; `scripts/check-contrast.js` re-checks the text pairs. Screens
  * read these through `useTheme()` and never hard-code a color, size, or spacing.
  */

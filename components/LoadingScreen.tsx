@@ -8,7 +8,7 @@ export function LoadingScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background, gap: spacing.lg }]}>
       <AppMark size={88} />
-      <ActivityIndicator accessibilityLabel="Loading TripHub" color={colors.accent} />
+      <ActivityIndicator accessibilityLabel="Loading TripPal" color={colors.accent} />
     </View>
   );
 }

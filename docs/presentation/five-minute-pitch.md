@@ -1,15 +1,15 @@
 ---
-tags: [triphub, presentation]
+tags: [trippal, presentation]
 created: 2026-12-02
 ---
 # 7-minute slide pitch
 
-The slot is 7 minutes (user, Dec 5; the file keeps its old name so links work). Deck: `TripHub-FBLA-State.pptx` only (no PDF in the repo), 11 slides, no backup slides, no subtitle lines under titles. The full word-for-word script is in each slide's speaker notes, with a time cue such as `[1:20-2:05]`: 762 words, aimed at about 6:30 at a calm pace (about 117 words a minute), leaving 30 s spare. Not yet timed out loud. Advik and Suhaas take turns, one slide each; each note starts with the speaker's name and ends with who takes the next slide. The longer phone demo is in [[demo-script]]. Every slide uses a 1 s Morph transition (titles share the name `!!title`, so they blend in place; repeated phone shots glide). Backup: `TripHub-FBLA-State-Walkthrough-Backup.pptx` is the Morph click-through (45 slides, 25 clicks; one phone, tap dot, speaker notes per screen; raw screens in `deck-screenshots/walk/`).
+The slot is 7 minutes (user, Dec 5; the file keeps its old name so links work). Deck: `TripPal-FBLA-State.pptx` only (no PDF in the repo), 11 slides, no backup slides, no subtitle lines under titles. The full word-for-word script is in each slide's speaker notes, with a time cue such as `[1:20-2:05]`: 762 words, aimed at about 6:30 at a calm pace (about 117 words a minute), leaving 30 s spare. Not yet timed out loud. Advik and Suhaas take turns, one slide each; each note starts with the speaker's name and ends with who takes the next slide. The longer phone demo is in [[demo-script]]. Every slide uses a 1 s Morph transition (titles share the name `!!title`, so they blend in place; repeated phone shots glide). Backup: `TripPal-FBLA-State-Walkthrough-Backup.pptx` is the Morph click-through (45 slides, 25 clicks; one phone, tap dot, speaker notes per screen; raw screens in `deck-screenshots/walk/`).
 
 ## Timing
 | Time | Speaker | Slide | Point to land |
 | --- | --- | --- | --- |
-| 0:00 | Both | Meet TripHub | Advik: Hi, I'm Advik. Suhaas: And I'm Suhaas, and this is TripHub + one-line pitch |
+| 0:00 | Both | Meet TripPal | Advik: Hi, I'm Advik. Suhaas: And I'm Suhaas, and this is TripPal + one-line pitch |
 | 0:20 | Advik | The Prompt | Together We Go, the six parts, "we'll show every one" |
 | 0:50 | Suhaas | The Problem | 5+ apps, who owes whom, lost leave time |
 | 1:20 | Advik | How It Works | Create, invite with a code, plan, settle and summary |

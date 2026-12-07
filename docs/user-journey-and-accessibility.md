@@ -1,5 +1,5 @@
 ---
-tags: [triphub, ux, accessibility]
+tags: [trippal, ux, accessibility]
 created: 2026-10-25
 ---
 # User journey and accessibility

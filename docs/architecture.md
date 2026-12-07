@@ -12,7 +12,7 @@ MVVM. Full diagram: `docs/technical-reference.md` → Architecture (MVVM). React
 | Database | `services/db/` | `Database.ts` (Db interface, `getDatabase`), `openExpoDatabase.ts` (expo-sqlite), `schema.ts` (versioned migrations via `user_version`), `support.ts` (Session = signed-in user, membership checks). `supabase/` is legacy and unused. |
 
 ## Entry and provider order
-`index.ts` → `App.tsx` → `screens/RootNavigator.tsx`. In `App.tsx`, outer to inner: Theme, ErrorBoundary, Network, InviteLink, NotificationSettings, Intro, Auth, then `components/SessionProviders.tsx` (the per-trip providers). If the Supabase env vars are missing, `App.tsx` shows a "TripHub isn't set up yet" screen instead (`backendConfigError` in `services/supabase.ts`).
+`index.ts` → `App.tsx` → `screens/RootNavigator.tsx`. In `App.tsx`, outer to inner: Theme, ErrorBoundary, Network, InviteLink, NotificationSettings, Intro, Auth, then `components/SessionProviders.tsx` (the per-trip providers). If the Supabase env vars are missing, `App.tsx` shows a "TripPal isn't set up yet" screen instead (`backendConfigError` in `services/supabase.ts`).
 
 ## Data flow
 Screen → hook or context → model (validate/calculate) → service → Supabase. Live updates come back through `services/RealtimeService.ts`, wired by `hooks/useLiveSync.ts` in the Trip, Itinerary, Expense, Checklist, Communication and Chat contexts. Reads are cached per user in AsyncStorage by `services/CacheService.ts` (key prefix `cache:v1`).

@@ -23,7 +23,7 @@ import { getErrorMessage } from '../services/errors';
 import { confirmDestructive } from '../utils/confirm';
 import { TabScreenNavigation } from './types';
 
-/** Reminder switches, plus what to do when the phone has notifications turned off for TripHub. */
+/** Reminder switches, plus what to do when the phone has notifications turned off for TripPal. */
 function NotificationSettings() {
   const { prefs, setPref, permission, requestPermission } = useNotificationSettings();
   const unsupported = permission === 'unsupported';
@@ -39,7 +39,7 @@ function NotificationSettings() {
       {permission === 'denied' ? (
         <InlineBanner
           tone="warning"
-          message="Notifications are turned off for TripHub in your phone's settings, so reminders can't appear."
+          message="Notifications are turned off for TripPal in your phone's settings, so reminders can't appear."
           action={{ label: 'Open Settings', onPress: () => void Linking.openSettings() }}
         />
       ) : null}
@@ -47,8 +47,8 @@ function NotificationSettings() {
         header="Reminders"
         footer={
           unsupported
-            ? 'Reminders work in the TripHub app on a phone, not in a web browser.'
-            : 'Expense alerts appear while TripHub is open or running. Reminders are scheduled for the trip you have open.'
+            ? 'Reminders work in the TripPal app on a phone, not in a web browser.'
+            : 'Expense alerts appear while TripPal is open or running. Reminders are scheduled for the trip you have open.'
         }
       >
         <SwitchRow
@@ -71,7 +71,7 @@ function NotificationSettings() {
           <ListRow
             leading={<Icon name="notifications-outline" size={24} color="accent" />}
             title="Allow Notifications"
-            subtitle="Your phone asks once whether TripHub may notify you."
+            subtitle="Your phone asks once whether TripPal may notify you."
             trailing="chevron"
             onPress={() => void requestPermission()}
           />
@@ -130,7 +130,7 @@ export default function SettingsScreen() {
 
   const confirmSignOut = () =>
     confirmDestructive({
-      title: 'Sign out of TripHub?',
+      title: 'Sign out of TripPal?',
       message: 'Your trips stay saved on this phone. Sign back in any time to see them.',
       confirmLabel: 'Sign Out',
       onConfirm: doSignOut,
@@ -247,14 +247,14 @@ export default function SettingsScreen() {
       <ListSection header="About" footer="Made for the FBLA Mobile Application Development event.">
         <ListRow
           leading={<Icon name="help-circle-outline" size={24} color="accent" />}
-          title="How TripHub Works"
+          title="How TripPal Works"
           subtitle="Trips, invite codes and joining, in three steps"
           trailing="chevron"
           onPress={() => navigation.navigate('Intro')}
         />
         <ListRow
           leading={<Icon name="information-circle-outline" size={24} color="accent" />}
-          title="TripHub"
+          title="TripPal"
           value={`Version ${appConfig.expo.version}`}
         />
       </ListSection>

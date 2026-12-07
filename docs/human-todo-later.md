@@ -1,5 +1,5 @@
 ---
-tags: [triphub, todo, manual, later]
+tags: [trippal, todo, manual, later]
 created: 2026-10-26
 ---
 # Human to-do (later: demo, presentation, submission)

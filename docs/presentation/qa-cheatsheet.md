@@ -1,5 +1,5 @@
 ---
-tags: [triphub, presentation, qa]
+tags: [trippal, presentation, qa]
 created: 2026-10-25
 ---
 # Q&A cheat sheet (3 minutes)

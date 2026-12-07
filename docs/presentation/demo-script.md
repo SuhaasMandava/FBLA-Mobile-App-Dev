@@ -1,5 +1,5 @@
 ---
-tags: [triphub, presentation]
+tags: [trippal, presentation]
 created: 2026-10-25
 updated: 2026-12-02
 ---
@@ -11,7 +11,7 @@ Setup (3 min allowed before): signed in as the organizer account, Settings → L
 
 | Time | Beat | Show | Say |
 | --- | --- | --- | --- |
-| 0:00 | Why | Home | Group trips live across chats, spreadsheets and payment apps. TripHub is one place, and it all lives on the phone. |
+| 0:00 | Why | Home | Group trips live across chats, spreadsheets and payment apps. TripPal is one place, and it all lives on the phone. |
 | 0:30 | Join | Sign out, sign in as Sam, Join with Code `DEMO26`; Sam appears in the crew | Public posts never carry the code. Everyone planning around one phone shares one trip. (Links don't open Expo Go.) |
 | 1:30 | Plan | Add an activity; comment on it; post in Trip Chat tagged to it | Reminder 30 min before. |
 | 3:00 | Money | Log a split-by-shares expense | Integer cents, validation ($0 / blank name refused). |

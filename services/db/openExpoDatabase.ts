@@ -2,7 +2,7 @@ import { openDatabaseAsync, SQLiteDatabase } from 'expo-sqlite';
 import { createQueue, Db, SqlValue } from './Database';
 import { migrate } from './schema';
 
-const DATABASE_NAME = 'triphub.db';
+const DATABASE_NAME = 'trippal.db';
 
 function wrap(native: SQLiteDatabase): Db {
   const enqueue = createQueue();

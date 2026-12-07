@@ -148,7 +148,7 @@ function DoneButton() {
 }
 
 /**
- * Opens the Join screen for a join link (triphub://join/CODE) once someone is signed in.
+ * Opens the Join screen for a join link (trippal://join/CODE) once someone is signed in.
  * Waits for their trips to load first, so the Join screen opens over a settled Home screen.
  */
 function useOpenJoinLink(ready: boolean) {
@@ -261,7 +261,7 @@ export default function RootNavigator() {
             <Stack.Screen name="TripSettings" component={TripSettingsScreen} options={{ ...doneSheet, title: 'Trip Settings' }} />
             <Stack.Screen name="TripSummary" component={TripSummaryScreen} options={{ ...doneSheet, title: 'Trip Summary' }} />
             <Stack.Screen name="EditTrip" component={EditTripScreen} options={{ ...formSheet, title: 'Edit Trip' }} />
-            <Stack.Screen name="Intro" component={WelcomeScreen} options={{ ...doneSheet, title: 'How TripHub Works' }} />
+            <Stack.Screen name="Intro" component={WelcomeScreen} options={{ ...doneSheet, title: 'How TripPal Works' }} />
             {/* The chat has its own composer and manages the keyboard itself. */}
             <Stack.Screen
               name="Chat"

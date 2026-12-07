@@ -1,9 +1,9 @@
 import { normalizeInviteCode } from './inviteCode';
 
 /** The app's URL scheme, as set in app.json (`expo.scheme`). */
-export const APP_SCHEME = 'triphub';
+export const APP_SCHEME = 'trippal';
 
-/** The link that opens TripHub's Join screen with this code filled in: triphub://join/K7M9PQ */
+/** The link that opens TripPal's Join screen with this code filled in: trippal://join/K7M9PQ */
 export function buildJoinLink(code: string): string {
   return `${APP_SCHEME}://join/${normalizeInviteCode(code)}`;
 }
@@ -13,7 +13,7 @@ const VALID_CODE = /^[A-Z0-9]{6}$/;
 
 /**
  * The invite code in a join link, or null if the URL isn't one. Accepts the app's own
- * links (triphub://join/K7M9PQ, triphub:///join/k7m9pq) and the form Expo Go uses while
+ * links (trippal://join/K7M9PQ, trippal:///join/k7m9pq) and the form Expo Go uses while
  * developing (exp://192.168.1.5:8081/--/join/K7M9PQ). Codes are normalized and must have
  * the shape of an invite code, so a mangled link is ignored rather than prefilled.
  */
@@ -26,7 +26,7 @@ export function parseJoinLink(url: string | null | undefined): string | null {
 
   let path: string;
   if (scheme.toLowerCase() === APP_SCHEME) {
-    path = withoutQuery; // triphub://join/CODE: "join" is the host, so everything after :// is the route
+    path = withoutQuery; // trippal://join/CODE: "join" is the host, so everything after :// is the route
   } else if (/^exps?$/i.test(scheme)) {
     const marker = withoutQuery.indexOf('/--/'); // Expo Go puts the app's route after /--/
     if (marker < 0) return null;

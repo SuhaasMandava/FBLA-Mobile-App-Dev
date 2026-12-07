@@ -1,5 +1,5 @@
 ---
-tags: [triphub, design, screen]
+tags: [trippal, design, screen]
 created: 2026-10-25
 ---
 # Trip Hub

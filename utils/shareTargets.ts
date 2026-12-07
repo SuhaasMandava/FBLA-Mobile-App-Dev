@@ -1,4 +1,4 @@
-/** Apps TripHub can send a message to directly, without the system share sheet. */
+/** Apps TripPal can send a message to directly, without the system share sheet. */
 export type ShareTarget = 'whatsapp' | 'sms' | 'x';
 
 export const SHARE_TARGET_NAMES: Record<ShareTarget, string> = {

@@ -39,9 +39,9 @@ const STEPS: Step[] = [
 ];
 
 /**
- * The short first-run intro: what TripHub is for and how the invite code works, in three
+ * The short first-run intro: what TripPal is for and how the invite code works, in three
  * steps. Shown once before signing in (Skip or Get Started ends it), and again any time from
- * Settings → How TripHub Works.
+ * Settings → How TripPal Works.
  */
 export default function WelcomeScreen() {
   const { colors, spacing, layout, radii, scheme } = useTheme();
@@ -127,7 +127,7 @@ export default function WelcomeScreen() {
               </AppText>
               {index === 2 ? (
                 <AppText variant="footnote" color="labelSecondary" align="center">
-                  Or open triphub://join/K7M9PQ
+                  Or open trippal://join/K7M9PQ
                 </AppText>
               ) : null}
             </Card>

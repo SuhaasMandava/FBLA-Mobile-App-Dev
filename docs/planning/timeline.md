@@ -1,10 +1,10 @@
 # Project timeline
 
-How TripHub was planned and built, in the order the work happened. Dates come from the project's commit history, so they show when each piece actually landed. We worked in short **iterations**: each one picked the next most valuable slice of the prompt, built it end to end (database migration → model and validation → service → view model → screens → tests → docs), and reviewed it before starting the next.
+How TripPal was planned and built, in the order the work happened. Dates come from the project's commit history, so they show when each piece actually landed. We worked in short **iterations**: each one picked the next most valuable slice of the prompt, built it end to end (database migration → model and validation → service → view model → screens → tests → docs), and reviewed it before starting the next.
 
 ```mermaid
 gantt
-  title TripHub build timeline (2026)
+  title TripPal build timeline (2026)
   dateFormat YYYY-MM-DD
   axisFormat %b %d
   section Plan
@@ -38,7 +38,7 @@ gantt
 | Oct 15 | **Budget** | Expenses with even or by-shares splits in integer cents, budget summary, settle-up in the fewest payments, with unit tests. |
 | Oct 20 | **Usability pass** | Light/dark/device appearance setting, typed dates and times, live password match, Cancel on forms. |
 | Oct 21 | **Checklist** | Shared packing, to-do and booking items with assignees, "done by" and progress. |
-| Oct 22 | **Group features** | Announcements and activity comments; sharing to WhatsApp, Messages and X; `triphub://join/CODE` links; organizer tools; live sync; reminders; quick add; first-run intro; database rule tests (`npm run test:db`). |
+| Oct 22 | **Group features** | Announcements and activity comments; sharing to WhatsApp, Messages and X; `trippal://join/CODE` links; organizer tools; live sync; reminders; quick add; first-run intro; database rule tests (`npm run test:db`). |
 | Oct 22 | **Demo readiness** | EAS preview build profiles, demo-trip seed, graceful failure when the server is unreachable, credits and licenses, these planning documents. |
 | Next | **Device testing** | Install preview builds on two phones; run the two-phone test list; fix what it finds. |
 | Next | **Rehearsal** | Practice the 7-minute demo (README → Demo steps) and the 3-minute Q&A; time each section; prepare an offline backup (screen recording) in case venue internet fails. |

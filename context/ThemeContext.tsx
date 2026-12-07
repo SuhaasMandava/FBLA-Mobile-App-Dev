@@ -11,7 +11,7 @@ export type ThemeContextValue = Theme & {
   setPreference: (preference: ThemePreference) => void;
 };
 
-const PREFERENCE_KEY = 'triphub.themePreference';
+const PREFERENCE_KEY = 'trippal.themePreference';
 
 function isPreference(value: string | null): value is ThemePreference {
   return value === 'system' || value === 'light' || value === 'dark';

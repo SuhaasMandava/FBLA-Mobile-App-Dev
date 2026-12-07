@@ -16,7 +16,7 @@ export interface NotificationSettingsValue {
 
 export const NotificationSettingsContext = createContext<NotificationSettingsValue | undefined>(undefined);
 
-const PREFS_KEY = 'triphub.notificationPrefs';
+const PREFS_KEY = 'trippal.notificationPrefs';
 
 /** Reminder preferences and the phone's notification permission, kept in step with the system Settings app. */
 export function NotificationSettingsProvider({ children }: { children: ReactNode }) {

@@ -3,7 +3,7 @@ import { Linking } from 'react-native';
 import { parseJoinLink } from '../utils/inviteLink';
 
 export interface InviteLinkContextValue {
-  /** The code from a join link (triphub://join/CODE) that hasn't been acted on yet. */
+  /** The code from a join link (trippal://join/CODE) that hasn't been acted on yet. */
   pendingCode: string | null;
   /** Call once the Join screen has been opened with the code. */
   clearPendingCode: () => void;
