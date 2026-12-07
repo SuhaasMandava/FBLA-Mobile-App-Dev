@@ -20,5 +20,8 @@
 9. **Footer carries four things** (product, event, level, page number). Pick one.
 10. **Slide 3's "5+ apps"** has no source. Rephrase or drop the number.
 
+## Status
+Done Dec 7: all 10 fails fixed in the rebuilt deck (see five-minute-pitch).
+
 ## Next
 Redesign brief for a new session: `docs/presentation/redesign-prompt.md`.
