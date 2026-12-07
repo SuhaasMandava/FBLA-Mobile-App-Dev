@@ -17,7 +17,7 @@ Our own scoring of TripPal against the 2026–2027 Mobile Application Developmen
 | Addresses all parts of the prompt | 10 | 10 | Every prompt part has a feature, explained in the intro, README and slides 2, 8–12. Two accounts now share one trip live on Firebase (web test, Dec 6). |
 | Social media | 5 | 4 | WhatsApp and Messages open directly with the invite filled in (X sharing removed Dec 6). Not yet tried on a real phone. |
 | Data handling and storage | 5 | 5 | Members-only trips, role checks, integer cents, double validation, cache cleared on sign-out (slide 14). Now on Firebase: Auth for sign-in, `firestore.rules` deployed and enforce membership on the server, live sync (slides 6, 14). Still to try on two real phones. |
-| Documentation and copyright | 5 | 5 | README, credits and licenses, trademark note, sources (slide 18). Firebase SDK and docs credited (README, technical reference, slide 18). |
+| Documentation and copyright | 5 | 5 | README, credits and licenses, trademark note, sources (slide 17). Firebase SDK and docs credited (README, technical reference, slide 18). |
 | **Total** | **70** | **68** | |
 
 ## Still open (only people can do these)
@@ -26,4 +26,4 @@ Our own scoring of TripPal against the 2026–2027 Mobile Application Developmen
 2. **Usability sessions:** three people, five tasks each ([[usability-test-plan]]); write the results and one change made.
 3. **Real-phone checks:** WhatsApp and Messages sharing, reminders, VoiceOver or TalkBack.
 4. **Validation shots:** retake the expense and activity error screens from the live app.
-5. **Delivery (40 points, not scored yet):** timed rehearsals out loud; log each in [[rehearsal-log]]. Script runs about 6:34.
+5. **Delivery (40 points, not scored yet):** timed rehearsals out loud; log each in [[rehearsal-log]]. Script runs about 6:26.

@@ -4,14 +4,14 @@ created: 2026-12-02
 ---
 # 7-minute slide pitch
 
-The slot is 7 minutes (user, Dec 5; the file keeps its old name so links work). Deck: `TripPal-FBLA-State.pptx` only (no PDF in the repo), 19 slides, rebuilt Dec 6 around the rating sheet (slides 6, 7, 14 and 18 updated for Firebase the same day), in the app's orange and navy (no blue, no top bar): a standard title slide (no "Meet TripPal" opener), a small "Rating sheet · item" pill top-right on every content slide, and a Rating Sheet Coverage slide that maps each item to its slides. The word-for-word script is in each slide's speaker notes with a time cue such as `[1:01-1:28]`: 713 words, about 6:34 (6:57 if you speak slowly, at 110 words a minute) at about 117 words a minute plus 1.5 s per slide change, so about 25 s spare. Each note also has a **Delivery** line (where to point, where to pause) that isn't spoken. Not yet timed out loud. Advik and Suhaas take turns, one slide each; each note starts with the speaker's name and ends with who takes the next slide. Every slide uses a 1 s Morph transition (titles share the name `!!title`). The longer phone demo is in [[demo-script]]. Backup: `TripPal-FBLA-State-Walkthrough-Backup.pptx` (Morph click-through, 45 slides).
+The slot is 7 minutes (user, Dec 5; the file keeps its old name so links work). Deck: `TripPal-FBLA-State.pptx` only (no PDF in the repo), 18 slides, rebuilt Dec 6 around the rating sheet (slides 6, 7, 14 and 17 updated for Firebase the same day; Rating Sheet Coverage slide removed, user), in the app's orange and navy (no blue, no top bar): a standard title slide (no "Meet TripPal" opener), and a small "Rating sheet · item" pill top-right on every content slide (slide 3's says just "UX design", no "rationale", user). The word-for-word script is in each slide's speaker notes with a time cue such as `[1:01-1:28]`: 700 words, about 6:26 (6:49 if you speak slowly, at 110 words a minute) at about 117 words a minute plus 1.5 s per slide change, so about 30 s spare. Each note also has a **Delivery** line (where to point, where to pause) that isn't spoken. Not yet timed out loud. Advik and Suhaas take turns, one slide each; each note starts with the speaker's name and ends with who takes the next slide. Every slide uses a 1 s Morph transition (titles share the name `!!title`). The longer phone demo is in [[demo-script]]. Backup: `TripPal-FBLA-State-Walkthrough-Backup.pptx` (Morph click-through, 45 slides).
 
 ## Timing
 | Time | Speaker | Slide | Rating-sheet item |
 | --- | --- | --- | --- |
 | 0:00 | Both | Mobile Application Development (title) | Intro |
 | 0:14 | Advik | Together We Go (prompt) | All parts of the prompt |
-| 0:38 | Suhaas | The Problem | UX rationale |
+| 0:38 | Suhaas | The Problem | UX design |
 | 1:00 | Advik | Development Process | Planning process |
 | 1:30 | Suhaas | Planning and Wireframes | Planning process |
 | 1:51 | Advik | Architecture and Data Flow | Architectural pattern (MVVM) |
@@ -25,11 +25,10 @@ The slot is 7 minutes (user, Dec 5; the file keeps its old name so links work). 
 | 4:54 | Advik | Data Handling and Security | Data handling and storage |
 | 5:19 | Suhaas | Made for the Whole Crew | User journey |
 | 5:38 | Advik | Designed for Everyone | Accessibility |
-| 5:57 | Suhaas | Rating Sheet Coverage | Every item |
-| 6:06 | Advik | Sources and Credits | Documentation and copyright |
-| 6:20 | Suhaas | Together We Go. | Close, then Q&A |
+| 5:57 | Suhaas | Sources and Credits | Documentation and copyright |
+| 6:12 | Advik | Together We Go. | Close, then Q&A |
 
-If running long, cut in this order: say Rating Sheet Coverage in one line, then skip Designed for Everyone (save it for Q&A).
+If running long, skip Designed for Everyone (save it for Q&A).
 
 ## Tips (researched Dec 2, 2026)
 Sources: klutchprep.com FBLA presentation guide, compprep.app FBLA presentation events guide (2026-27 rules), Georgia FBLA presentation tips. Confirm our state's exact time limit and equipment rules with the adviser; state rules can differ from nationals.

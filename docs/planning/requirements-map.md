@@ -44,4 +44,4 @@ How each part of the 2026–2027 FBLA Mobile Application Development topic, **"T
 | All parts of the prompt | Table above, the intro, and the README | README → How it answers the FBLA topic | 2, 8–12 |
 | Social media | WhatsApp and Messages open directly with the invite filled in, plus the system share sheet | `ShareService`, `shareTargets.test.ts` | 8, 12 |
 | Data handling and storage | Members-only trips, role checks, integer cents, double validation, per-user cache cleared on sign-out | `services/firebase/`, `firestore.rules` (deployed) | 6, 14 |
-| Documentation and copyright | README, credits and licenses, trademark note, sources | README → Credits | 18 |
+| Documentation and copyright | README, credits and licenses, trademark note, sources | README → Credits | 17 |
