@@ -1,8 +1,8 @@
 # TripPal: technical reference
 
-The full developer manual (setup, EAS builds, demo seed, architecture, database schema, access rules, credits). The friendly overview for judges is the root `README.md`.
+The full developer manual (setup, EAS builds, demo seed, architecture, Firestore collections, security rules, credits). The friendly overview for judges is the root `README.md`.
 
-TripPal is a group trip planner for phones, built with Expo and React Native, with all its data in a SQLite database on the phone. A group creates or joins a trip with an invite code, plans the days together, splits what it spends, shares a packing and to-do list, and talks it through.
+TripPal is a group trip planner for phones, built with Expo and React Native, with its data in Firebase (Cloud Firestore and Firebase Authentication) so everyone on a trip sees the same plan live. A group creates or joins a trip with an invite code, plans the days together, splits what it spends, shares a packing and to-do list, and talks it through.
 
 ## FBLA Mobile Application Development
 
@@ -16,7 +16,7 @@ TripPal is our entry for the **FBLA Mobile Application Development** event, 2026
 | The prompt asks for | TripPal |
 | --- | --- |
 | **Multiple users** | Accounts; create a trip (you're its organizer) or join one with a 6-character invite code or a `trippal://join/CODE` link. Everyone on a trip sees the same data. |
-| **Collaboration** | Any member can plan the itinerary and share the checklist; everyone on the trip sees the same lists (accounts share one phone's database). |
+| **Collaboration** | Any member can plan the itinerary and share the checklist; everyone on the trip sees the same lists, updated live on every phone. |
 | **Communication** | A group chat for each trip, organizer announcements (latest one on Home) and a comment thread on every activity. |
 | **Scheduling** | Day-by-day itinerary within the trip's dates, reorderable, with "Coming Up" on Home and reminders 30 minutes before each timed activity. |
 | **Budgeting** | Trip budget, expenses split evenly or by shares in exact integer cents, what's left, and a settle-up in the fewest payments. Alerts when someone else logs an expense. |
@@ -37,8 +37,8 @@ About 7 minutes with two phones (A = organizer, B = member). Before presenting, 
 4. **Money** (1.5 min). On B, log an expense split by shares; A gets an alert and the budget and settle-up change. Point out integer cents and validation (try $0 or a blank name). Then tap a settle-up payment, **Mark as paid**, and open **Trip Summary**.
 5. **Organize** (1 min). On A, paste a packing list into Checklist quick add; tick one on B and watch it tick on A ("Done by …").
 6. **Manage** (30 s). Trip Settings: Make Organizer, Remove from Trip, the confirmation, and why the last organizer can't leave.
-7. **Reliability and access** (30 s). Airplane mode on A: saved data, offline banner, edits refused politely; back online, it catches up. Dark mode and large text.
-8. **Under the hood** (30 s). MVVM layers below, the access rules in `services/`, and the unit and database tests.
+7. **Reliability and access** (30 s). Close and reopen the app on A: the last saved data shows at once while Firestore loads. Dark mode and large text.
+8. **Under the hood** (30 s). MVVM layers below, the security rules in `firestore.rules`, and the unit and service tests.
 
 Judges may not scan QR codes or click links, so show invites on the phones themselves.
 
@@ -49,20 +49,28 @@ npm install
 npx expo start
 ```
 
-There is nothing to configure: no server, account or `.env` file. The app keeps all its data in a SQLite database on the phone (`expo-sqlite`, included in Expo Go). Start with `npx expo start --offline` on a slow connection, so Expo doesn't wait on network checks. Checks to run before committing:
+The app needs a Firebase project. Copy `.env.example` to `.env` and fill in the six `EXPO_PUBLIC_FIREBASE_*` values from the Firebase console (Project settings → Your apps → Web app). None of them is secret: what each person can read or change is decided by `firestore.rules`. The project needs Cloud Firestore and the Email/Password sign-in provider turned on; the free Spark plan is enough. Deploy the rules after any change to them:
+
+```bash
+npx firebase-tools deploy --only firestore:rules
+```
+
+Everything used is in Expo Go (the Firebase JS SDK has no native code). Start with `npx expo start --offline` on a slow connection, so Expo doesn't wait on network checks. Checks to run before committing:
 
 ```bash
 npx tsc --noEmit   # types
 npx expo lint .    # lint (the bare `expo lint` only checks components/)
-npm test           # unit tests (Jest): models, validation, links, dates, and the database services
+npm test           # unit tests (Jest): models, validation, links, dates, and the services
 npm run check:contrast  # WCAG contrast of the color tokens
 ```
 
-The database tests (`services/__tests__/localDatabase.test.ts`) run the real schema in Node's built-in SQLite and check the access rules as several different accounts. They need Node 22.13 or newer.
+The service tests (`services/__tests__/firestoreServices.test.ts`) run every service against an in-memory store and sign-in (`services/firebase/testing/`) and check the access rules as several different accounts. They don't touch the real Firebase project, and they don't test `firestore.rules` itself; the rules were checked by hand with two accounts on the web (Dec 6, 2026): every feature, including refusals such as a removed member's old code.
 
 ### Where the data lives
 
-One file, `trippal.db`, in the app's private storage, created on first launch (`services/db/openExpoDatabase.ts`). The schema is a list of numbered steps in `services/db/schema.ts`; the phone remembers how far it got (`PRAGMA user_version`) and only runs new steps. To change the schema, add a step, never edit an old one. Ticket photos are files in the app's folder (`services/TicketPhotoFiles.ts`), named by the path saved on the ticket. Uninstalling the app erases everything. **Data is not backed up or synced to any other device.**
+- **In Firestore.** Every trip and everything on it, in flat collections (see [Firestore collections](#firestore-collections)). Firebase keeps it, so it survives uninstalling the app and follows the account to any phone.
+- **In Firebase Authentication.** Email and password. TripPal never sees or stores passwords. The login is kept on the phone (AsyncStorage) between launches.
+- **On the phone.** A per-user copy of what each screen last showed (`services/CacheService.ts`, AsyncStorage, keys starting `cache:v1`), so screens draw at once, and copies of ticket photos (`services/TicketPhotoFiles.ts`, not on the web). Both are cleared on sign-out; a trip's copies are cleared when you leave or delete it.
 
 ### Building a preview (EAS)
 
@@ -74,7 +82,7 @@ One file, `trippal.db`, in the app's private storage, created on first launch (`
 | `preview-simulator` | The same, but an iOS Simulator build | Demoing on a Mac without an Apple Developer account |
 | `production` | Store builds (Android `.aab`, App Store iOS) with the build number bumped automatically | Publishing |
 
-**Environment variables.** None. The app has no server address or keys; everything is stored on the phone.
+**Environment variables.** The six `EXPO_PUBLIC_FIREBASE_*` values from `.env` must also be set in the EAS environment the profile uses (`preview` or `production`), because `.env` isn't uploaded with the build. Without them the build opens to "TripPal isn't set up yet".
 
 **First build.** Link the project to your Expo account once (this adds `extra.eas.projectId` to `app.json`), then build:
 
@@ -90,18 +98,19 @@ The first build asks for an Android package name and iOS bundle identifier (for 
 
 ### Demo mode
 
-**Settings → Load Demo Trip** (`services/DemoService.ts`) fills the phone with **Smoky Mountains Weekend** (invite code `DEMO26`), starting today, with 7 activities (one later today, so a reminder can fire during the demo), 4 expenses ($838.95 of a $1,500 budget, split evenly), 8 checklist items with some done, an announcement, comment threads, 3 chat messages and a ticket. You are its organizer; two crew accounts, Maya and Jordan (`demo.member@example.com`, `demo.friend@example.com`), are created as members. Loading it again deletes the old demo trip and rebuilds it around today's date.
+**Settings → Load Demo Trip** (`services/DemoService.ts`) adds **Smoky Mountains Weekend** (invite code `DEMO26`) to the signed-in account, starting today, with 7 activities (one later today, so a reminder can fire during the demo), 4 expenses ($838.95 of a $1,500 budget, split evenly), 8 checklist items with some done, an announcement, comment threads, 3 chat messages and a ticket. You are its organizer; a sample crew (Maya, Jordan, Priya, Marcus, Sofia and Ethan) are members. They are profiles with ids starting `demo-` and have no logins. It also adds **Spring Break 2027** (code `VOTE27`), still in its planning stage with destination voting open. Loading again deletes both demo trips and rebuilds them around today's date. If another account's demo already holds a code, a fresh code is used.
 
-To show joining: sign out, create a second account, and join with `DEMO26` from the Welcome screen. Both accounts live on the same phone.
+To show joining: sign in with a second account on another phone (or another browser), and join with the trip's code. Changes then appear on both live.
 
-### If the database can't open
+### If something goes wrong
 
-- **The database file can't be opened** (almost always a full phone). A "TripPal can't open its saved data" screen appears instead of a crash (`DatabaseGate` in `App.tsx`).
+- **Firebase settings missing** (no `.env`, or EAS env vars not set). A "TripPal isn't set up yet" screen appears instead of a crash (`FirebaseGate` in `App.tsx`, message from `firebaseConfigError`).
+- **A change the rules refuse, or a network failure.** Services turn it into a plain-language message (`services/errors.ts`); the screen shows it and keeps what was typed.
 - **Anything unexpected while drawing a screen.** A "Something went wrong" screen with Try Again (`components/ErrorBoundary.tsx`), never a blank or red screen.
 
 ## Architecture (MVVM)
 
-TripPal follows Model–View–ViewModel. Screens only draw and forward taps; view models (React context providers and hooks) hold state and turn taps into changes; models are plain TypeScript with the rules, testable without React or a network; services are the only code that talks to the phone's database or the device.
+TripPal follows Model–View–ViewModel. Screens only draw and forward taps; view models (React context providers and hooks) hold state and turn taps into changes; models are plain TypeScript with the rules, testable without React or a network; services are the only code that talks to Firebase or the device.
 
 ```mermaid
 flowchart TB
@@ -122,8 +131,9 @@ flowchart TB
     data["TripService, ExpenseService, ChecklistService, CommunicationService, AuthService"]
     device["CacheService, NetworkService, NotificationService, ShareService, RealtimeService"]
   end
-  subgraph Database["On the phone"]
-    db[("SQLite: trippal.db")]
+  subgraph Backend["Firebase (services/firebase/)"]
+    db[("Cloud Firestore + firestore.rules")]
+    auth[("Firebase Authentication")]
   end
   phone[("Phone: saved data, notifications, other apps")]
 
@@ -136,22 +146,24 @@ flowchart TB
   forms --> data
   sync --> device
   data --> db
+  data --> auth
+  device --> db
   device --> phone
 ```
 
-A change flows one way: a screen calls a view-model function (for example `addExpense`), which validates with a model, saves through a service, and updates state; the screen redraws. There is no server, so nothing arrives from elsewhere.
+A change flows one way: a screen calls a view-model function (for example `addExpense`), which validates with a model, saves through a service to Firestore, and updates state; the screen redraws. Changes made on other phones come back through `RealtimeService` (Firestore listeners), which `useLiveSync` feeds into the same view models.
 
 ### How the code is organized
 
 | Folder | What lives there |
 | --- | --- |
 | `models/` | Plain data types, row mapping, and rules. Validation lives here as zod schemas (`TripForm`, `ItineraryForm`, `ExpenseForm`, `ChecklistForm`, `MessageForm`, `AuthForm`); the money math (splits, budget summary, settle-up) is `BudgetCalculator`. No React, no network. Unit tests sit next to them in `models/__tests__/`. |
-| `services/` | Everything that talks to the SQLite database (`services/db/`) or the device: `TripService`, `ExpenseService`, `ChecklistService`, `CommunicationService`, `AuthService`, `CacheService`, `NetworkService`, `ShareService` (system share sheet, WhatsApp, Messages and X links), `NotificationService` (local reminders and alerts), `RealtimeService` (a no-op now), `DemoService` (the sample trip). They throw typed errors with user-safe messages. |
+| `services/` | Everything that talks to Firebase (`services/firebase/`) or the device: `TripService`, `ExpenseService`, `ChecklistService`, `CommunicationService`, `AuthService`, `CacheService`, `NetworkService`, `ShareService` (system share sheet, WhatsApp and Messages links), `NotificationService` (local reminders and alerts), `RealtimeService` (Firestore listeners for live updates), `TicketPhotoService` (photos in Firestore), `DemoService` (the sample trip). They throw typed errors with user-safe messages. |
 | `context/`, `hooks/` | App state (auth, trips, itinerary, expenses, checklist, messages, network, theme) and the form hooks that tie react-hook-form to the models and services. |
 | `theme/` | Design tokens (`theme.ts`): colors for light and dark, type roles, spacing, radii, motion. Read through `useTheme()`. |
 | `screens/`, `components/` | Presentation only. Navigation is React Navigation (`App.tsx` → `screens/RootNavigator.tsx`). Screens are built from the shared components; none defines its own button, row, or field styles. |
 | `scripts/` | `check-contrast.js` (WCAG check of the color tokens)|
-| `services/db/` | The SQLite layer: `Database.ts`, `openExpoDatabase.ts`, `schema.ts` (numbered steps), `support.ts` (signed-in user, membership checks). `supabase/` is the old server's SQL, kept for history and unused. |
+| `services/firebase/` | The Firebase layer: `firebase.ts` (config from `.env`), `Store.ts` (the small read/write/listen interface services use), `firestoreStore.ts` (it, on Firestore), `authPort.ts` and `authBackend.ts` (Firebase Auth), `support.ts` (signed-in user, collection names, membership checks, deleting a trip with everything on it), `testing/` (in-memory versions for Jest). `supabase/` is an older server's SQL, kept for history and unused. |
 
 Forms use react-hook-form, with the rules themselves written in zod under `models/` so they can be tested without React.
 
@@ -162,7 +174,7 @@ The Itinerary tab is the trip day by day, from the start date to the end date, h
 - **Time order.** A new or retimed activity slots in before the first one that starts later; the order people set by hand is otherwise kept. Home's Next stop skips activities that have already started.
 - **Plan together.** Any member can add an activity (title, day, optional time, place and notes), edit it, or reorder a day with **Edit** and the arrows. Screen-reader users get Move earlier / Move later on every activity at any time. Only whoever added an activity, or an organizer, can delete it.
 - **Talk about it.** The bubble on each activity shows how many comments it has and opens its thread (see Announcements and comments).
-- **Validation.** Syntactic: a title (up to 100 characters), a real date, a time like 9:30 pm, and length limits on place and notes. Semantic: the day must fall within the trip's dates (also enforced by a database trigger), and trip dates can't later be shortened around a planned activity.
+- **Validation.** Syntactic: a title (up to 100 characters), a real date, a time like 9:30 pm, and length limits on place and notes. Semantic: the day must fall within the trip's dates (checked again in `TripService`), and trip dates can't later be shortened around a planned activity.
 - **Reminders** go off 30 minutes before activities with a start time (see Reminders).
 
 ## Budget and settle-up
@@ -172,60 +184,60 @@ The Budget tab shows what the active trip has spent against its budget (with how
 - **Expenses.** Description, amount, category, who paid, and how it's split: **evenly** among the people you pick, or **by shares** (a couple takes 2). Each person's amount previews as you type, and the sheet warns before an expense takes the trip over budget.
 - **Exact money.** Amounts are integer cents. A split always adds up to exactly the expense; leftover cents go to the largest remainders, ties in roster order (`BudgetCalculator.splitByShare`).
 - **Settle-up in the fewest payments.** Each person's balance is what they paid minus what they owe. People can always settle in one fewer payment than there are people with a balance, and every group within them whose balances cancel out saves one more. `BudgetCalculator.settleUp` searches for the largest number of such groups exactly (fine for groups up to 15 people; larger groups fall back to pairing the largest debtor with the largest creditor), then settles each group. The tests include a case where the simple pairing needs 4 payments and TripPal needs 3.
-- **Mark as paid.** Tapping a suggested payment (if you're the person being paid, or an organizer) records it in the `settlements` table. Recorded payments are added to the balances, so the remaining settle-up shrinks to zero; either person or an organizer can undo one.
-- **Who can change what.** You log what you paid; an organizer can log an expense for anyone. Only whoever paid, or an organizer, can edit or delete it. The app hides editing from everyone else, and the database enforces the same rule (see `expenses` below).
-- **Validation.** Syntactic: description required and under 80 characters, an amount like `42.50`, whole-number shares from 0 to 99. Semantic: more than $0 and at most $1,000,000, the payer and everyone in the split are on the trip, and at least one person shares the cost. The database checks the split again with a trigger.
+- **Mark as paid.** Tapping a suggested payment (if you're the person being paid, or an organizer) records it in the `settlements` collection. Recorded payments are added to the balances, so the remaining settle-up shrinks to zero; either person or an organizer can undo one.
+- **Who can change what.** You log what you paid; an organizer can log an expense for anyone. Only whoever paid, or an organizer, can edit or delete it. The app hides editing from everyone else, and `firestore.rules` enforces the same rule on the server.
+- **Validation.** Syntactic: description required and under 80 characters, an amount like `42.50`, whole-number shares from 0 to 99. Semantic: more than $0 and at most $1,000,000, the payer and everyone in the split are on the trip, and at least one person shares the cost. `ExpenseService` checks the split again before saving.
 
 ## Checklist
 
 The Checklist tab is one shared list per trip, in three groups: **Packing**, **To-Do** and **Bookings**. A header card shows progress ("5 of 12 done"), and each group shows its own count.
 
-- **Everyone sees the same list.** Items live in the database, so any member can add an item, tick it off, rename it, move it to another group, assign it to a member, or reopen it. Pull down to refresh; it also reloads when the connection returns. Open items sit above finished ones.
-- **Who did it.** A finished item says "Done by Alex". The database records who ticked it and when (from the caller's own id, in a trigger), so nobody can tick an item on someone else's behalf.
+- **Everyone sees the same list.** Items live in Firestore, so any member can add an item, tick it off, rename it, move it to another group, assign it to a member, or reopen it, and every phone on the trip updates live. Pull down to refresh. Open items sit above finished ones.
+- **Who did it.** A finished item says "Done by Alex". `ChecklistService` records who ticked it and when, from the signed-in account, never from what the screen sends.
 - **Who can delete.** The member who added an item, or a trip organizer, like the itinerary. The app only offers Delete to them.
 - **Ticking is instant.** The check appears straight away and is put back, with a message, if it can't be saved.
 - **Quick add.** The box under the progress card adds items fast: pick Packing, To-Do or Bookings once, then type an item and press return, again and again (the keyboard stays up). Pasting a list adds one item per line, with bullets, numbers and checkboxes stripped and repeats skipped, up to 25 at a time. If one can't be saved, what wasn't added stays in the box.
-- **Validation.** Syntactic: a name is required and at most 100 characters, and the group is one of the three. Semantic: the assignee must be a member of the trip (an item assigned to someone who later leaves shows as assigned to "a former member" and can still be ticked or reassigned). The database checks the same rules with constraints and a trigger.
+- **Validation.** Syntactic: a name is required and at most 100 characters, and the group is one of the three. Semantic: the assignee must be a member of the trip (an item assigned to someone who later leaves shows as assigned to "a former member" and can still be ticked or reassigned). `ChecklistService` checks the same rules again before saving.
 
 ## Tickets
 
 The Tickets tab holds the active trip's tickets and bookings (flights, trains and buses, attractions, shows), coming ones first.
 
-- **One ticket** shows its confirmation code in large type, then who it is for, where, the seat or gate, and notes. Saved tickets open offline.
+- **One ticket** shows its confirmation code in large type, then who it is for, where, the seat or gate, and notes. Tickets already opened show at once from the phone's saved copy.
 - **Who can see and change them.** Everyone on the trip sees every ticket, including its code. Any member adds one; whoever added it, or an organizer, can edit or delete it.
-- **Validation.** Syntactic: a name under 80 characters, a real date and time, a code made of letters, numbers, spaces and `- . _ / #`. Semantic: the date is within a week of the trip, and the holder is on the trip. A trigger checks both again (`015_tickets.sql`).
+- **Validation.** Syntactic: a name under 80 characters, a real date and time, a code made of letters, numbers, spaces and `- . _ / #`. Semantic: the date is within a week of the trip, and the holder is on the trip. `TicketService` checks both again.
 - **Samples.** While a trip has no tickets, four made-up ones (codes starting `DEMO`) show how the tab looks. They are never saved (`models/SampleTickets.ts`).
-- **Photo.** One picture per ticket (JPEG, PNG, WebP or HEIC, up to 5 MB), chosen from the phone or taken with the camera. Tapping it fills the screen on white for scanning. Pictures are files in the app's own folder on the phone; whoever added the ticket, or an organizer, can add or remove them. On the web they can't be saved.
-- **Offline photos.** While there's a connection, the app saves a copy of each ticket photo on the phone (`services/TicketPhotoFiles.ts`, not on the web). Copies are removed on sign-out and when leaving a trip.
+- **Photo.** One picture per ticket (JPEG, PNG, WebP or HEIC, up to 5 MB), chosen from the phone or taken with the camera. Tapping it fills the screen on white for scanning. Pictures are shrunk to at most 1200 px on the long side and under 700 KB (`PhotoPickerService`, with `expo-image-manipulator`) and saved in Firestore, one document per photo in `ticket_photos`, so everyone on the trip sees them. Firebase Storage isn't used because it needs the paid Blaze plan. Whoever added the ticket, or an organizer, can add or remove a photo.
+- **Photo copies.** Once a photo has been shown, the app keeps a copy on the phone so it opens without downloading again (`services/TicketPhotoFiles.ts`, not on the web). Copies are removed on sign-out and when leaving a trip.
 - PDF files and wallet passes aren't supported.
 
 ## First run
 
-A three-step intro (`screens/WelcomeScreen.tsx`) opens the first time the app is launched on a phone, before signing in: plan the trip together, invite with a code, and how friends join (typing the code or opening the link). **Skip** or **Get Started** goes to sign-in, and it isn't shown again on that phone. **Settings → How TripPal Works** replays it.
+A four-step intro (`screens/WelcomeScreen.tsx`) opens the first time the app is launched on a phone, before signing in: plan the trip together, invite with a code, how friends join (typing the code or opening the link), and a last step that maps each part of the FBLA prompt to the tab that answers it. **Skip** or **Get Started** goes to sign-in, and it isn't shown again on that phone. **Settings → How TripPal Works** replays it.
 
 ## Organizer tools
 
 **Trip Settings** (from the bottom of Home, or Settings → Current Trip) shows the trip's details and members.
 
-- **Edit the trip** (organizers). Name, destination, dates and budget, with the same rules as creating a trip, plus two more: a trip that has already started keeps its start date (only a *new* start date can't be in the past), and the dates must still cover every planned activity. The database checks the second rule too.
-- **Manage members** (organizers). Tap someone to **Make Organizer** or **Remove from Trip**. Removing someone gives the trip a new invite code, so theirs stops working (`017_new_code_on_removal.sql`). Screen-reader users get both as actions on the row.
+- **Edit the trip** (organizers). Name, destination, dates and budget, with the same rules as creating a trip, plus two more: a trip that has already started keeps its start date (only a *new* start date can't be in the past), and the dates must still cover every planned activity. `TripService` checks the second rule too.
+- **Manage members** (organizers). Tap someone to **Make Organizer** or **Remove from Trip**. Removing someone gives the trip a new invite code, so theirs stops working (`TripService`). Screen-reader users get both as actions on the row.
 - **Leave the trip** (anyone). Every trip keeps at least one organizer, so the last organizer is told to make someone else organizer first, or delete the trip.
 - **Delete the trip** (organizers). Removes it for everyone, along with its itinerary, expenses, checklist and messages.
-- **Confirmation and safety.** Every one of these asks first and says what will happen. They need a connection (and say so offline). Leaving or deleting also clears that trip's saved data from the phone. Expenses involving someone who leaves stay in the budget under their name, marked "(left)", and can still be renamed or marked as paid (`014_departures_and_crew_sync.sql`). A deleted account shows as "Former member".
+- **Confirmation and safety.** Every one of these asks first and says what will happen. They need a connection. Leaving or deleting also clears that trip's saved data from the phone. Expenses involving someone who leaves stay in the budget under their name, marked "(left)", and can still be renamed or marked as paid (the trip keeps their id in `former_ids`). A deleted account shows as "Former member".
 
 ## Announcements and comments
 
-Two lightweight ways for the group to talk, both stored per trip in the database.
+Two lightweight ways for the group to talk, both stored per trip in Firestore.
 
 - **Announcements.** Organizers post updates for everyone (meeting times, changes, reminders). Home shows the latest one; **Announcements** lists them all, newest first, with the composer at the bottom for organizers. Members read them.
 - **Comments on activities.** Every itinerary activity has a comment thread. The bubble button on each activity on the Itinerary shows how many comments it has and opens the thread; any member can comment.
-- **Who can delete.** An announcement: any organizer. A comment: whoever wrote it, or an organizer. Nothing is ever edited: post a correction instead. The app only shows Delete to people allowed to use it, and the database enforces the same rules (see `trip_announcements` and `activity_comments` below).
-- **Validation.** Syntactic: some text, at most 500 characters (line endings tidied and runs of blank lines collapsed first). Semantic: only an organizer can post an announcement, and a comment's activity must still exist. The database checks the length again and works out a comment's trip from its activity, so a comment can't be attached to a trip you aren't on.
-- **Offline.** Messages are saved on the phone with everything else and readable offline; posting needs a connection and says so up front.
+- **Who can delete.** An announcement: any organizer. A comment: whoever wrote it, or an organizer. Nothing is ever edited: post a correction instead. The app only shows Delete to people allowed to use it, and `firestore.rules` enforces the same rules on the server.
+- **Validation.** Syntactic: some text, at most 500 characters (line endings tidied and runs of blank lines collapsed first). Semantic: only an organizer can post an announcement, and a comment's activity must still exist. `CommunicationService` checks the length again and takes a comment's trip from its activity, and the rules only accept a comment on a trip you are on.
+- **Saved copy.** The latest messages are kept in the phone's saved copy, so they show at once on opening; posting needs a connection.
 
 ## Group chat
 
-One conversation per trip, opened from the **Trip chat** tile on Home, which counts unread messages. Any member sends; a message can be tagged to an itinerary activity. Whoever wrote a message, or an organizer, can delete it; nothing is edited. The latest 200 messages are loaded and saved for offline reading (`013_trip_chat.sql`, `context/ChatContext.tsx`).
+One conversation per trip, opened from the **Trip chat** tile on Home, which counts unread messages. Any member sends; a message can be tagged to an itinerary activity. Whoever wrote a message, or an organizer, can delete it; nothing is edited. New messages appear live on every phone (`services/ChatService.ts`, `context/ChatContext.tsx`).
 
 ## Sharing and invite links
 
@@ -262,7 +274,12 @@ Accessibility commitments, checked before each release:
 
 ## Live updates
 
-There are none, because there is only one phone's database: every screen updates from its own saves. `hooks/useLiveSync.ts` and `services/RealtimeService.ts` remain as a no-op so the screens that call them didn't have to change; `RealtimeService.subscribe` reports `live` immediately and never sends changes.
+What one person changes appears on everyone else's phone within a second or two, without refreshing. `services/RealtimeService.ts` opens a Firestore listener (`onSnapshot`) for each of the open trip's collections, and `hooks/useLiveSync.ts` passes each added, changed or removed document to the Trip, Itinerary, Expense, Checklist, Communication and Chat view models. Trip and member changes share one listener, because membership is stored on the trip document. Two details:
+
+- A listener's first answer is the data already loaded, so it is skipped.
+- A phone's own writes are skipped too (`metadata.hasPendingWrites` in `firestoreStore.ts`), because the screen has already added them; without this, new rows showed twice.
+
+If you are removed from a trip, it disappears from your Home live.
 
 ## Reminders
 
@@ -275,39 +292,41 @@ Local notifications, scheduled by the phone itself (`services/NotificationServic
 
 ## Offline behavior
 
-Nothing needs a connection. `services/NetworkService.ts` always reports online, so the offline banner never appears and no change is ever refused for lack of signal. Trips, itineraries, money, tickets and photos are read from the phone. Per-user saved copies (`services/CacheService.ts`) still make screens show their last data instantly while the database answers. Signing out keeps all trips on the phone; deleting an account removes that person and the trips only they were on.
+TripPal needs a connection to load fresh data and to save changes. Each screen first shows its saved copy from the phone (`services/CacheService.ts`), then the live data from Firestore. Ticket photos already opened load from the phone's copy. `services/NetworkService.ts` still reports online all the time (a leftover from the on-phone version), so the offline banner (`components/OfflineBanner.tsx`) doesn't appear yet; detecting a lost connection is a known gap. Signing out clears that person's saved copies from the phone; their trips stay in Firestore for the next sign-in. Deleting an account removes that person, and the trips only they were on.
 
-## Database schema
+## Firestore collections
 
-SQLite, defined in `services/db/schema.ts`. Ids are random UUID text. Dates are `YYYY-MM-DD` text, times `HH:MM`, timestamps ISO text, money integer cents; `splits` and `shares` are JSON text. Foreign keys are on. Deleting a trip removes everything on it; deleting a profile removes their trip memberships, expenses they paid and payments they took part in, and blanks "created by", assignee and ticket-holder fields.
+Flat collections, defined in `services/firebase/support.ts` (`C`). Every document except profiles, trips and invites carries a `trip_id`. Ids are random UUIDs. Field names are snake_case so the models didn't change in the move from SQLite. Dates are `YYYY-MM-DD` strings, times `HH:MM`, timestamps ISO strings, money integer cents. There are no composite indexes: services sort on the phone. Deleting a trip deletes everything on it, children first (`deleteTripCascade`).
 
-| Table | Holds | Notes |
+| Collection | Holds | Notes |
 | --- | --- | --- |
-| `accounts` | email (unique, case-insensitive), salted SHA-256 password hash | Sign-in is local to the phone. |
-| `profiles` | display name (1 to 50 characters) | One per account; what other members see. |
-| `app_state` | key and value | Remembers who is signed in (`current_user`). |
-| `trips` | name (3 to 50), destination, dates, budget, invite code | End date is not before the start; code is 6 characters A to Z and 0 to 9, unique. |
-| `trip_members` | trip, user, role (`organizer` or `member`) | A trip always keeps one organizer. |
-| `itinerary_items` | day, title, time, location, notes, `sort_order` | Day must fall within the trip. |
+| `profiles` | display name (1 to 50 characters) | Document id is the Firebase Auth user id; what other members see. Demo crew ids start with `demo-`. |
+| `trips` | name (3 to 50), destination, dates, budget, invite code, stage, `member_ids`, `organizer_ids`, `former_ids` | Membership lives on the trip, so one read answers "may this person do this". A trip always keeps one organizer. |
+| `invites` | `trip_id` | Document id is the 6-character code (A to Z, 0 to 9). Looked up by exact code; can't be listed. |
+| `itinerary_items` | day, title, time, location, notes, `sort_order`, `created_by` | Day within the trip. |
 | `expenses` | payer, description, amount, category, `splits`, `shares` | Amount 1 cent to $1,000,000. |
 | `settlements` | from, to, amount | The two people differ. |
 | `checklist_items` | title, category, assignee, done, completed by and at | |
 | `trip_announcements`, `activity_comments`, `trip_messages` | body (1 to 500), author, time | Comments belong to an activity; chat can mention one. |
 | `tickets` | title, kind, day, time, location, confirmation code, seat, notes, holder, `photo_path` | |
+| `ticket_photos` | the shrunk photo as base64 text, its type, `created_by` | A Firestore document holds at most 1 MiB, so photos stay under 700 KB. |
+| `trip_ideas`, `idea_votes` | suggested destinations; one vote per person per trip (id `<trip>_<voter>`) | Destination voting while a trip is in its ideas or voting stage. |
 
-### Access rules
+### Security rules
 
-SQLite has no row-level security, so the rules are checked in the service files before anything is written (`services/*Service.ts`, using `Session` and the membership helpers in `services/db/support.ts`). They are the same rules the old server enforced, and `localDatabase.test.ts` covers them:
+`firestore.rules` is the real enforcement: Firebase checks it on its servers for every read and write, whatever the app sends. The services check the same rules first so people get a friendly message instead of a refusal. `firestoreServices.test.ts` covers the service checks.
 
-- You only see and change trips you are a member of. Only an organizer can edit or delete a trip, post announcements, promote or remove members.
-- Any member can plan the itinerary, add checklist items, tickets, comments and chat messages. Whoever added an item, or an organizer, can delete it (tickets: edit too).
-- An expense can be added or changed by whoever paid, or an organizer. The payer and everyone in the split must be on the trip and the split must add up to the amount. Editing only the wording of an old expense still works after someone in it has left.
+- Signed-in people only. You only see trips whose `member_ids` include you, and only that trip's documents. Only an organizer can edit or delete a trip, post announcements, promote or remove members.
+- Joining: anyone with the exact invite code may add themselves, and only themselves. Leaving: you may remove only yourself. A trip can never be left without an organizer.
+- Any member can plan the itinerary, add checklist items, tickets, ideas, comments and chat messages, always as themselves. Whoever added something, or an organizer, can delete it (tickets: edit too).
+- An expense can be added or changed by whoever paid, or an organizer. The services also check that the payer and everyone in the split are on the trip and that the split adds up. Editing only the wording of an old expense still works after someone in it has left.
 - A payment can be recorded by the person paid or an organizer; either person or an organizer can undo it. People who left a trip can still be settled with while they appear in its money.
 - Trip dates can't be changed to leave an activity outside them. A ticket may be up to 7 days outside the trip.
 - Removing someone else from a trip changes the invite code, so a shared code can't bring them back. Leaving yourself doesn't.
-- Deleting an account is refused while you are the only organizer of a trip that has other members.
+- Deleting an account needs a sign-in within the last few minutes, and is refused while you are the only organizer of a trip that has other members.
+- A photo must be an image, under 1,000,000 characters, added by the signed-in person.
 
-These are checks in the app, not a security boundary: anyone with access to the unlocked phone's files could read the database. That matches the app's purpose (a trip planner, no payments, no sensitive data).
+Firebase also encrypts the data in transit and at rest. TripPal holds no payment details or other sensitive data.
 
 ## Credits and licenses
 
@@ -362,4 +381,5 @@ Licenses are as declared by each package (`npm ls` and each package's `package.j
 
 - **Remove the vendored design-review skill.** `.claude/skills/apple-design/` (and `skills-lock.json`) is a third-party Claude Code skill containing summaries of Apple's Human Interface Guidelines. It was a development aid for the design review, isn't part of the app, and its content isn't ours to redistribute. Delete it from the copy of the repository you submit, or check its license first. It is flagged here and left in place for now.
 - **LICENSE.** Make sure `LICENSE` names the team, not the Expo template.
-- **Secrets.** None: the app has no server keys. Delete `.env` (it only held the old Supabase keys).
+- **Secrets.** None: the Firebase web config isn't secret (the rules decide access). `.env` is git-ignored; judges building the app need their own copy or the EAS env vars.
+- **Test data.** Delete the test accounts and demo data in the Firebase console (see the notes in `docs/current-work.md`).

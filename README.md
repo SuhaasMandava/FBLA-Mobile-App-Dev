@@ -76,7 +76,7 @@ Settings holds your profile and name, the current trip, reminder switches, and a
 | **Plan the days** | A shared day-by-day itinerary. Anyone can add, edit or reorder activities. Each activity has its own comment thread. |
 | **Never miss a plan** | Reminders arrive 30 minutes before every activity that has a start time. |
 | **Stay in touch** | A group chat for each trip, where a message can be tagged to an activity. Every activity has comments, and organizers post announcements shown on the home screen. |
-| **Keep tickets handy** | Flights, park passes and shows in one Tickets tab, soonest first, with the confirmation code large enough to show at the gate. Add a photo of a boarding pass or QR code and show it full screen. Tickets and their photos are saved on the phone and open with no signal. |
+| **Keep tickets handy** | Flights, park passes and shows in one Tickets tab, soonest first, with the confirmation code large enough to show at the gate. Add a photo of a boarding pass or QR code and show it full screen. Everyone on the trip sees the tickets and photos, and a ticket already opened shows at once from the phone's saved copy. |
 | **Handle the money** | Log expenses and split them evenly or by shares. See what is left of the budget and who owes whom, in the fewest possible payments. Mark payments as paid until everyone is square, even with someone who has since left the trip. |
 | **Stay organized** | One shared checklist for packing, to-dos and bookings, with assignees and progress. Paste a whole list to add it in one go. |
 | **Manage the group** | Organizers can edit the trip, promote members, remove members, or delete the trip. Anyone can leave. |
@@ -123,7 +123,7 @@ Details: [design system and UX audit](docs/design-system.md) · [user journey an
 
 ## Try it
 
-1. Install the dependencies (no account, server or `.env` file is needed):
+1. Install the dependencies, then copy `.env.example` to `.env` and fill in the Firebase project's web settings ([Getting started](docs/technical-reference.md#getting-started) says where to find them):
 
    ```bash
    npm install
