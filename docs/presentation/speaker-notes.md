@@ -60,41 +60,41 @@ Once the group decides, the itinerary becomes one shared plan, and anyone can co
 (Suhaas takes the next slide.)
 
 ### Slide 11. Money Made Fair
-Suhaas, 3m36s to 4m01s
-Money is where group trips get awkward. First, anyone can log what they paid and split it evenly or by shares. Then, this one function, used by two screens, finds the fewest payments to settle up. As a result, three people settle in just two payments, exact to the cent.
+Suhaas, 3m36s to 3m59s
+Money is where group trips get awkward. First, anyone can log what they paid and split it evenly or by shares. Then, this one function, used by two screens, finds the fewest payments to settle up. As a result, three people settle in just two payments.
 (Tip. Point to the code, then the two payments.)
 (Advik takes the next slide.)
 
 ### Slide 12. Stay Connected
-Advik, 4m04s to 4m20s
+Advik, 4m02s to 4m18s
 The conversation stays with the trip. For example, chat messages can tag an activity. Also, TripPal sends a reminder before each activity. Finally, invites open WhatsApp or Messages with the code.
 (Suhaas takes the next slide.)
 
 ### Slide 13. Input Validation
-Suhaas, 4m23s to 4m46s
+Suhaas, 4m21s to 4m44s
 Next, every input is checked in two ways. First, syntactic checks ask if it's well-formed. Second, semantic checks ask if it makes sense, like an activity inside the trip dates. Each error says how to fix it, and the service checks again before saving.
 (Tip. Point to a red error under a field.)
 (Advik takes the next slide.)
 
 ### Slide 14. Data Handling and Security
-Advik, 4m49s to 5m13s
+Advik, 4m47s to 5m11s
 Now, here's how we protect data. Every record belongs to a trip that lists its members, so our server rules let only those members read it. For example, an account that isn't on the trip got permission denied. Also, Firebase handles sign-in. Finally, offline saves are refused.
 (Tip. Stress the words "on the server.")
 (Suhaas takes the next slide.)
 
 ### Slide 15. An Example Trip
-Suhaas, 5m16s to 5m38s
-To see it all together, here's an example trip. First, User 1, the organizer, opens voting and San Diego wins. Then, User 2 chats on the zoo plan. Finally, User 3 joins late and sees everything, and settle-up takes three people to two payments.
+Suhaas, 5m14s to 5m34s
+Here's an example trip. First, User 1, the organizer, opens voting and San Diego wins. Then, User 2 chats on the zoo plan. Finally, User 3 joins late and sees everything, and settle-up takes three people to two payments.
 (Advik takes the next slide.)
 
 ### Slide 16. Designed for Everyone
-Advik, 5m41s to 5m59s
+Advik, 5m37s to 5m55s
 We also made two design choices. First, Home shows the next stop first. Second, chat is attached to each activity. Beyond that, text grows with your phone's settings, and buttons are labeled for screen readers.
 (Suhaas takes the next slide.)
 
 ### Slide 17. Sources and Credits
-Suhaas, 6m02s to 6m17s
-Finally, we built from the official Expo, React Native and Firebase docs. Our ideas follow FBLA, Apple, Google and WCAG guidance. The logo and screens are our own.
+Suhaas, 5m58s to 6m17s
+Finally, we built from the official docs, with Claude Code as our assistant. Our ideas follow FBLA, Apple, Google and WCAG guidance. Our README and technical reference document it all. The logo and screens are our own.
 (Advik takes the next slide.)
 
 ### Slide 18. Together We Go

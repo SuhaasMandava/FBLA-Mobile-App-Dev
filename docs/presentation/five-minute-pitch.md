@@ -20,12 +20,12 @@ The slot is 7 minutes (user, Dec 5; the file keeps its old name so links work). 
 | 2:59 | Suhaas | Decide Together | Collaboration, innovation |
 | 3:15 | Advik | Plan Together | Scheduling, organization |
 | 3:36 | Suhaas | Money Made Fair (settle-up code) | Budgeting |
-| 4:04 | Advik | Stay Connected | Communication |
-| 4:23 | Suhaas | Input Validation | Syntactic and semantic validation |
-| 4:49 | Advik | Data Handling and Security (data model, rule, denied read) | Data handling and storage |
-| 5:16 | Suhaas | An Example Trip (vote, chat, settle together) | Innovation, user journey |
-| 5:41 | Advik | Designed for Everyone (two design choices) | UX, accessibility |
-| 6:02 | Suhaas | Sources and Credits | Documentation and copyright |
+| 4:02 | Advik | Stay Connected | Communication |
+| 4:21 | Suhaas | Input Validation | Syntactic and semantic validation |
+| 4:47 | Advik | Data Handling and Security (data model, rule, denied read) | Data handling and storage |
+| 5:14 | Suhaas | An Example Trip (vote, chat, settle together) | Innovation, user journey |
+| 5:37 | Advik | Designed for Everyone (two design choices) | UX, accessibility |
+| 5:58 | Suhaas | Sources and Credits | Documentation and copyright |
 | 6:20 | Advik | Together We Go. | Close, then Q&A |
 
 If running long, skip Designed for Everyone (save it for Q&A).
