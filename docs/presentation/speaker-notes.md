@@ -95,7 +95,7 @@ We also made two design choices on purpose. First, Home shows the next stop firs
 
 ### Slide 17. Sources and Credits
 Suhaas, 5m51s to 6m03s
-Finally, we credited every library, font and icon set with its license. In addition, our logo and every screen you've seen are our own work.
+Finally, we built from the official Expo, React Native and Firebase docs. Our ideas follow FBLA, Apple, Google and WCAG guidance. The logo and screens are our own.
 (Advik takes the next slide.)
 
 ### Slide 18. Together We Go
