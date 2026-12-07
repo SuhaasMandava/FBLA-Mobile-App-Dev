@@ -12,6 +12,8 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { LiveChange } from '../../models/LiveChange';
+import { UserFacingError } from '../errors';
+import { NetworkService } from '../NetworkService';
 import { firestoreDb } from './firebase';
 import { Filter, isArrayOp, Row, Store, Write } from './Store';
 
@@ -48,6 +50,11 @@ export function createFirestoreStore(): Store {
     },
 
     async write(writes: Write[]): Promise<void> {
+      // Offline, Firestore would hold the save until a connection returns and the screen would wait
+      // with it. Say so at once instead.
+      if (!NetworkService.isOnlineNow()) {
+        throw new UserFacingError("You're offline. Connect to the internet and try again.");
+      }
       const db = firestoreDb();
       // Most saves are a handful of writes in one batch. Only a huge delete is split up.
       for (let i = 0; i < writes.length; i += BATCH_LIMIT) {

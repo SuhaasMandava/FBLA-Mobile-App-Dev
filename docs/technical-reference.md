@@ -37,7 +37,7 @@ About 7 minutes with two phones (A = organizer, B = member). Before presenting, 
 4. **Money** (1.5 min). On B, log an expense split by shares; A gets an alert and the budget and settle-up change. Point out integer cents and validation (try $0 or a blank name). Then tap a settle-up payment, **Mark as paid**, and open **Trip Summary**.
 5. **Organize** (1 min). On A, paste a packing list into Checklist quick add; tick one on B and watch it tick on A ("Done by …").
 6. **Manage** (30 s). Trip Settings: Make Organizer, Remove from Trip, the confirmation, and why the last organizer can't leave.
-7. **Reliability and access** (30 s). Close and reopen the app on A: the last saved data shows at once while Firestore loads. Dark mode and large text.
+7. **Reliability and access** (30 s). Airplane mode on A: saved data, offline banner, saves refused politely; back online, it catches up. Dark mode and large text.
 8. **Under the hood** (30 s). MVVM layers below, the security rules in `firestore.rules`, and the unit and service tests.
 
 Judges may not scan QR codes or click links, so show invites on the phones themselves.
@@ -292,7 +292,7 @@ Local notifications, scheduled by the phone itself (`services/NotificationServic
 
 ## Offline behavior
 
-TripPal needs a connection to load fresh data and to save changes. Each screen first shows its saved copy from the phone (`services/CacheService.ts`), then the live data from Firestore. Ticket photos already opened load from the phone's copy. `services/NetworkService.ts` still reports online all the time (a leftover from the on-phone version), so the offline banner (`components/OfflineBanner.tsx`) doesn't appear yet; detecting a lost connection is a known gap. Signing out clears that person's saved copies from the phone; their trips stay in Firestore for the next sign-in. Deleting an account removes that person, and the trips only they were on.
+TripPal needs a connection to load fresh data and to save changes. Each screen first shows its saved copy from the phone (`services/CacheService.ts`), then the live data from Firestore. Ticket photos already opened load from the phone's copy. `services/NetworkService.ts` watches the connection with `expo-network` (on the web, the browser's online and offline events). With no connection, screens show "You're offline. Showing what's saved on this phone." (`components/OfflineBanner.tsx`), and every save is refused at once with a plain message, keeping what was typed: the screens check first, and `firestoreStore.write` checks again so nothing waits on Firestore, which would otherwise hold a save until the connection returns. When the connection comes back, screens reload and the live listeners reconnect. Signing out clears that person's saved copies from the phone; their trips stay in Firestore for the next sign-in. Deleting an account removes that person, and the trips only they were on.
 
 ## Firestore collections
 
@@ -347,6 +347,7 @@ TripPal's own code and artwork are by the TripPal team. Everything else it uses 
 | [@react-native-community/datetimepicker](https://github.com/react-native-community/datetimepicker) | 9.1 | MIT |
 | [Firebase JS SDK](https://firebase.google.com/docs/web/setup) (`firebase`: Auth, Firestore) | 13.4 | Apache-2.0 |
 | [expo-image-manipulator](https://docs.expo.dev/versions/latest/sdk/imagemanipulator/) | 58.0 | MIT |
+| [expo-network](https://docs.expo.dev/versions/latest/sdk/network/) | 58.0 | MIT |
 | [react-hook-form](https://react-hook-form.com) | 7.90 | MIT |
 | [Zod](https://zod.dev) | 4.6 | MIT |
 | [@expo/vector-icons](https://github.com/expo/vector-icons) | 15.1 | MIT |
