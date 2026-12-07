@@ -40,8 +40,10 @@ gantt
 | Oct 21 | **Checklist** | Shared packing, to-do and booking items with assignees, "done by" and progress. |
 | Oct 22 | **Group features** | Announcements and activity comments; sharing to WhatsApp, Messages and X; `trippal://join/CODE` links; organizer tools; live sync; reminders; quick add; first-run intro; database rule tests (`npm run test:db`). |
 | Oct 22 | **Demo readiness** | EAS preview build profiles, demo-trip seed, graceful failure when the server is unreachable, credits and licenses, these planning documents. |
-| Next | **Device testing** | Install preview builds on two phones; run the two-phone test list; fix what it finds. |
-| Next | **Rehearsal** | Practice the 7-minute demo (README → Demo steps) and the 3-minute Q&A; time each section; prepare an offline backup (screen recording) in case venue internet fails. |
+| Nov 28 – Dec 2 | **Bug audits** | Two full bug audits fixed; backend moved from Supabase to on-phone SQLite to simplify the demo. |
+| Dec 5 | **Planning stage** | Ideas and group voting on the destination; Decide Together slide. |
+| Dec 6 | **Firebase (in progress)** | Moving storage to Firebase so trips sync between phones; deck rebuilt around the rating sheet. |
+| Next | **Device testing and rehearsal** | Two phones on one trip, usability sessions, timed 7-minute run-throughs. |
 
 ## How we decided what to build next
 
@@ -51,11 +53,12 @@ gantt
 
 ## Definition of done (every feature)
 
-- Database rules in a new numbered migration, with Row Level Security, checked by `npm run test:db`.
+- Access rules checked in the service layer (and by the database's own rules), with tests.
 - Validation in a zod model with syntactic and semantic rules, covered by unit tests.
 - Works offline for reading, and says so clearly when a change needs a connection.
 - Accessible: labels for screen readers, 44 pt targets, large-text layouts, color never the only signal.
 - Built on the design tokens and shared components.
 - Typecheck, lint and tests pass; README updated.
 
-_Dec 2: the Supabase backend was replaced by on-phone SQLite (see [[decisions]]). Entries above describe the build as it was._
+## Process and terms
+Agile, iterative and incremental: a **backlog** of **user stories** ([requirements-map.md](requirements-map.md)), an **MVP** first (trips, invites, itinerary), then one feature per **iteration**, each with **acceptance criteria** (the definition of done above). **Regression tests** (Jest), typecheck and lint on every change; **version control** in Git; **lo-fi wireframes** and **personas** before code; this **Gantt** timeline for scheduling. Entries before Dec 2 describe the Supabase build as it was.

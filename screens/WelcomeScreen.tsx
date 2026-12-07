@@ -36,11 +36,26 @@ const STEPS: Step[] = [
     title: 'Friends join in seconds',
     body: 'They tap Join with Code and type it in, or open your link and the code is filled in for them. Only people with the code can join.',
   },
+  {
+    icon: 'albums-outline',
+    title: 'Everything in one place',
+    body: 'Each part of a group trip has its own tab, from deciding where to go to settling up at the end.',
+  },
+];
+
+/** Where each part of a group trip lives in the app, shown on the last intro step. */
+const PARTS: { icon: IconName; part: string; where: string }[] = [
+  { icon: 'people-outline', part: 'Collaborate', where: 'Suggest places and vote on Home' },
+  { icon: 'chatbubbles-outline', part: 'Communicate', where: 'Group chat, comments, announcements' },
+  { icon: 'calendar-outline', part: 'Schedule', where: 'Itinerary, day by day, with reminders' },
+  { icon: 'wallet-outline', part: 'Budget', where: 'Budget tab: split costs, settle up' },
+  { icon: 'checkbox-outline', part: 'Organize', where: 'Checklist and Tickets' },
+  { icon: 'settings-outline', part: 'Manage the trip', where: 'Trip Settings and Trip Summary' },
 ];
 
 /**
- * The short first-run intro: what TripPal is for and how the invite code works, in three
- * steps. Shown once before signing in (Skip or Get Started ends it), and again any time from
+ * The short first-run intro: what TripPal is for, how the invite code works, and where each
+ * part of a group trip lives in the app, in four steps. Shown once before signing in (Skip or Get Started ends it), and again any time from
  * Settings → How TripPal Works.
  */
 export default function WelcomeScreen() {
@@ -116,7 +131,30 @@ export default function WelcomeScreen() {
             </AppText>
           </View>
 
-          {index >= 1 ? (
+          {index === 3 ? (
+            <Card>
+              <View style={{ gap: spacing.sm }}>
+                {PARTS.map((p) => (
+                  <View
+                    key={p.part}
+                    accessible
+                    accessibilityLabel={`${p.part}: ${p.where}`}
+                    style={[styles.partRow, { gap: spacing.sm }]}
+                  >
+                    <Icon name={p.icon} size={22} color="accent" />
+                    <View style={styles.flex}>
+                      <AppText variant="subheadStrong">{p.part}</AppText>
+                      <AppText variant="footnote" color="labelSecondary">
+                        {p.where}
+                      </AppText>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            </Card>
+          ) : null}
+
+          {index === 1 || index === 2 ? (
             // A sample of what people will see and type, so the code is recognizable later.
             <Card accessible accessibilityLabel="Example invite code: K 7 M 9 P Q">
               <AppText variant="subheadStrong" color="labelSecondary" align="center">
@@ -159,5 +197,6 @@ const styles = StyleSheet.create({
   topRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   dots: { flexDirection: 'row', alignItems: 'center' },
   badge: { alignItems: 'center', justifyContent: 'center' },
+  partRow: { flexDirection: 'row', alignItems: 'center' },
   footer: {},
 });
