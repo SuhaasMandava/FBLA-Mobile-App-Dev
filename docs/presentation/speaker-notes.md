@@ -62,7 +62,7 @@ Once the group decides, the itinerary becomes one shared plan, day by day, and a
 
 ### Slide 11. Money Made Fair
 Suhaas, 3m31s to 3m54s
-Money is where group trips get awkward. First, anyone can log what they paid and split it evenly or by shares. Then, this function finds the fewest payments to settle up. As a result, three people settle in just two payments, exact to the cent.
+Money is where group trips get awkward. First, anyone can log what they paid and split it evenly or by shares. Then, this one function, used by two screens, finds the fewest payments to settle up. As a result, three people settle in just two payments, exact to the cent.
 (Tip. Point to the code, then the two payments.)
 (Advik takes the next slide.)
 
