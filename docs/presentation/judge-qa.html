@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TripPal: Judge Q&amp;A Prep</title>
+<style>
+  @page { size: Letter; margin: 0.6in 0.65in 0.6in; }
+  * { box-sizing: border-box; }
+  body { font-family: "Segoe UI", Arial, sans-serif; color: #111827; font-size: 10.4pt; line-height: 1.42; margin: 0; }
+  header { border-bottom: 3px solid #C2410C; padding-bottom: 10px; margin-bottom: 14px; }
+  h1 { font-size: 21pt; margin: 0; color: #152B5C; letter-spacing: -0.3px; }
+  .sub { color: #4B5563; margin-top: 3px; font-size: 10pt; }
+  .tips { background: #FDEBE4; border-radius: 8px; padding: 9px 13px; margin: 0 0 14px; font-size: 9.8pt; }
+  .tips b { color: #9A3412; }
+  h2 { font-size: 11.5pt; text-transform: uppercase; letter-spacing: 0.8px; color: #C2410C; margin: 16px 0 6px; padding-bottom: 3px; border-bottom: 1px solid #E5E7EB; break-after: avoid; }
+  .qa { margin: 0 0 8px; break-inside: avoid; }
+  .q { font-weight: 700; color: #152B5C; }
+  .a { margin-top: 1px; }
+  footer { margin-top: 16px; font-size: 8.6pt; color: #6B7280; border-top: 1px solid #E5E7EB; padding-top: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>TripPal: Judge Q&amp;A Prep</h1>
+  <div class="sub">FBLA Mobile Application Development · Likely questions with short answers · Advik &amp; Suhaas</div>
+</header>
+
+<div class="tips"><b>How to answer:</b> lead with one sentence, add one example, then stop. If you don't know, say what you'd check and how. Point at the phone when you can show it.</div>
+
+<h2>The app</h2>
+<div class="qa"><div class="q">What problem does TripPal solve?</div><div class="a">Group trips get spread across group chats, notes, spreadsheets and payment apps. TripPal keeps the plan, the money and the conversation in one place, so everyone on the trip sees the same thing.</div></div>
+<div class="qa"><div class="q">Who is it for?</div><div class="a">Any group traveling together: friends, families, clubs or teams. One person creates the trip and everyone else joins with a 6-character invite code.</div></div>
+<div class="qa"><div class="q">How does it cover every part of the prompt?</div><div class="a">Each part has its own feature: accounts and invite codes for multiple users, ideas and voting for collaboration, chat and announcements for communication, the itinerary for scheduling, the budget for budgeting, the checklist and tickets for organization, and Trip Settings for trip management. The intro's last step shows this map in the app.</div></div>
+<div class="qa"><div class="q">What makes it innovative?</div><div class="a">The group votes on the destination, settle-up works out the fewest payments to make everyone even, and you can paste a whole packing list at once. Chat messages can also be tagged to a specific activity.</div></div>
+<div class="qa"><div class="q">How does a new user learn the app?</div><div class="a">A four-step intro on first launch, which can be replayed from Settings. Empty screens say what to do next, and form fields have hints under them.</div></div>
+
+<h2>Technology and architecture</h2>
+<div class="qa"><div class="q">What did you build it with?</div><div class="a">React Native with Expo, in TypeScript, so one codebase runs on iPhone and Android. Firebase stores the data and handles sign-in.</div></div>
+<div class="qa"><div class="q">Why Firebase?</div><div class="a">A group app needs everyone's phone to see the same data live. Firebase gives us a cloud database with live updates, secure sign-in and server-side security rules on a free plan, and it works in Expo Go. We compared it with Supabase before choosing.</div></div>
+<div class="qa"><div class="q">What architecture did you use, and why?</div><div class="a">MVVM. Screens only draw and pass taps along; view models hold the state; models hold the rules and math; services are the only code that talks to Firebase or the phone. That keeps the rules testable on their own, and it let us switch databases by changing only the services folder.</div></div>
+<div class="qa"><div class="q">How is the code organized?</div><div class="a">About 200 TypeScript files in eight folders, one job each: screens, components, context, hooks, models, services, utils and theme. Shared components mean no screen builds its own buttons or fields.</div></div>
+<div class="qa"><div class="q">How do changes show up on other phones?</div><div class="a">Each phone listens to its trip in Firestore. When someone adds an expense or ticks a checklist item, everyone else's screen updates within a second or two, with no refresh.</div></div>
+<div class="qa"><div class="q">How did you test it?</div><div class="a">330 automated tests cover the money math, validation and the access rules, run as several different users. We also type-check and lint the code, run a color-contrast script, and tested two accounts side by side on one trip.</div></div>
+
+<h2>Data, security and validation</h2>
+<div class="qa"><div class="q">How do you keep data secure?</div><div class="a">Firebase Authentication handles sign-in, so we never see or store passwords. Security rules on Firebase's servers make sure only a trip's members can read it, whatever the app sends. Data is encrypted in transit and at rest.</div></div>
+<div class="qa"><div class="q">Who can change what?</div><div class="a">Members plan, add expenses, tick items and chat. Only organizers edit or delete the trip, post announcements, and promote or remove people. You can delete what you added; an organizer can delete anything.</div></div>
+<div class="qa"><div class="q">How does input validation work?</div><div class="a">Twice: in the form as you type, and again in the service before saving. It checks format (a real date, an amount like 42.50, length limits) and meaning (the date is inside the trip, the split adds up, the payer is on the trip).</div></div>
+<div class="qa"><div class="q">Why store money in cents?</div><div class="a">Whole numbers have no rounding errors, so every split adds up to exactly the expense. Leftover cents are shared out fairly.</div></div>
+<div class="qa"><div class="q">What happens offline?</div><div class="a">The app shows what was last saved on the phone with an "offline" banner, and saving is paused with a clear message. When the connection returns, it catches up on its own.</div></div>
+<div class="qa"><div class="q">What happens on sign-out or leaving a trip?</div><div class="a">That person's saved copy is cleared from the phone. Their trips stay safe in Firebase for the next sign-in.</div></div>
+<div class="qa"><div class="q">Where are ticket photos stored?</div><div class="a">In Firestore with the trip, shrunk to under 700 KB so they stay sharp enough to scan. Only the trip's members can see them, and a copy is kept on the phone so they open quickly.</div></div>
+
+<h2>Features</h2>
+<div class="qa"><div class="q">How does settle-up work?</div><div class="a">Each person's balance is what they paid minus what they owe. The app finds the fewest payments to bring everyone to zero, and anyone being paid can mark a payment as done.</div></div>
+<div class="qa"><div class="q">Does TripPal move real money?</div><div class="a">No. It records who paid whom so the group stays honest; the actual payment happens however they like.</div></div>
+<div class="qa"><div class="q">How do invites and social media work?</div><div class="a">The invite button opens WhatsApp or Messages with the code and a join link already written, and the share sheet covers any other app. We left out public posting because a trip is private.</div></div>
+<div class="qa"><div class="q">What if someone leaves the trip owing money?</div><div class="a">Their share stays in the budget under their name, marked "left", and can still be paid off. Removing someone also changes the invite code, so the old one stops working.</div></div>
+<div class="qa"><div class="q">Do reminders work?</div><div class="a">Yes. The phone reminds you 30 minutes before any activity with a start time. You also get an alert when someone else logs an expense.</div></div>
+
+<h2>Design and accessibility</h2>
+<div class="qa"><div class="q">How did you design the user experience?</div><div class="a">We started from personas and a user journey, sketched wireframes, then followed Apple's and Google's design guidelines so it feels familiar on both phones. One orange-and-navy palette runs through the app.</div></div>
+<div class="qa"><div class="q">How is it accessible?</div><div class="a">Text grows with the phone's settings, colors pass contrast checks in light and dark mode, buttons are at least 44 points and labeled for screen readers, color is never the only signal, and animations stop when Reduce Motion is on.</div></div>
+
+<h2>Process and sources</h2>
+<div class="qa"><div class="q">How did you plan the project?</div><div class="a">In short agile iterations: user stories first, a minimum version that covered the prompt, then improvements. We kept a timeline, wireframes and a requirements map that links each prompt part to a feature, the code and its tests.</div></div>
+<div class="qa"><div class="q">What did you use your sources for?</div><div class="a">Rules and standards, not content; all code, screens and the logo are ours. The FBLA guidelines were our requirements, Apple's and Google's guidelines shaped the design, WCAG set our accessibility targets, and the Expo, React Navigation and Firebase docs showed us how to use each tool correctly.</div></div>
+<div class="qa"><div class="q">How did you handle copyright?</div><div class="a">Every open-source library, font and icon set is credited with its license in the README, the technical reference and our sources slide. The WhatsApp logo only labels the share button, with a trademark note. We used no stock photos.</div></div>
+<div class="qa"><div class="q">What was the hardest part?</div><div class="a">Moving to Firebase late in the project while keeping every feature working. Our architecture helped: only the services folder had to change, and the tests told us when something broke.</div></div>
+
+<h2>Limits and next steps</h2>
+<div class="qa"><div class="q">What are its limits today?</div><div class="a">Anyone with the invite code can join until an organizer removes them. Reminders are scheduled on each phone rather than pushed from a server. Tickets hold one photo each, with no PDF or Wallet passes.</div></div>
+<div class="qa"><div class="q">What would you add next?</div><div class="a">Push notifications from a server, approving people before they join, offline saving that syncs later, and maps for each activity.</div></div>
+<div class="qa"><div class="q">Could it be published?</div><div class="a">Yes. Expo's build service makes App Store and Play Store builds from the same code, and Firebase's free plan covers a launch.</div></div>
+
+<footer>TripPal · FBLA Mobile Application Development · Q&amp;A prep (not part of the presentation deck)</footer>
+</body>
+</html>
