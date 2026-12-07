@@ -1,6 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import { getDatabase, setDatabase } from '../db/Database';
-import { createTestDb } from '../db/testing/testDb';
+import { setAuthBackend } from '../firebase/authPort';
+import { getStore, setStore } from '../firebase/Store';
+import { createMemoryAuth } from '../firebase/testing/memoryAuth';
+import { createMemoryStore } from '../firebase/testing/memoryStore';
 import { AuthService } from '../AuthService';
 import { ChatService } from '../ChatService';
 import { ChecklistService } from '../ChecklistService';
@@ -9,18 +11,21 @@ import { DemoService, demoSplit } from '../DemoService';
 import { ExpenseService } from '../ExpenseService';
 import { IdeaService } from '../IdeaService';
 import { SettlementService } from '../SettlementService';
+import { TicketPhotoService } from '../TicketPhotoService';
 import { TicketService } from '../TicketService';
 import { TripService } from '../TripService';
 
 jest.mock('expo-crypto', () => {
-  const { createHash, randomBytes, randomUUID } = jest.requireActual('node:crypto');
+  const { randomBytes, randomUUID } = jest.requireActual('node:crypto');
   return {
     randomUUID: () => randomUUID(),
     getRandomBytes: (n: number) => new Uint8Array(randomBytes(n)),
-    CryptoDigestAlgorithm: { SHA256: 'SHA-256' },
-    digestStringAsync: async (_a: string, text: string) => createHash('sha256').update(text).digest('hex'),
   };
 });
+// No phone files in tests: photos always come from the database.
+jest.mock('../TicketPhotoFiles', () => ({
+  TicketPhotoFiles: { supported: false, find: () => null, write: () => {}, remove: () => {}, removeTrip: () => {} },
+}));
 jest.mock('@react-native-async-storage/async-storage', () =>
   jest.requireActual('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
@@ -36,8 +41,9 @@ async function signInAs(name: string) {
   await AuthService.signIn({ email: `${name.toLowerCase()}@example.test`, password: 'pw-12345' });
 }
 
-beforeEach(async () => {
-  setDatabase(await createTestDb());
+beforeEach(() => {
+  setStore(createMemoryStore());
+  setAuthBackend(createMemoryAuth());
 });
 
 describe('accounts', () => {
@@ -116,8 +122,9 @@ describe('trips', () => {
     await CommunicationService.addComment(a.id, 'Bring a hat');
     await TripService.remove(created.id);
     expect(await TripService.getMyTrips((await AuthService.getCurrentUser())!.id)).toEqual([]);
-    const db = await getDatabase();
-    expect(await db.first('SELECT 1 AS ok FROM activity_comments')).toBeNull();
+    const store = await getStore();
+    expect(await store.query('activity_comments', [])).toEqual([]);
+    expect(await store.get('invites', created.inviteCode!)).toBeNull();
   });
 });
 
@@ -216,6 +223,35 @@ describe('checklist, messages, tickets', () => {
     expect(withPhoto.photoPath).toBe(`${created.id}/${ticket.id}/a.jpg`);
     await expect(TicketService.setPhotoPath(ticket.id, 'other/folder/a.jpg')).rejects.toThrow();
   });
+
+  it('saves a photo in the database so other members see it, and deletes it with the trip', async () => {
+    await signUp('Sam');
+    const created = await TripService.createTrip(trip);
+    const ticket = await TicketService.create(created.id, {
+      title: 'Train',
+      kind: 'transit',
+      day: '2026-06-11',
+      time: null,
+      location: null,
+      code: null,
+      seat: null,
+      notes: null,
+      holderId: null,
+    });
+    const photo = { uri: 'file:///x.jpg', base64: '/9j/AAAA', mimeType: 'image/jpeg', extension: 'jpg' };
+    const path = await TicketPhotoService.upload(created.id, ticket.id, photo);
+    await TicketService.setPhotoPath(ticket.id, path);
+
+    await AuthService.signOut();
+    await signUp('Alex');
+    await TripService.joinTripByCode(created.inviteCode!);
+    expect(await TicketPhotoService.link(path)).toBe('data:image/jpeg;base64,/9j/AAAA');
+
+    await AuthService.signOut();
+    await signInAs('Sam');
+    await TripService.remove(created.id);
+    expect(await (await getStore()).query('ticket_photos', [])).toEqual([]);
+  });
 });
 
 describe('deleting an account', () => {
@@ -230,14 +266,15 @@ describe('deleting an account', () => {
     await signInAs('Sam');
 
     await expect(AuthService.deleteAccount()).rejects.toThrow('only organizer');
-    await TripService.makeOrganizer(shared.id, (await (await getDatabase()).first<{ id: string }>(
-      "SELECT id FROM accounts WHERE email = 'alex@example.test'",
-    ))!.id);
+    const alex = (await (await getStore()).query<{ id: string; member_ids: string[] }>('trips', [])).find(
+      (t) => t.id === shared.id,
+    )!.member_ids[1];
+    await TripService.makeOrganizer(shared.id, alex);
     await AuthService.deleteAccount();
     expect(await AuthService.getCurrentUser()).toBeNull();
-    const db = await getDatabase();
-    expect(await db.all('SELECT name FROM trips')).toEqual([{ name: 'Lisbon' }]);
-    expect(await db.first('SELECT 1 AS ok FROM accounts WHERE id = ?', [sam])).toBeNull();
+    const store = await getStore();
+    expect((await store.query<{ name: string }>('trips', [])).map((t) => t.name)).toEqual(['Lisbon']);
+    expect(await store.get('profiles', sam)).toBeNull();
   });
 });
 
@@ -267,8 +304,8 @@ describe('demo trip', () => {
     expect(board.votedCount).toBe(6);
     expect(board.myVoteIdeaId).toBeNull();
     expect((await IdeaService.getBoard(second.id)).chosenIdeaId).not.toBeNull();
-    const db = await getDatabase();
-    expect(await db.all('SELECT 1 FROM accounts WHERE email LIKE ?', ['demo.%'])).toHaveLength(6);
+    const store = await getStore();
+    expect((await store.query('profiles', [])).filter((p) => String((p as { id: string }).id).startsWith('demo-'))).toHaveLength(6);
   });
 });
 
@@ -294,7 +331,8 @@ describe('planning stage', () => {
     await expect(IdeaService.addIdea(created.id, idea('Denver'))).rejects.toMatchObject({ code: 'ideas_closed' });
 
     const board = await IdeaService.getBoard(created.id);
-    const [sd, miami] = board.ideas;
+    // Ideas added in the same millisecond have no set order, so find them by name.
+    const [sd, miami] = ['San Diego', 'Miami'].map((name) => board.ideas.find((i) => i.destination === name)!);
     expect(sd.createdBy).toBe(sam);
     expect(miami.createdBy).toBe(alex);
     await expect(IdeaService.vote(created.id, sd.id)).rejects.toMatchObject({ code: 'own_idea' });
@@ -324,7 +362,9 @@ describe('planning stage', () => {
     await AuthService.signOut();
     await signUp('Alex');
     await TripService.joinTripByCode(created.inviteCode!);
-    const [a, b, c] = (await IdeaService.getBoard(created.id)).ideas;
+    // Ideas added in the same millisecond have no set order, so find them by name.
+    const ideas = (await IdeaService.getBoard(created.id)).ideas;
+    const [a, b, c] = ['A', 'B', 'C'].map((name) => ideas.find((i) => i.destination === name)!);
     await expect(IdeaService.deleteIdea(c.id)).rejects.toMatchObject({ code: 'not_permitted' });
     await AuthService.signOut();
     await signInAs('Sam');
@@ -335,7 +375,8 @@ describe('planning stage', () => {
     await IdeaService.vote(created.id, a.id);
     await IdeaService.vote(created.id, b.id);
     const board = await IdeaService.getBoard(created.id);
-    expect(board.ideas.map((i) => i.votes)).toEqual([0, 1]);
+    expect(board.ideas.find((i) => i.id === a.id)!.votes).toBe(0);
+    expect(board.ideas.find((i) => i.id === b.id)!.votes).toBe(1);
     expect(board.myVoteIdeaId).toBe(b.id);
     await AuthService.signOut();
     await signInAs('Sam');

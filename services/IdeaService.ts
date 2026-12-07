@@ -9,31 +9,45 @@ import {
   NewIdea,
   TripIdea,
 } from '../models/IdeaModel';
-import { Trip, TripStage } from '../models/TripModel';
-import { Db, getDatabase } from './db/Database';
-import { isAuthorOrOrganizer, isMember, isOrganizer, newId, nowIso, requireMember, Session } from './db/support';
+import { Trip } from '../models/TripModel';
 import { TripServiceError } from './errors';
+import { deleteDoc, getStore, Row, setDoc, Store, updateDoc } from './firebase/Store';
+import {
+  C,
+  getTrip,
+  isAuthorOrOrganizer,
+  isMemberOf,
+  isOrganizerOf,
+  newId,
+  nowIso,
+  requireMember,
+  Session,
+  TripDoc,
+} from './firebase/support';
 import { TripService } from './TripService';
 
 const NOT_ORGANIZER = 'Only the trip organizer can do that.';
 
-async function tripStage(db: Db, tripId: string): Promise<TripStage | null> {
-  const row = await db.first<{ stage: TripStage }>('SELECT stage FROM trips WHERE id = ?', [tripId]);
-  return row?.stage ?? null;
+interface VoteRow {
+  trip_id: string;
+  voter_id: string;
+  idea_id: string;
+  created_at: string;
 }
 
-/** Ideas with their vote counts. Votes from people who have left the trip don't count. */
-async function loadIdeas(db: Db, tripId: string): Promise<TripIdea[]> {
-  const rows = await db.all<IdeaRow>(
-    `SELECT i.*, (
-        SELECT COUNT(*) FROM idea_votes v
-          JOIN trip_members m ON m.trip_id = v.trip_id AND m.user_id = v.voter_id
-         WHERE v.idea_id = i.id
-     ) AS votes
-       FROM trip_ideas i WHERE i.trip_id = ? ORDER BY i.created_at, i.rowid`,
-    [tripId],
-  );
-  return rows.map(IdeaModel.fromRow);
+const byTrip = (tripId: string) => [{ field: 'trip_id', op: '==' as const, value: tripId }];
+const voteId = (tripId: string, voterId: string) => `${tripId}_${voterId}`;
+
+/** Votes from people who have left the trip don't count. */
+async function loadVotes(store: Store, trip: TripDoc): Promise<VoteRow[]> {
+  return (await store.query<VoteRow>(C.votes, byTrip(trip.id))).filter((v) => trip.member_ids.includes(v.voter_id));
+}
+
+/** Ideas with their vote counts, oldest first. */
+async function loadIdeas(store: Store, trip: TripDoc): Promise<TripIdea[]> {
+  const [ideas, votes] = await Promise.all([store.query<Omit<IdeaRow, 'votes'>>(C.ideas, byTrip(trip.id)), loadVotes(store, trip)]);
+  ideas.sort((a, b) => a.created_at.localeCompare(b.created_at) || a.id.localeCompare(b.id));
+  return ideas.map((i) => IdeaModel.fromRow({ ...i, votes: votes.filter((v) => v.idea_id === i.id).length }));
 }
 
 function cleanIdea(input: NewIdea): NewIdea {
@@ -55,105 +69,76 @@ function cleanIdea(input: NewIdea): NewIdea {
 export const IdeaService = {
   /** The Idea Board for a trip: its stage, every idea with votes, and how the signed-in person voted. */
   async getBoard(tripId: string): Promise<IdeaBoard> {
-    const db = await getDatabase();
+    const store = await getStore();
     const uid = Session.get();
-    if (!(await isMember(db, tripId, uid))) return EMPTY_IDEA_BOARD;
-    const trip = await db.first<{ stage: TripStage; chosen_idea_id: string | null }>(
-      'SELECT stage, chosen_idea_id FROM trips WHERE id = ?',
-      [tripId],
-    );
-    const mine = await db.first<{ idea_id: string }>('SELECT idea_id FROM idea_votes WHERE trip_id = ? AND voter_id = ?', [
-      tripId,
-      uid,
-    ]);
-    const voted = await db.first<{ n: number }>(
-      `SELECT COUNT(*) AS n FROM idea_votes v
-         JOIN trip_members m ON m.trip_id = v.trip_id AND m.user_id = v.voter_id
-        WHERE v.trip_id = ?`,
-      [tripId],
-    );
+    const trip = await getTrip(store, tripId).catch(() => null);
+    if (!trip || !isMemberOf(trip, uid)) return EMPTY_IDEA_BOARD;
+    const votes = await loadVotes(store, trip);
     return {
-      stage: trip?.stage ?? 'planned',
-      ideas: await loadIdeas(db, tripId),
-      myVoteIdeaId: mine?.idea_id ?? null,
-      votedCount: voted?.n ?? 0,
-      chosenIdeaId: trip?.chosen_idea_id ?? null,
+      stage: trip.stage ?? 'planned',
+      ideas: await loadIdeas(store, trip),
+      myVoteIdeaId: votes.find((v) => v.voter_id === uid)?.idea_id ?? null,
+      votedCount: votes.length,
+      chosenIdeaId: trip.chosen_idea_id ?? null,
     };
   },
 
   /** Suggest a place and what to do there. Any member may, while the trip is collecting ideas. */
   async addIdea(tripId: string, input: NewIdea): Promise<void> {
-    const db = await getDatabase();
-    const uid = await requireMember(db, tripId);
+    const store = await getStore();
+    const { uid, trip } = await requireMember(store, tripId);
     const idea = cleanIdea(input);
-    await db.transaction(async () => {
-      if ((await tripStage(db, tripId)) !== 'ideas') {
-        throw new TripServiceError('ideas_closed', 'Voting has started, so new ideas are closed.');
-      }
-      await db.run(
-        `INSERT INTO trip_ideas (id, trip_id, destination, plan, est_cost_cents, created_by, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [newId(), tripId, idea.destination, idea.plan, idea.estCostCents, uid, nowIso()],
-      );
-    });
+    if (trip.stage !== 'ideas') throw new TripServiceError('ideas_closed', 'Voting has started, so new ideas are closed.');
+    const id = newId();
+    const row = {
+      id,
+      trip_id: tripId,
+      destination: idea.destination,
+      plan: idea.plan,
+      est_cost_cents: idea.estCostCents,
+      created_by: uid,
+      created_at: nowIso(),
+    };
+    await store.write([setDoc(C.ideas, id, row as Row)]);
   },
 
   /** Take an idea back. Only whoever suggested it, or the organizer, may, and only before voting starts. */
   async deleteIdea(ideaId: string): Promise<void> {
-    const db = await getDatabase();
-    const idea = await db.first<{ trip_id: string; created_by: string | null }>(
-      'SELECT trip_id, created_by FROM trip_ideas WHERE id = ?',
-      [ideaId],
-    );
+    const store = await getStore();
+    const idea = await store.get<{ trip_id: string; created_by: string | null }>(C.ideas, ideaId).catch(() => null);
     const uid = Session.get();
-    if (!idea || !uid || !(await isAuthorOrOrganizer(db, idea.trip_id, idea.created_by, uid))) {
+    if (!idea || !uid || !(await isAuthorOrOrganizer(store, idea.trip_id, idea.created_by, uid))) {
       throw new TripServiceError('not_permitted', 'Only whoever suggested this idea, or the organizer, can delete it.');
     }
-    await db.transaction(async () => {
-      if ((await tripStage(db, idea.trip_id)) !== 'ideas') {
-        throw new TripServiceError('ideas_closed', "Voting has started, so ideas can't be removed.");
-      }
-      await db.run('DELETE FROM trip_ideas WHERE id = ?', [ideaId]);
-    });
+    if ((await getTrip(store, idea.trip_id))?.stage !== 'ideas') {
+      throw new TripServiceError('ideas_closed', "Voting has started, so ideas can't be removed.");
+    }
+    await store.write([deleteDoc(C.ideas, ideaId)]);
   },
 
   /** Organizer only: lock the ideas and open voting. Needs at least two ideas to choose from. */
   async startVoting(tripId: string): Promise<Trip> {
-    const db = await getDatabase();
-    if (!(await isOrganizer(db, tripId, Session.get()))) throw new TripServiceError('not_permitted', NOT_ORGANIZER);
-    await db.transaction(async () => {
-      if ((await tripStage(db, tripId)) !== 'ideas') {
-        throw new TripServiceError('wrong_stage', 'Voting has already started.');
-      }
-      const count = await db.first<{ n: number }>('SELECT COUNT(*) AS n FROM trip_ideas WHERE trip_id = ?', [tripId]);
-      if ((count?.n ?? 0) < MIN_IDEAS_TO_VOTE) {
-        throw new TripServiceError('not_enough_ideas', `Voting needs at least ${MIN_IDEAS_TO_VOTE} ideas to choose from.`);
-      }
-      await db.run("UPDATE trips SET stage = 'voting' WHERE id = ?", [tripId]);
-    });
+    const store = await getStore();
+    const trip = await getTrip(store, tripId).catch(() => null);
+    if (!isOrganizerOf(trip, Session.get())) throw new TripServiceError('not_permitted', NOT_ORGANIZER);
+    if (trip!.stage !== 'ideas') throw new TripServiceError('wrong_stage', 'Voting has already started.');
+    if ((await store.query(C.ideas, byTrip(tripId))).length < MIN_IDEAS_TO_VOTE) {
+      throw new TripServiceError('not_enough_ideas', `Voting needs at least ${MIN_IDEAS_TO_VOTE} ideas to choose from.`);
+    }
+    await store.write([updateDoc(C.trips, tripId, { stage: 'voting' })]);
     return TripService.getTrip(tripId);
   },
 
   /** Vote for an idea, or move your vote to another one. One vote each, never for your own idea. */
   async vote(tripId: string, ideaId: string): Promise<void> {
-    const db = await getDatabase();
-    const uid = await requireMember(db, tripId);
-    await db.transaction(async () => {
-      if ((await tripStage(db, tripId)) !== 'voting') {
-        throw new TripServiceError('wrong_stage', "Voting isn't open right now.");
-      }
-      const idea = await db.first<{ created_by: string | null }>(
-        'SELECT created_by FROM trip_ideas WHERE id = ? AND trip_id = ?',
-        [ideaId, tripId],
-      );
-      if (!idea) throw new TripServiceError('idea_not_found', 'That idea was removed.');
-      if (idea.created_by === uid) throw new TripServiceError('own_idea', "You can't vote for your own idea.");
-      await db.run(
-        `INSERT INTO idea_votes (trip_id, voter_id, idea_id, created_at) VALUES (?, ?, ?, ?)
-         ON CONFLICT (trip_id, voter_id) DO UPDATE SET idea_id = excluded.idea_id, created_at = excluded.created_at`,
-        [tripId, uid, ideaId, nowIso()],
-      );
-    });
+    const store = await getStore();
+    const { uid, trip } = await requireMember(store, tripId);
+    if (trip.stage !== 'voting') throw new TripServiceError('wrong_stage', "Voting isn't open right now.");
+    const idea = await store.get<{ trip_id: string; created_by: string | null }>(C.ideas, ideaId).catch(() => null);
+    if (!idea || idea.trip_id !== tripId) throw new TripServiceError('idea_not_found', 'That idea was removed.');
+    if (idea.created_by === uid) throw new TripServiceError('own_idea', "You can't vote for your own idea.");
+    const vote: VoteRow = { trip_id: tripId, voter_id: uid, idea_id: ideaId, created_at: nowIso() };
+    await store.write([setDoc(C.votes, voteId(tripId, uid), vote as unknown as Row)]);
   },
 
   /**
@@ -161,25 +146,18 @@ export const IdeaService = {
    * pass `winnerId` (one of the tied ideas) to break it; without it a tie is refused.
    */
   async closeVoting(tripId: string, winnerId?: string): Promise<Trip> {
-    const db = await getDatabase();
-    if (!(await isOrganizer(db, tripId, Session.get()))) throw new TripServiceError('not_permitted', NOT_ORGANIZER);
-    await db.transaction(async () => {
-      if ((await tripStage(db, tripId)) !== 'voting') {
-        throw new TripServiceError('wrong_stage', "Voting isn't open right now.");
-      }
-      const leaders = IdeaModel.leaders(await loadIdeas(db, tripId));
-      let winner = leaders.length === 1 ? leaders[0] : undefined;
-      if (winnerId !== undefined) {
-        winner = leaders.find((i) => i.id === winnerId);
-        if (!winner) throw new TripServiceError('not_a_leader', 'Pick one of the ideas with the most votes.');
-      }
-      if (!winner) throw new TripServiceError('vote_tie', "It's a tie. Pick the winner from the tied ideas.");
-      await db.run("UPDATE trips SET stage = 'planned', destination = ?, chosen_idea_id = ? WHERE id = ?", [
-        winner.destination,
-        winner.id,
-        tripId,
-      ]);
-    });
+    const store = await getStore();
+    const trip = await getTrip(store, tripId).catch(() => null);
+    if (!isOrganizerOf(trip, Session.get())) throw new TripServiceError('not_permitted', NOT_ORGANIZER);
+    if (trip!.stage !== 'voting') throw new TripServiceError('wrong_stage', "Voting isn't open right now.");
+    const leaders = IdeaModel.leaders(await loadIdeas(store, trip!));
+    let winner = leaders.length === 1 ? leaders[0] : undefined;
+    if (winnerId !== undefined) {
+      winner = leaders.find((i) => i.id === winnerId);
+      if (!winner) throw new TripServiceError('not_a_leader', 'Pick one of the ideas with the most votes.');
+    }
+    if (!winner) throw new TripServiceError('vote_tie', "It's a tie. Pick the winner from the tied ideas.");
+    await store.write([updateDoc(C.trips, tripId, { stage: 'planned', destination: winner.destination, chosen_idea_id: winner.id })]);
     return TripService.getTrip(tripId);
   },
 };
