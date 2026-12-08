@@ -14,19 +14,19 @@ The slot is 7 minutes (user, Dec 5; the file keeps its old name so links work). 
 | 0:42 | Suhaas | The Problem | UX design |
 | 1:07 | Advik | Meet TripPal | All parts of the prompt |
 | 1:24 | Suhaas | Planning Process (user story, acceptance criteria, wireframes, dates) | Planning process |
-| 1:47 | Advik | One Expense, Five Files (MVVM trace) | Architectural pattern |
-| 2:15 | Suhaas | One Component, Nine Screens (code excerpt) | Classes, modules, components |
-| 2:36 | Advik | How It Works | Clear instructions |
-| 2:58 | Suhaas | Decide Together | Collaboration, innovation |
-| 3:15 | Advik | Plan Together | Scheduling, organization |
-| 3:35 | Suhaas | Money Made Fair (settle-up code) | Budgeting |
-| 4:02 | Advik | Stay Connected | Communication |
-| 4:21 | Suhaas | Input Validation | Syntactic and semantic validation |
-| 4:46 | Advik | Data Handling and Security (data model, rule, denied read) | Data handling and storage |
-| 5:13 | Suhaas | An Example Trip (vote, chat, settle together) | Innovation, user journey |
-| 5:36 | Advik | Designed for Everyone (two design choices) | UX, accessibility |
-| 5:57 | Suhaas | Sources and Credits | Documentation and copyright |
-| 6:19 | Advik | Together We Go. | Close, then Q&A |
+| 1:48 | Advik | One Expense, Five Files (MVVM trace) | Architectural pattern |
+| 2:16 | Suhaas | One Component, Nine Screens (code excerpt) | Classes, modules, components |
+| 2:37 | Advik | How It Works | Clear instructions |
+| 2:59 | Suhaas | Decide Together | Collaboration, innovation |
+| 3:16 | Advik | Plan Together | Scheduling, organization |
+| 3:36 | Suhaas | Money Made Fair (settle-up code) | Budgeting |
+| 4:03 | Advik | Stay Connected | Communication |
+| 4:22 | Suhaas | Input Validation | Syntactic and semantic validation |
+| 4:47 | Advik | Data Handling and Security (data model, rule, denied read) | Data handling and storage |
+| 5:14 | Suhaas | An Example Trip (vote, chat, settle together) | Innovation, user journey |
+| 5:37 | Advik | Designed for Everyone (two design choices) | UX, accessibility |
+| 5:58 | Suhaas | Sources and Credits | Documentation and copyright |
+| 6:20 | Advik | Together We Go. | Close, then Q&A |
 
 If running long, skip Designed for Everyone (save it for Q&A).
 
